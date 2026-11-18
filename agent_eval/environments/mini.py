@@ -272,5 +272,3 @@ class MiniEnvironmentAdapter:
 
     def close(self, handle: MiniState) -> None:
         del handle
-
-\n
