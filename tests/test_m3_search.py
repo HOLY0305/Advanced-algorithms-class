@@ -379,6 +379,7 @@ def test_invalid_tool_candidate_becomes_observation_without_tool_cost(run_config
     )
     assert result.execution_status == "completed"
     assert result.metrics["tool_executions"] == 0
+    assert result.search_metrics["all_exploration_cost"]["tool_executions"] == 0
     assert len(model.requests) == 2
     trace = [json.loads(line) for line in (run_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()]
     validation = next(event for event in trace if event["event_type"] == "tool_validation_error")
