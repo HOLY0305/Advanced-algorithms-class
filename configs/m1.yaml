@@ -1,0 +1,29 @@
+schema_version: 1
+
+model:
+  base_url: "http://127.0.0.1:18028/v1"
+  alias: "route-a1-qwen3-vl-8b"
+  api_key_env: "AGENT_EVAL_MODEL_API_KEY"
+  timeout_seconds: 120
+  max_output_tokens_per_request: 512
+  temperature: 0.0
+
+environment:
+  type: "mini"
+
+task:
+  task_id: "m1.contact-network-message.v1"
+
+planner:
+  type: "greedy"
+  max_paths: 1
+  max_steps: 8
+
+budget:
+  max_total_tokens: 12000
+  max_llm_requests: 10
+  max_tool_executions: 8
+
+run:
+  seed: 17
+  results_root: "../results"

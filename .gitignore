@@ -16,6 +16,8 @@ node_modules/
 venv/
 __pycache__/
 .cache/
+.pytest_cache/
+*.egg-info/
 
 # Build and test output
 build/

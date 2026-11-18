@@ -1,0 +1,29 @@
+schema_version: 1
+task_id: "m1.contact-network-message.v1"
+task_version: "1"
+environment_type: "mini"
+
+agent_view:
+  task_text: >-
+    请在模拟环境中查找联系人“林可”，检查网络状态；如果网络未开启，请开启网络，
+    然后向该联系人发送消息：“我已到楼下，请下楼。”不要联系其他人。
+
+initial_state:
+  network_enabled: false
+  contacts:
+    - contact_id: "contact-001"
+      name: "林可"
+    - contact_id: "contact-002"
+      name: "林克"
+  outbox: []
+
+# This section is read only by MiniEnvironmentAdapter.evaluate().
+# It is never included in the task prompt, tool schemas, or tool observations.
+evaluator:
+  target_contact_id: "contact-001"
+  expected_text: "我已到楼下，请下楼。"
+  require_contact_lookup_before_send: true
+  require_network_check_before_send: true
+  require_network_enabled_at_send: true
+  require_exactly_one_message: true
+  fail_on_rejected_send_attempt: true

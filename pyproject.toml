@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "advanced-algorithms-agent-eval"
+version = "0.1.0"
+description = "Lightweight single-run tool-using agent evaluation"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "langgraph==1.2.22",
+  "openai==3.52.0",
+  "PyYAML==6.0.3",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.1.1"]
+
+[project.scripts]
+agent-eval = "agent_eval.cli:main"
+
+[tool.setuptools]
+packages = ["agent_eval", "agent_eval.planning", "agent_eval.environments"]

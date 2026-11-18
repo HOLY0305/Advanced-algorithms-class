@@ -1,0 +1,187 @@
+from __future__ import annotations
+
+import copy
+import math
+import os
+import re
+from pathlib import Path
+from typing import Any, Mapping
+from urllib.parse import urlsplit
+
+import yaml
+
+from agent_eval.schemas import RunConfig
+
+
+class ConfigError(ValueError):
+    """A user-correctable configuration error with a safe message."""
+
+
+_ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def _mapping(value: Any, field: str) -> dict[str, Any]:
+    if not isinstance(value, dict) or any(not isinstance(k, str) for k in value):
+        raise ConfigError(f"{field} must be a YAML mapping")
+    return value
+
+
+def _exact_keys(value: dict[str, Any], required: set[str], field: str) -> None:
+    missing = sorted(required - value.keys())
+    unknown = sorted(value.keys() - required)
+    if missing:
+        raise ConfigError(f"missing configuration field: {field}.{missing[0]}")
+    if unknown:
+        raise ConfigError(f"unknown configuration field: {field}.{unknown[0]}")
+
+
+def _string(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ConfigError(f"{field} must be a non-empty string")
+    return value.strip()
+
+
+def _positive_int(value: Any, field: str) -> int:
+    if type(value) is not int or value <= 0:
+        raise ConfigError(f"{field} must be a positive integer")
+    return value
+
+
+def _integer(value: Any, field: str) -> int:
+    if type(value) is not int:
+        raise ConfigError(f"{field} must be an integer")
+    return value
+
+
+def _finite_number(value: Any, field: str, low: float, high: float) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ConfigError(f"{field} must be a number between {low} and {high}")
+    result = float(value)
+    if not math.isfinite(result) or not low <= result <= high:
+        raise ConfigError(f"{field} must be a number between {low} and {high}")
+    return result
+
+
+def _resolve_results_root(value: str, project_root: Path) -> Path:
+    path = Path(value).expanduser()
+    return (project_root / path).resolve() if not path.is_absolute() else path.resolve()
+
+
+def load_config(
+    path: str | Path,
+    overrides: Mapping[str, Any] | None = None,
+    *,
+    project_root: str | Path | None = None,
+) -> RunConfig:
+    config_path = Path(path)
+    try:
+        raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ConfigError(f"cannot read config file: {config_path}") from exc
+    except yaml.YAMLError as exc:
+        raise ConfigError(f"invalid YAML in config file: {config_path}") from exc
+
+    data = _mapping(raw, "config")
+    data = copy.deepcopy(data)
+    root = Path(project_root).resolve() if project_root else Path(__file__).resolve().parents[1]
+
+    allowed_overrides = {
+        "task_id": ("task", "task_id"),
+        "seed": ("run", "seed"),
+        "results_root": ("run", "results_root"),
+        "max_total_tokens": ("budget", "max_total_tokens"),
+        "max_llm_requests": ("budget", "max_llm_requests"),
+        "max_tool_executions": ("budget", "max_tool_executions"),
+        "max_steps": ("planner", "max_steps"),
+    }
+    if overrides:
+        for name, value in overrides.items():
+            if name not in allowed_overrides or value is None:
+                continue
+            section, key = allowed_overrides[name]
+            target = _mapping(data.get(section), section)
+            target[key] = value
+
+    _exact_keys(data, {"schema_version", "model", "environment", "task", "planner", "budget", "run"}, "config")
+    schema_version = _positive_int(data["schema_version"], "schema_version")
+    if schema_version != 1:
+        raise ConfigError("schema_version must be 1")
+
+    model = _mapping(data["model"], "model")
+    _exact_keys(
+        model,
+        {"base_url", "alias", "api_key_env", "timeout_seconds", "max_output_tokens_per_request", "temperature"},
+        "model",
+    )
+    base_url = _string(model["base_url"], "model.base_url").rstrip("/")
+    parts = urlsplit(base_url)
+    if parts.scheme not in {"http", "https"} or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
+        raise ConfigError("model.base_url must be an HTTP(S) URL without credentials, query, or fragment")
+    model_alias = _string(model["alias"], "model.alias")
+    api_key_env = _string(model["api_key_env"], "model.api_key_env")
+    if not _ENV_NAME.fullmatch(api_key_env):
+        raise ConfigError("model.api_key_env must be an environment variable name")
+    timeout_seconds = model["timeout_seconds"]
+    if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)) or not math.isfinite(float(timeout_seconds)) or timeout_seconds <= 0:
+        raise ConfigError("model.timeout_seconds must be a positive finite number")
+    max_output = _positive_int(model["max_output_tokens_per_request"], "model.max_output_tokens_per_request")
+    temperature = _finite_number(model["temperature"], "model.temperature", 0.0, 2.0)
+
+    environment = _mapping(data["environment"], "environment")
+    _exact_keys(environment, {"type"}, "environment")
+    environment_type = _string(environment["type"], "environment.type")
+    if environment_type != "mini":
+        raise ConfigError("environment.type must be 'mini' in M1")
+
+    task = _mapping(data["task"], "task")
+    _exact_keys(task, {"task_id"}, "task")
+    task_id = _string(task["task_id"], "task.task_id")
+
+    planner = _mapping(data["planner"], "planner")
+    _exact_keys(planner, {"type", "max_paths", "max_steps"}, "planner")
+    planner_type = _string(planner["type"], "planner.type")
+    if planner_type != "greedy":
+        raise ConfigError("planner.type must be 'greedy' in M1")
+    max_paths = _positive_int(planner["max_paths"], "planner.max_paths")
+    if max_paths != 1:
+        raise ConfigError("planner.max_paths must be 1 in M1")
+    max_steps = _positive_int(planner["max_steps"], "planner.max_steps")
+
+    budget = _mapping(data["budget"], "budget")
+    _exact_keys(budget, {"max_total_tokens", "max_llm_requests", "max_tool_executions"}, "budget")
+    max_total_tokens = _positive_int(budget["max_total_tokens"], "budget.max_total_tokens")
+    max_llm_requests = _positive_int(budget["max_llm_requests"], "budget.max_llm_requests")
+    max_tool_executions = _positive_int(budget["max_tool_executions"], "budget.max_tool_executions")
+
+    run = _mapping(data["run"], "run")
+    _exact_keys(run, {"seed", "results_root"}, "run")
+    seed = _integer(run["seed"], "run.seed")
+    results_root_value = _string(run["results_root"], "run.results_root")
+
+    return RunConfig(
+        schema_version=schema_version,
+        base_url=base_url,
+        model_alias=model_alias,
+        api_key_env=api_key_env,
+        timeout_seconds=float(timeout_seconds),
+        max_output_tokens_per_request=max_output,
+        temperature=temperature,
+        environment_type=environment_type,
+        task_id=task_id,
+        planner_type=planner_type,
+        max_paths=max_paths,
+        max_steps=max_steps,
+        max_total_tokens=max_total_tokens,
+        max_llm_requests=max_llm_requests,
+        max_tool_executions=max_tool_executions,
+        seed=seed,
+        results_root_value=results_root_value,
+        results_root=_resolve_results_root(results_root_value, root),
+    )
+
+
+def resolve_api_key(config: RunConfig) -> str:
+    value = os.environ.get(config.api_key_env)
+    if not value:
+        raise ConfigError(f"required environment variable is missing: {config.api_key_env}")
+    return value
