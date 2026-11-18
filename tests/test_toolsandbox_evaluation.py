@@ -429,10 +429,19 @@ def test_tool_budget_excludes_tool_call_rejected_before_official_respond(
 
     assert result.execution_status == "error"
     assert result.termination_reason == "environment_error"
+    assert result.task_success is None
+    assert result.native_score is None
+    assert result.evaluation is None
     assert result.metrics["tool_executions"] == 0
     assert not environment._handles
     events = [json.loads(line) for line in (context.run_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()]
     assert any(event["event_type"] == "technical_error" for event in events)
+    assert any(event["event_type"] == "evaluation_skipped" for event in events)
+    assert not any(event["event_type"] == "evaluation" for event in events)
+    persisted = json.loads((context.run_dir / "result.json").read_text(encoding="utf-8"))
+    assert persisted["execution_status"] == "error"
+    assert persisted["native_score"] is None
+    assert persisted["evaluation"] is None
     assert not any(
         event["event_type"] == "tool_observation" and event["payload"].get("executed") is True
         for event in events

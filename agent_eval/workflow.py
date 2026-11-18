@@ -465,6 +465,13 @@ def run_workflow(
         return "evaluate" if state.get("terminal_reason") else "execute_tools"
 
     def evaluate(state: _AgentState) -> dict[str, Any]:
+        if task.environment_type == "toolsandbox" and state.get("execution_error") is not None:
+            recorder.append(
+                "evaluation_skipped",
+                state["step"],
+                {"reason": "technical_error", "phase": state["execution_error"].get("phase")},
+            )
+            return {"evaluation": None}
         if state.get("handle") is None:
             return {}
         try:
@@ -1203,6 +1210,15 @@ def _run_search_workflow(
 
     def evaluate_selected(state: _SearchState) -> dict[str, Any]:
         selected: _SearchNode = state.get("selected", state["root"])
+        if task.environment_type == "toolsandbox" and state.get("error") is not None:
+            recorder.append(
+                "evaluation_skipped",
+                selected.depth,
+                {"reason": "technical_error", "phase": state["error"].get("phase"), "selected_node_id": selected.node_id},
+                node_id=selected.node_id,
+                parent_node_id=selected.parent_id,
+            )
+            return {"evaluation": None}
         if selected.handle is None:
             return {}
         try:
