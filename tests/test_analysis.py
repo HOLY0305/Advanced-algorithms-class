@@ -224,7 +224,9 @@ def test_report_writes_csv_metadata_charts_and_research_notes(analysis_fixture):
     assert (output / "budget-effect.svg").read_text(encoding="utf-8").lstrip().startswith("<?xml")
     algorithm_svg = (output / "algorithm-effects.svg").read_text(encoding="utf-8")
     cost_svg = (output / "exploration-cost.svg").read_text(encoding="utf-8")
-    assert "Mini" in algorithm_svg and "ToolSandbox" in algorithm_svg and "scenario.test" in algorithm_svg and "n=" in algorithm_svg
+    assert "Mini" in algorithm_svg and "ToolSandbox" in algorithm_svg and "scenario.test" in algorithm_svg and "analysis.task" in algorithm_svg
+    assert "greedy" in algorithm_svg and "beam" in algorithm_svg and "(n=1)" in algorithm_svg
+    assert "mini success rate" in algorithm_svg and "toolsandbox score mean" in algorithm_svg
     assert "toolsandbox" in cost_svg and "scenario.test" in cost_svg and "analysis.task" in cost_svg and "n=1" in cost_svg
     assert "descriptive estimate-minus-result=+0.300000" in (output / "research-notes.md").read_text(encoding="utf-8")
     metadata = json.loads((output / "metadata.json").read_text(encoding="utf-8"))
@@ -323,7 +325,7 @@ def test_single_budget_level_is_reported_as_a_point_without_effect_claim(analysi
     output = ReportWriter(root).write(tables, [record])
     svg = (output / "budget-effect.svg").read_text(encoding="utf-8")
     notes = (output / "research-notes.md").read_text(encoding="utf-8")
-    assert "1000" in svg and "one level" in svg and "not estimable" in svg
+    assert "1000" in svg and "Single level" in svg and "not estimable" in svg
     assert "analysis.task" in svg and "n=1" in svg and "Mini" in svg
     assert "difference not estimable" in notes
 

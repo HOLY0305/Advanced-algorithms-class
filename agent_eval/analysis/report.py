@@ -4,6 +4,7 @@ import csv
 import json
 import os
 import subprocess
+import textwrap
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -104,24 +105,32 @@ class ReportWriter:
 
         mini_rows = [row for row in tables.groups if row["mini_success_rate"] is not None]
         official_rows = [row for row in tables.groups if row["toolsandbox_score_mean"] is not None]
-        fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+        figure_height = max(4.5, 0.9 * max(len(mini_rows), len(official_rows), 1) + 2.0)
+        fig, axes = plt.subplots(1, 2, figsize=(13, figure_height))
         for ax, rows, metric, title in (
             (axes[0], mini_rows, "mini_success_rate", "Mini · independent task success"),
             (axes[1], official_rows, "toolsandbox_score_mean", "ToolSandbox · official similarity"),
         ):
             if rows:
                 sample_key = "mini_success_denominator" if metric == "mini_success_rate" else "toolsandbox_score_count"
-                labels = [f"{row['algorithm']} · {row['scenario_id'] or row['task_id']}\n(n={row[sample_key]})" for row in rows]
+                labels = [
+                    f"{row['algorithm']}\n{textwrap.fill((row['scenario_id'] or row['task_id']).replace('_', ' '), width=28)}\n(n={row[sample_key]})"
+                    for row in rows
+                ]
                 values = [row[metric] for row in rows]
-                ax.bar(range(len(rows)), values, color=["#3977a8" if row["algorithm"] == "greedy" else "#d17a28" for row in rows])
-                ax.set_xticks(range(len(labels)), labels)
-                ax.set_ylim(0, 1.05)
+                positions = list(range(len(rows)))
+                ax.barh(positions, values, color=["#3977a8" if row["algorithm"] == "greedy" else "#d17a28" for row in rows])
+                ax.set_yticks(positions, labels)
+                ax.invert_yaxis()
+                ax.set_xlim(0, 1.05)
+                ax.tick_params(axis="y", labelsize=8)
             else:
                 ax.text(.5, .5, "No eligible runs", ha="center", va="center", transform=ax.transAxes)
                 ax.set_xticks([])
             ax.set_title(title)
-            ax.set_ylabel(metric.replace("_", " "))
-        fig.suptitle("Algorithm outcomes by environment and task/scenario; n is the metric denominator")
+            ax.set_xlabel(metric.replace("_", " "))
+            ax.set_ylabel("")
+        fig.suptitle("Algorithm outcomes by environment; each bar shows its task/scenario and metric denominator")
         save(fig, "algorithm-effects")
 
         cost_rows = [row for row in tables.runs if isinstance(row["selected_path_tool_executions"], (int, float)) or isinstance(row["all_exploration_tool_executions"], (int, float))]
@@ -141,7 +150,7 @@ class ReportWriter:
         ax.set_title(f"Selected path vs all-exploration tool calls; {len(cost_rows)} Runs (n=1 per Run)")
         save(fig, "exploration-cost")
 
-        fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
+        fig, axes = plt.subplots(1, 2, figsize=(13, 5.5))
         grouped: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
         for point in tables.budget_points:
             identity = point["scenario_id"] or point["task_id"] or "unspecified task"
@@ -155,26 +164,54 @@ class ReportWriter:
                 ax.text(.5, .55, f"{environment}: no eligible budget cohort", ha="center", va="center", transform=ax.transAxes)
             for (_, algorithm, scenario), points in env_groups:
                 points.sort(key=lambda point: point["max_total_tokens"])
-                label = f"{scenario} · {algorithm}"
+                color = "#3977a8" if algorithm == "greedy" else "#d17a28"
+                marker = "o" if algorithm == "greedy" else "s"
+                marker_size = 8 if algorithm == "greedy" else 6
+                legend_label = f"{textwrap.fill(scenario.replace('_', ' '), width=28)} · {algorithm}"
                 valid_points = [point for point in points if point["value"] is not None]
                 if len(valid_points) > 1:
-                    ax.plot([point["max_total_tokens"] for point in valid_points], [point["value"] for point in valid_points], marker="o", label=label)
+                    ax.plot(
+                        [point["max_total_tokens"] for point in valid_points],
+                        [point["value"] for point in valid_points],
+                        marker=marker,
+                        markersize=marker_size,
+                        markerfacecolor="white",
+                        markeredgecolor=color,
+                        color=color,
+                        label=legend_label,
+                    )
                 elif valid_points:
-                    ax.scatter([valid_points[0]["max_total_tokens"]], [valid_points[0]["value"]], label=label)
+                    ax.scatter(
+                        [valid_points[0]["max_total_tokens"]],
+                        [valid_points[0]["value"]],
+                        marker=marker,
+                        s=marker_size * marker_size,
+                        facecolors="white",
+                        edgecolors=color,
+                        linewidths=1.5,
+                        label=legend_label,
+                        zorder=3 if algorithm == "beam" else 2,
+                    )
                 for point in points:
-                    annotation = f"n={point['sample_count']}"
-                    if not point["estimable"]:
-                        annotation += " · one level"
                     if point["value"] is not None:
-                        ax.annotate(annotation, (point["max_total_tokens"], point["value"]), xytext=(3, 5), textcoords="offset points", fontsize=8)
+                        vertical_offset = 10 if algorithm == "greedy" else -17
+                        annotation = f"{algorithm} · n={point['sample_count']}"
+                        ax.annotate(
+                            annotation,
+                            (point["max_total_tokens"], point["value"]),
+                            xytext=(8, vertical_offset),
+                            textcoords="offset points",
+                            fontsize=8,
+                            color=color,
+                        )
             if env_groups:
-                ax.legend(fontsize=8)
+                ax.legend(fontsize=7, loc="best")
             if any(not point["estimable"] for point in tables.budget_points if point["environment"] == environment):
-                ax.text(.5, .03, "A single token-budget level is shown; an effect difference is not estimable.", ha="center", va="bottom", transform=ax.transAxes, fontsize=8)
+                title = f"{title}\nSingle level: effect difference not estimable"
             ax.set_xlabel("max_total_tokens")
             ax.set_ylabel(ylabel)
-            ax.set_title(f"{title} (n shown at each point)")
-        fig.suptitle("Budget effect by environment; scenario labels and valid sample counts shown")
+            ax.set_title(title, fontsize=10)
+            ax.margins(x=0.18, y=0.22)
         save(fig, "budget-effect")
 
     @staticmethod
