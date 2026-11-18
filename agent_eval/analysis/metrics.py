@@ -434,6 +434,7 @@ class Analyzer:
                     "budget_level_count": len(budgets),
                     "estimable": len(budgets) >= 2,
                     "not_estimable_reason": None if len(budgets) >= 2 else "only one max_total_tokens level is present",
-                    "run_ids": ";".join(row["run_id"] for row in rows),
+                    "run_ids": ";".join(row["run_id"] for row in eligible),
+                    "excluded_run_ids": ";".join(row["run_id"] for row in rows if row not in eligible),
                 })
         return points, exclusions
