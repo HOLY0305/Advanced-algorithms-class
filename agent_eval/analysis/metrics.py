@@ -35,15 +35,48 @@ def _algorithm(record: RunRecord) -> str:
     return str(record.metadata.get("algorithm") or _at(record.config, "planner", "type", default="unknown"))
 
 
-def _m3_m4_analysis_ready(record: RunRecord) -> bool:
+def _m3_m4_analysis_issues(record: RunRecord) -> list[str]:
+    issues: list[str] = []
     parameters = record.metadata.get("search_parameters")
-    return (
-        record.metadata.get("algorithm") in {"greedy", "beam"}
-        and isinstance(record.metadata.get("task_instance_id"), str)
-        and isinstance(parameters, dict)
-        and {"branch_factor", "beam_width", "max_depth"} <= parameters.keys()
-        and isinstance(record.metadata.get("evaluator_id"), str)
-    )
+    facts = _comparison_facts(record)
+    required_text = ("task_id", "task_instance_id", "task_version", "environment", "model_alias", "evaluator_id")
+    for field in required_text:
+        if not isinstance(facts.get(field), str) or not facts[field].strip():
+            issues.append(field)
+    if facts.get("environment") == "mini" and not isinstance(facts.get("dataset_version"), str):
+        issues.append("dataset_version")
+    if facts.get("environment") == "toolsandbox":
+        for field in ("scenario_id", "upstream_commit"):
+            if not isinstance(facts.get(field), str) or not facts[field].strip():
+                issues.append(field)
+        if type(facts.get("scenario_seed")) is not int:
+            issues.append("scenario_seed")
+        order = facts.get("tool_allow_list_order")
+        if not isinstance(order, list) or not order or not all(isinstance(item, str) and item for item in order):
+            issues.append("tool_allow_list_order")
+    if type(facts.get("seed")) is not int:
+        issues.append("seed")
+    budget = facts.get("budget") or {}
+    for key in ("max_total_tokens", "max_llm_requests", "max_tool_executions"):
+        if type(budget.get(key)) is not int or budget[key] <= 0:
+            issues.append(f"budget.{key}")
+    model_parameters = facts.get("model_parameters") or {}
+    for key in ("temperature", "max_output_tokens_per_request"):
+        if key not in model_parameters or model_parameters[key] is None:
+            issues.append(f"model_parameters.{key}")
+    if not isinstance(record.metadata.get("algorithm"), str) or record.metadata.get("algorithm") not in {"greedy", "beam"}:
+        issues.append("algorithm")
+    if not isinstance(parameters, dict):
+        issues.append("search_parameters")
+    else:
+        for key in ("branch_factor", "beam_width", "max_depth"):
+            if type(parameters.get(key)) is not int or parameters[key] <= 0:
+                issues.append(f"search_parameters.{key}")
+    return sorted(set(issues))
+
+
+def _m3_m4_analysis_ready(record: RunRecord) -> bool:
+    return not _m3_m4_analysis_issues(record)
 
 
 def _comparison_facts(record: RunRecord, *, omit_token_limit: bool = False) -> dict[str, Any]:
@@ -73,6 +106,24 @@ def _comparison_facts(record: RunRecord, *, omit_token_limit: bool = False) -> d
         "search_parameters": metadata.get("search_parameters"),
         "evaluator_id": metadata.get("evaluator_id"),
     }
+
+
+def _flatten(value: Any, prefix: str = "") -> dict[str, Any]:
+    if isinstance(value, dict):
+        flattened: dict[str, Any] = {}
+        for key, child in value.items():
+            flattened.update(_flatten(child, f"{prefix}.{key}" if prefix else str(key)))
+        return flattened
+    return {prefix: value}
+
+
+def _comparison_differences(left: dict[str, Any], right: dict[str, Any]) -> list[tuple[str, Any, Any]]:
+    flat_left, flat_right = _flatten(left), _flatten(right)
+    return [
+        (key, flat_left.get(key, "<missing>"), flat_right.get(key, "<missing>"))
+        for key in sorted(set(flat_left) | set(flat_right))
+        if flat_left.get(key, "<missing>") != flat_right.get(key, "<missing>")
+    ]
 
 
 def _token_fields(record: RunRecord) -> tuple[int | None, int | None, int | None, int]:
@@ -141,11 +192,11 @@ class Analyzer:
                 all_exclusions.append({
                     "run_id": record.run_id,
                     "path": str(record.run_dir),
-                    "issue_type": "legacy_not_comparable",
-                    "message": "Run lacks the M3/M4 task instance, evaluator, algorithm, or search parameter metadata required for comparable analysis",
+                    "issue_type": "comparison_ineligible",
+                    "message": "Run lacks required comparison fact(s): " + ", ".join(_m3_m4_analysis_issues(record)),
                 })
         for exclusion in all_exclusions:
-            if exclusion.get("issue_type") not in {"filtered", "comparison_unmatched", "budget_cohort_excluded"}:
+            if exclusion.get("issue_type") not in {"filtered", "comparison_unmatched", "comparison_ineligible", "legacy_not_comparable", "budget_cohort_excluded"}:
                 failures.append({
                     "run_id": exclusion.get("run_id"),
                     "sequence": exclusion.get("sequence"),
@@ -165,11 +216,30 @@ class Analyzer:
             directly_comparable = len(algorithms) > 1
             group_id = f"cohort-{group_index:04d}"
             if not directly_comparable:
+                current_facts = _comparison_facts(cohort[0])
+                current_ids = {record.run_id for record in cohort}
+                candidates = [
+                    (candidate, _comparison_differences(current_facts, _comparison_facts(candidate)))
+                    for candidate in analysis_records
+                    if candidate.run_id not in current_ids and _algorithm(candidate) not in algorithms
+                ]
+                if candidates:
+                    min_diff = min(len(differences) for _, differences in candidates)
+                    closest = [(record, differences) for record, differences in candidates if len(differences) == min_diff]
+                    detail = "; ".join(
+                        f"{record.run_id} differs in " + ", ".join(
+                            f"{field} ({left!r} vs {right!r})" for field, left, right in differences
+                        )
+                        for record, differences in closest
+                    )
+                    diagnostic = f"{group_id} is not comparable: no fully aligned alternative algorithm for Run(s) {', '.join(r.run_id for r in cohort)}; closest counterpart(s): {detail}"
+                else:
+                    diagnostic = f"{group_id} is not comparable: Run(s) {', '.join(r.run_id for r in cohort)} have no alternative algorithm among the selected inputs"
                 all_exclusions.append({
-                    "run_id": None,
+                    "run_id": ";".join(record.run_id for record in cohort),
                     "path": ";".join(str(record.run_dir) for record in cohort),
                     "issue_type": "comparison_unmatched",
-                    "message": f"{group_id} has no second algorithm with identical comparison conditions",
+                    "message": diagnostic,
                 })
             by_algorithm: dict[str, list[RunRecord]] = {}
             for record in cohort:
@@ -224,7 +294,7 @@ class Analyzer:
             "tool_allow_list_order": _json_key(metadata.get("tool_allow_list_order")) if metadata.get("tool_allow_list_order") is not None else None,
             "algorithm": _algorithm(record),
             "analysis_eligible": _m3_m4_analysis_ready(record),
-            "analysis_issue": None if _m3_m4_analysis_ready(record) else "missing M3/M4 analysis metadata",
+            "analysis_issue": None if _m3_m4_analysis_ready(record) else "missing required comparison facts: " + ", ".join(_m3_m4_analysis_issues(record)),
             "search_parameters": _json_key(metadata.get("search_parameters")) if metadata.get("search_parameters") is not None else None,
             "seed": metadata.get("seed", _at(config, "run", "seed")),
             "model_alias": metadata.get("model_alias") or metadata.get("model_version") or _at(config, "model", "alias"),
@@ -261,6 +331,9 @@ class Analyzer:
         return {
             "cohort_id": group_id,
             "algorithm": algorithm,
+            "task_id": rows[0]["task_id"] if rows else None,
+            "environment": rows[0]["environment"] if rows else None,
+            "scenario_id": rows[0]["scenario_id"] if rows else None,
             "directly_comparable_algorithms": comparable,
             "run_count": len(rows),
             "completed_count": status_counts["completed"],
@@ -332,9 +405,6 @@ class Analyzer:
         exclusions: list[dict[str, Any]] = []
         for index, cohort in enumerate(cohorts.values(), 1):
             budgets = sorted({int(_at(record.config, "budget", "max_total_tokens", default=0)) for record in cohort})
-            if len(budgets) < 2:
-                exclusions.append({"run_id": None, "path": ";".join(str(r.run_dir) for r in cohort), "issue_type": "budget_cohort_excluded", "message": "budget-effect cohort has fewer than two max_total_tokens levels"})
-                continue
             environment = cohort[0].metadata.get("environment") or _at(cohort[0].config, "environment", "type")
             algorithm = _algorithm(cohort[0])
             for limit in budgets:
@@ -350,5 +420,20 @@ class Analyzer:
                     value = statistics.mean(row["toolsandbox_raw_score"] for row in eligible) if eligible else None
                     metric = "official_similarity_mean"
                     denominator = len(eligible)
-                points.append({"cohort_id": f"budget-{index:04d}", "environment": environment, "scenario_id": rows[0]["scenario_id"] if rows else None, "algorithm": algorithm, "max_total_tokens": limit, "metric": metric, "value": value, "sample_count": len(eligible), "denominator": denominator, "run_ids": ";".join(row["run_id"] for row in rows)})
+                points.append({
+                    "cohort_id": f"budget-{index:04d}",
+                    "environment": environment,
+                    "task_id": rows[0]["task_id"] if rows else None,
+                    "scenario_id": rows[0]["scenario_id"] if rows else None,
+                    "algorithm": algorithm,
+                    "max_total_tokens": limit,
+                    "metric": metric,
+                    "value": value,
+                    "sample_count": len(eligible),
+                    "denominator": denominator,
+                    "budget_level_count": len(budgets),
+                    "estimable": len(budgets) >= 2,
+                    "not_estimable_reason": None if len(budgets) >= 2 else "only one max_total_tokens level is present",
+                    "run_ids": ";".join(row["run_id"] for row in rows),
+                })
         return points, exclusions

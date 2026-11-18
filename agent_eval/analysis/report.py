@@ -106,12 +106,12 @@ class ReportWriter:
         official_rows = [row for row in tables.groups if row["toolsandbox_score_mean"] is not None]
         fig, axes = plt.subplots(1, 2, figsize=(10, 4))
         for ax, rows, metric, title in (
-            (axes[0], mini_rows, "mini_success_rate", "Mini success rate"),
-            (axes[1], official_rows, "toolsandbox_score_mean", "ToolSandbox official similarity"),
+            (axes[0], mini_rows, "mini_success_rate", "Mini · independent task success"),
+            (axes[1], official_rows, "toolsandbox_score_mean", "ToolSandbox · official similarity"),
         ):
             if rows:
                 sample_key = "mini_success_denominator" if metric == "mini_success_rate" else "toolsandbox_score_count"
-                labels = [f"{row['algorithm']} {row['cohort_id']}\n(n={row[sample_key]})" for row in rows]
+                labels = [f"{row['algorithm']} · {row['scenario_id'] or row['task_id']}\n(n={row[sample_key]})" for row in rows]
                 values = [row[metric] for row in rows]
                 ax.bar(range(len(rows)), values, color=["#3977a8" if row["algorithm"] == "greedy" else "#d17a28" for row in rows])
                 ax.set_xticks(range(len(labels)), labels)
@@ -121,44 +121,60 @@ class ReportWriter:
                 ax.set_xticks([])
             ax.set_title(title)
             ax.set_ylabel(metric.replace("_", " "))
-        fig.suptitle("Algorithm outcomes (metrics kept separate by environment)")
+        fig.suptitle("Algorithm outcomes by environment and task/scenario; n is the metric denominator")
         save(fig, "algorithm-effects")
 
         cost_rows = [row for row in tables.runs if isinstance(row["selected_path_tool_executions"], (int, float)) or isinstance(row["all_exploration_tool_executions"], (int, float))]
-        fig, ax = plt.subplots(figsize=(max(8, len(cost_rows) * .6), 4.5))
+        fig, ax = plt.subplots(figsize=(max(12, len(cost_rows) * 1.25), 5.5))
         if cost_rows:
             positions = list(range(len(cost_rows)))
             selected = [row["selected_path_tool_executions"] or 0 for row in cost_rows]
             explored = [row["all_exploration_tool_executions"] or 0 for row in cost_rows]
             ax.bar([x - .18 for x in positions], selected, width=.36, label="selected path")
             ax.bar([x + .18 for x in positions], explored, width=.36, label="all exploration")
-            ax.set_xticks(positions, [row["run_id"][:8] for row in cost_rows], rotation=45, ha="right")
+            labels = [f"{row['environment']} / {row['scenario_id'] or row['task_id']}\n{row['run_id'][:8]} (n=1)" for row in cost_rows]
+            ax.set_xticks(positions, labels, rotation=45, ha="right")
             ax.legend()
         else:
             ax.text(.5, .5, "No tool-cost records", ha="center", va="center", transform=ax.transAxes)
         ax.set_ylabel("Executed tool calls")
-        ax.set_title("Selected path cost and total exploration cost")
+        ax.set_title(f"Selected path vs all-exploration tool calls; {len(cost_rows)} Runs (n=1 per Run)")
         save(fig, "exploration-cost")
 
-        fig, ax = plt.subplots(figsize=(7, 4.5))
-        grouped: dict[tuple[str, str, str | None], list[dict[str, Any]]] = {}
+        fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
+        grouped: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
         for point in tables.budget_points:
-            grouped.setdefault((point["environment"], point["algorithm"], point["scenario_id"]), []).append(point)
-        for (environment, algorithm, scenario), points in grouped.items():
-            points.sort(key=lambda point: point["max_total_tokens"])
-            values = [point["value"] for point in points]
-            if all(value is not None for value in values):
-                label = f"{environment}/{scenario or 'Mini'} · {algorithm}"
-                ax.plot([point["max_total_tokens"] for point in points], values, marker="o", label=label)
+            identity = point["scenario_id"] or point["task_id"] or "unspecified task"
+            grouped.setdefault((point["environment"], point["algorithm"], identity), []).append(point)
+        for ax, environment, title, ylabel in (
+            (axes[0], "mini", "Mini controlled cohorts", "Independent success rate"),
+            (axes[1], "toolsandbox", "ToolSandbox controlled cohorts", "Official raw similarity"),
+        ):
+            env_groups = [(key, points) for key, points in grouped.items() if key[0] == environment]
+            if not env_groups:
+                ax.text(.5, .55, f"{environment}: no eligible budget cohort", ha="center", va="center", transform=ax.transAxes)
+            for (_, algorithm, scenario), points in env_groups:
+                points.sort(key=lambda point: point["max_total_tokens"])
+                label = f"{scenario} · {algorithm}"
+                valid_points = [point for point in points if point["value"] is not None]
+                if len(valid_points) > 1:
+                    ax.plot([point["max_total_tokens"] for point in valid_points], [point["value"] for point in valid_points], marker="o", label=label)
+                elif valid_points:
+                    ax.scatter([valid_points[0]["max_total_tokens"]], [valid_points[0]["value"]], label=label)
                 for point in points:
-                    ax.annotate(f"n={point['sample_count']}", (point["max_total_tokens"], point["value"]), xytext=(3, 5), textcoords="offset points", fontsize=8)
-        if grouped:
-            ax.legend(fontsize=8)
-        else:
-            ax.text(.5, .55, "Budget effect not estimable: no controlled cohort\nwith at least two token-budget levels", ha="center", va="center", transform=ax.transAxes)
-        ax.set_xlabel("max_total_tokens")
-        ax.set_ylabel("Mini success rate or official similarity (separate cohorts)")
-        ax.set_title("Budget-effect controlled cohorts")
+                    annotation = f"n={point['sample_count']}"
+                    if not point["estimable"]:
+                        annotation += " · one level"
+                    if point["value"] is not None:
+                        ax.annotate(annotation, (point["max_total_tokens"], point["value"]), xytext=(3, 5), textcoords="offset points", fontsize=8)
+            if env_groups:
+                ax.legend(fontsize=8)
+            if any(not point["estimable"] for point in tables.budget_points if point["environment"] == environment):
+                ax.text(.5, .03, "A single token-budget level is shown; an effect difference is not estimable.", ha="center", va="bottom", transform=ax.transAxes, fontsize=8)
+            ax.set_xlabel("max_total_tokens")
+            ax.set_ylabel(ylabel)
+            ax.set_title(f"{title} (n shown at each point)")
+        fig.suptitle("Budget effect by environment; scenario labels and valid sample counts shown")
         save(fig, "budget-effect")
 
     @staticmethod
@@ -213,15 +229,49 @@ class ReportWriter:
                 all_cost = search.get("all_exploration_cost") or {}
                 selected_cost = search.get("selected_path_cost") or {}
                 extra_requests = (all_cost.get("llm_requests") or 0) - (selected_cost.get("llm_requests") or 0)
+                selected_node = record.result.get("selected_node_id")
+                terminal = [
+                    event for event in scores
+                    if event.get("node_id") == selected_node
+                ]
+                estimate = terminal[-1] if terminal else None
+                evaluation_events = [event for event in record.events if event.get("event_type") == "evaluation"]
+                final_value = None
+                final_label = None
+                if record.result.get("execution_status") == "completed":
+                    if record.metadata.get("environment") == "mini" and isinstance(record.result.get("native_score"), (int, float)):
+                        final_value = record.result["native_score"]
+                        final_label = "Mini native score"
+                    elif record.metadata.get("environment") == "toolsandbox":
+                        evaluation = record.result.get("evaluation") or {}
+                        if isinstance(evaluation, dict) and isinstance(evaluation.get("similarity"), (int, float)):
+                            final_value = evaluation["similarity"]
+                            final_label = "ToolSandbox official similarity"
+                if estimate and final_value is not None:
+                    delta = estimate["payload"]["score"] - final_value
+                    comparison = (
+                        f"selected terminal estimate={estimate['payload']['score']:.6f} at sequence {estimate['sequence']}; "
+                        f"{final_label}={final_value:.6f} at sequence(s) "
+                        f"{', '.join(str(event['sequence']) for event in evaluation_events) or 'result.json'}; "
+                        f"descriptive estimate-minus-result={delta:+.6f}."
+                    )
+                else:
+                    comparison = "no comparable completed selected-terminal estimate and evaluator result are available."
                 lines.append(
-                    f"- `{record.run_id}`: branch_factor={planner.get('branch_factor')}, beam_width={planner.get('beam_width')}, max_depth={planner.get('max_depth')}; limits token/request/tool={budget.get('max_total_tokens')}/{budget.get('max_llm_requests')}/{budget.get('max_tool_executions')}. {len(values)} heuristic events at sequences {score_sequences}, range={min(values):.3f}–{max(values):.3f}, mean={sum(values)/len(values):.3f}; final evaluation event sequence(s): {evaluation_sequences}. Full exploration used {extra_requests} more model requests than the selected-path cost."
+                    f"- `{record.run_id}`: branch_factor={planner.get('branch_factor')}, beam_width={planner.get('beam_width')}, max_depth={planner.get('max_depth')}; limits token/request/tool={budget.get('max_total_tokens')}/{budget.get('max_llm_requests')}/{budget.get('max_tool_executions')}. {len(values)} heuristic events at sequences {score_sequences}, range={min(values):.3f}–{max(values):.3f}, mean={sum(values)/len(values):.3f}; {comparison} Final evaluation event sequence(s): {evaluation_sequences}. Full exploration used {extra_requests} more model requests than the selected-path cost."
                 )
-            lines.append("- In these M3/M4 Runs, the model-estimated node scores and the final evaluator outputs are different quantities; they are not paired calibration labels. The small sample cannot establish estimator bias or noise. M3 and M4 paired Runs show duplicate candidates and no Beam pruning, so these observations provide no evidence of a Beam advantage. They also do not establish general conditions where Beam is preferable.")
+            lines.append("- The selected-terminal estimate/result differences above are descriptive observations; Mini native score and ToolSandbox similarity have different evaluator semantics. These few Runs do not establish general calibration, estimator bias/noise, or causality. M3 and M4 paired Runs show duplicate candidates and no Beam pruning, so these observations provide no evidence of a Beam advantage or general conditions where Beam is preferable.")
         if tables.budget_points:
             lines.extend(["", "## Budget-effect cohort", ""])
-            lines.append(f"- {len(tables.budget_points)} controlled points were produced; see `metadata.json` and `budget-effect.svg` for levels, denominators, and Run IDs.")
+            estimable = sum(point["estimable"] for point in tables.budget_points)
+            lines.append(f"- {len(tables.budget_points)} environment/algorithm/cohort budget points were produced; {estimable} belongs to cohorts with at least two token-budget levels. Mini and ToolSandbox are plotted in separate panels; see `metadata.json` and `budget-effect.svg` for levels, denominators, and Run IDs.")
+            for point in tables.budget_points:
+                identity = point["scenario_id"] or point["task_id"]
+                label = point["value"] if point["value"] is not None else "unavailable"
+                caveat = "estimable cohort point" if point["estimable"] else "single-level point; difference not estimable"
+                lines.append(f"- `{identity}` / {point['algorithm']}: max_total_tokens={point['max_total_tokens']}, metric={point['metric']}, value={label}, n={point['sample_count']}, Run IDs={point['run_ids']} ({caveat}).")
         else:
-            lines.extend(["", "## Budget-effect cohort", "", "- No included source Runs vary only in `max_total_tokens` across at least two levels. The budget-effect plot is descriptive and explicitly marks the effect as not estimable."])
+            lines.extend(["", "## Budget-effect cohort", "", "- No eligible token-budget observations were available; the separate environment panels state that no eligible cohort was found."])
         lines.extend([
             "",
             "## Limits",

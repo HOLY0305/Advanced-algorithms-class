@@ -101,10 +101,16 @@ def _write_run(
     ]
     for sequence in range(3, 12):
         events.append({"run_id": run_id, "sequence": sequence, "event_type": "tool_observation", "node_id": "n0001", "parent_node_id": "n0000", "payload": {"executed": True}})
+    next_sequence = 12
     if unknown_tokens:
-        events.append({"run_id": run_id, "sequence": 12, "event_type": "model_usage", "node_id": "n0001", "parent_node_id": "n0000", "payload": {}, "usage": {"known": False, "total_tokens": None}})
+        events.append({"run_id": run_id, "sequence": next_sequence, "event_type": "model_usage", "node_id": "n0001", "parent_node_id": "n0000", "payload": {}, "usage": {"known": False, "total_tokens": None}})
+        next_sequence += 1
     if status == "error":
-        events.append({"run_id": run_id, "sequence": 12, "event_type": "technical_exception", "node_id": "n0001", "parent_node_id": "n0000", "payload": {"message": "controlled test exception"}})
+        events.append({"run_id": run_id, "sequence": next_sequence, "event_type": "technical_exception", "node_id": "n0001", "parent_node_id": "n0000", "payload": {"message": "controlled test exception"}})
+        next_sequence += 1
+    events.append({"run_id": run_id, "sequence": next_sequence, "event_type": "heuristic_score", "node_id": "n0001", "parent_node_id": "n0000", "payload": {"score": .8}})
+    next_sequence += 1
+    events.append({"run_id": run_id, "sequence": next_sequence, "event_type": "evaluation", "node_id": "n0001", "parent_node_id": "n0000", "payload": {"score": score if score is not None else result["native_score"]}})
     (run_dir / "trajectory.jsonl").write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
     return run_dir
 
@@ -161,9 +167,9 @@ def test_analysis_fixture_recomputes_path_exploration_and_separate_cohorts(analy
     assert any(row["run_id"] == "2" * 32 and row["sequence"] == 12 for row in tables.failures)
     assert not any(row["run_id"] == "2" * 32 and row["issue_type"] == "task_failure" for row in tables.failures)
 
-    mini_points = [point for point in tables.budget_points if point["environment"] == "mini"]
+    mini_points = [point for point in tables.budget_points if point["environment"] == "mini" and point["algorithm"] == "greedy" and point["task_id"] == "analysis.task"]
     assert [(point["max_total_tokens"], point["value"], point["sample_count"]) for point in mini_points] == [(1000, .5, 2), (2000, 0.0, 1)]
-    official_points = [point for point in tables.budget_points if point["environment"] == "toolsandbox"]
+    official_points = [point for point in tables.budget_points if point["environment"] == "toolsandbox" and point["algorithm"] == "greedy" and point["task_id"] == "analysis.task"]
     assert [(point["max_total_tokens"], point["value"]) for point in official_points] == [(1000, .5), (2000, .75)]
     assert any(row["directly_comparable_algorithms"] for row in tables.groups)
 
@@ -216,9 +222,14 @@ def test_report_writes_csv_metadata_charts_and_research_notes(analysis_fixture):
     assert expected <= {path.name for path in output.iterdir()}
     assert (output / "algorithm-effects.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     assert (output / "budget-effect.svg").read_text(encoding="utf-8").lstrip().startswith("<?xml")
+    algorithm_svg = (output / "algorithm-effects.svg").read_text(encoding="utf-8")
+    cost_svg = (output / "exploration-cost.svg").read_text(encoding="utf-8")
+    assert "Mini" in algorithm_svg and "ToolSandbox" in algorithm_svg and "scenario.test" in algorithm_svg and "n=" in algorithm_svg
+    assert "toolsandbox" in cost_svg and "scenario.test" in cost_svg and "analysis.task" in cost_svg and "n=1" in cost_svg
+    assert "descriptive estimate-minus-result=+0.300000" in (output / "research-notes.md").read_text(encoding="utf-8")
     metadata = json.loads((output / "metadata.json").read_text(encoding="utf-8"))
     assert metadata["input_run_ids"] == [path.name for path in paths]
-    assert len(metadata["budget_effect_points"]) == 4
+    assert len(metadata["budget_effect_points"]) == 9
 
 
 def test_replay_source_loads_safe_snapshot_and_rejects_m1_config(analysis_fixture):
@@ -270,7 +281,51 @@ def test_legacy_run_is_read_but_not_used_for_m3_m4_comparisons(tmp_path):
     tables = Analyzer().summarize([record])
     assert tables.runs[0]["analysis_eligible"] is False
     assert tables.groups == []
-    assert any(item["issue_type"] == "legacy_not_comparable" for item in tables.exclusions)
+    assert any(item["issue_type"] == "comparison_ineligible" for item in tables.exclusions)
+
+
+def test_comparison_rejects_changed_and_missing_comparator_fields(tmp_path):
+    root = tmp_path / "results"
+    greedy = _write_run(root, "4" * 32, task_id="mismatch.task", algorithm="greedy")
+    beam = _write_run(root, "5" * 32, task_id="mismatch.task", algorithm="beam")
+    beam_config_path = beam / "config.yaml"
+    beam_config = yaml.safe_load(beam_config_path.read_text(encoding="utf-8"))
+    beam_config["budget"]["max_llm_requests"] = 11
+    beam_config_path.write_text(yaml.safe_dump(beam_config, sort_keys=False), encoding="utf-8")
+    changed = Analyzer().summarize(_load(root, [greedy, beam]))
+    mismatch = next(item for item in changed.exclusions if item["issue_type"] == "comparison_unmatched")
+    assert "max_llm_requests" in mismatch["message"]
+    assert "4" * 32 in mismatch["message"] and "5" * 32 in mismatch["message"]
+
+    ts_greedy = _write_run(root, "6" * 32, environment="toolsandbox", task_id="missing-scenario-seed", algorithm="greedy")
+    ts_beam = _write_run(root, "7" * 32, environment="toolsandbox", task_id="missing-scenario-seed", algorithm="beam")
+    for run in (ts_greedy, ts_beam):
+        meta_path = run / "metadata.json"
+        meta = json.loads(meta_path.read_text(encoding="utf-8")); meta.pop("scenario_seed")
+        meta_path.write_text(json.dumps(meta), encoding="utf-8")
+        cfg_path = run / "config.yaml"
+        cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")); cfg["environment"].pop("scenario_seed")
+        cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    missing = Analyzer().summarize(_load(root, [ts_greedy, ts_beam]))
+    assert missing.groups == []
+    assert all("scenario_seed" in item["message"] for item in missing.exclusions if item["issue_type"] == "comparison_ineligible")
+
+
+def test_single_budget_level_is_reported_as_a_point_without_effect_claim(analysis_fixture):
+    root, paths = analysis_fixture
+    record = _load(root, [paths[0]])[0]
+    tables = Analyzer().summarize([record])
+    assert len(tables.budget_points) == 1
+    point = tables.budget_points[0]
+    assert point["max_total_tokens"] == 1000
+    assert point["value"] == 1.0 and point["sample_count"] == 1
+    assert point["estimable"] is False
+    output = ReportWriter(root).write(tables, [record])
+    svg = (output / "budget-effect.svg").read_text(encoding="utf-8")
+    notes = (output / "research-notes.md").read_text(encoding="utf-8")
+    assert "1000" in svg and "one level" in svg and "not estimable" in svg
+    assert "analysis.task" in svg and "n=1" in svg and "Mini" in svg
+    assert "difference not estimable" in notes
 
 
 def _relabel_run(run_dir: Path) -> None:
