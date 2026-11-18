@@ -21,7 +21,7 @@ def _write_run(
     environment: str = "mini",
     algorithm: str = "greedy",
     budget: int = 1000,
-    task_id: str = "analysis.task",
+    task_id: str = "m3.multi-step.dependency-001",
     status: str = "completed",
     success: bool | None = True,
     score: float | None = None,
@@ -52,8 +52,8 @@ def _write_run(
         "created_at": "2026-11-18T00:00:00Z",
         "seed": 7,
         "algorithm": algorithm,
-        "task_instance_id": "instance-1",
-        "initial_state": {"fixture_initial_state": "v1"},
+        "task_instance_id": "multi-step-contact-network-001" if environment == "mini" and task_id == "m3.multi-step.dependency-001" else task_id,
+        **({"task_source": "datasets/m3-search-tasks.yaml"} if environment == "mini" and task_id == "m3.multi-step.dependency-001" else {}),
         "search_parameters": {"branch_factor": 2, "beam_width": 2, "max_depth": 3},
         "evaluator_id": "toolsandbox.official" if environment == "toolsandbox" else "mini.v1",
     }
@@ -124,12 +124,12 @@ def analysis_fixture(tmp_path):
         _write_run(root, "b" * 32, budget=2000, success=False),
         _write_run(root, "8" * 32, budget=1000, success=False),
         _write_run(root, "c" * 32, budget=1000, algorithm="beam", success=True),
-        _write_run(root, "d" * 32, environment="toolsandbox", budget=1000, score=.5),
-        _write_run(root, "e" * 32, environment="toolsandbox", budget=2000, score=.75),
-        _write_run(root, "f" * 32, environment="toolsandbox", budget=1000, algorithm="beam", score=.5),
-        _write_run(root, "1" * 32, task_id="budget-stop", status="stopped", success=None),
+        _write_run(root, "d" * 32, environment="toolsandbox", task_id="scenario.test", budget=1000, score=.5),
+        _write_run(root, "e" * 32, environment="toolsandbox", task_id="scenario.test", budget=2000, score=.75),
+        _write_run(root, "f" * 32, environment="toolsandbox", task_id="scenario.test", budget=1000, algorithm="beam", score=.5),
+        _write_run(root, "1" * 32, status="stopped", success=None),
         _write_run(root, "2" * 32, environment="toolsandbox", task_id="technical-error", status="error", success=None, score=.25),
-        _write_run(root, "3" * 32, task_id="unknown-token", unknown_tokens=True),
+        _write_run(root, "3" * 32, unknown_tokens=True),
     ]
     return root, runs
 
@@ -156,8 +156,8 @@ def test_analysis_fixture_recomputes_path_exploration_and_separate_cohorts(analy
     assert rows["3" * 32]["known_total_tokens"] is None
     assert rows["3" * 32]["unknown_token_requests"] == 1
 
-    mini = next(row for row in tables.groups if row["algorithm"] == "greedy" and row["mini_success_denominator"] == 2)
-    assert (mini["mini_success_count"], mini["mini_success_denominator"], mini["mini_success_rate"]) == (1, 2, .5)
+    mini = next(row for row in tables.groups if row["algorithm"] == "greedy" and row["mini_success_denominator"] == 3)
+    assert (mini["mini_success_count"], mini["mini_success_denominator"], mini["mini_success_rate"]) == (2, 3, 2 / 3)
     official = next(row for row in tables.groups if row["algorithm"] == "greedy" and row["toolsandbox_score_count"] == 1)
     assert official["toolsandbox_score_mean"] == .5
     assert official["mini_success_denominator"] == 0
@@ -168,9 +168,9 @@ def test_analysis_fixture_recomputes_path_exploration_and_separate_cohorts(analy
     assert any(row["run_id"] == "2" * 32 and row["sequence"] == 12 for row in tables.failures)
     assert not any(row["run_id"] == "2" * 32 and row["issue_type"] == "task_failure" for row in tables.failures)
 
-    mini_points = [point for point in tables.budget_points if point["environment"] == "mini" and point["algorithm"] == "greedy" and point["task_id"] == "analysis.task"]
-    assert [(point["max_total_tokens"], point["value"], point["sample_count"]) for point in mini_points] == [(1000, .5, 2), (2000, 0.0, 1)]
-    official_points = [point for point in tables.budget_points if point["environment"] == "toolsandbox" and point["algorithm"] == "greedy" and point["task_id"] == "analysis.task"]
+    mini_points = [point for point in tables.budget_points if point["environment"] == "mini" and point["algorithm"] == "greedy" and point["task_id"] == "m3.multi-step.dependency-001"]
+    assert [(point["max_total_tokens"], point["value"], point["sample_count"]) for point in mini_points] == [(1000, 2 / 3, 3), (2000, 0.0, 1)]
+    official_points = [point for point in tables.budget_points if point["environment"] == "toolsandbox" and point["algorithm"] == "greedy" and point["task_id"] == "scenario.test"]
     assert [(point["max_total_tokens"], point["value"]) for point in official_points] == [(1000, .5), (2000, .75)]
     assert any(row["directly_comparable_algorithms"] for row in tables.groups)
 
@@ -225,14 +225,14 @@ def test_report_writes_csv_metadata_charts_and_research_notes(analysis_fixture):
     assert (output / "budget-effect.svg").read_text(encoding="utf-8").lstrip().startswith("<?xml")
     algorithm_svg = (output / "algorithm-effects.svg").read_text(encoding="utf-8")
     cost_svg = (output / "exploration-cost.svg").read_text(encoding="utf-8")
-    assert "Mini" in algorithm_svg and "ToolSandbox" in algorithm_svg and "scenario.test" in algorithm_svg and "analysis.task" in algorithm_svg
+    assert "Mini" in algorithm_svg and "ToolSandbox" in algorithm_svg and "scenario.test" in algorithm_svg and "m3.multi-step.dependency-001" in algorithm_svg
     assert "greedy" in algorithm_svg and "beam" in algorithm_svg and "(n=1)" in algorithm_svg
     assert "mini success rate" in algorithm_svg and "toolsandbox score mean" in algorithm_svg
-    assert "toolsandbox" in cost_svg and "scenario.test" in cost_svg and "analysis.task" in cost_svg and "n=1" in cost_svg
+    assert "toolsandbox" in cost_svg and "scenario.test" in cost_svg and "m3.multi-step.dependency-001" in cost_svg and "n=1" in cost_svg
     assert "descriptive estimate-minus-result=+0.300000" in (output / "research-notes.md").read_text(encoding="utf-8")
     metadata = json.loads((output / "metadata.json").read_text(encoding="utf-8"))
     assert metadata["input_run_ids"] == [path.name for path in paths]
-    assert len(metadata["budget_effect_points"]) == 9
+    assert len(metadata["budget_effect_points"]) == 7
 
 
 def test_replay_source_loads_safe_snapshot_and_rejects_m1_config(analysis_fixture):
@@ -289,8 +289,8 @@ def test_legacy_run_is_read_but_not_used_for_m3_m4_comparisons(tmp_path):
 
 def test_comparison_rejects_changed_and_missing_comparator_fields(tmp_path):
     root = tmp_path / "results"
-    greedy = _write_run(root, "4" * 32, task_id="mismatch.task", algorithm="greedy")
-    beam = _write_run(root, "5" * 32, task_id="mismatch.task", algorithm="beam")
+    greedy = _write_run(root, "4" * 32, algorithm="greedy")
+    beam = _write_run(root, "5" * 32, algorithm="beam")
     beam_config_path = beam / "config.yaml"
     beam_config = yaml.safe_load(beam_config_path.read_text(encoding="utf-8"))
     beam_config["budget"]["max_llm_requests"] = 11
@@ -323,7 +323,8 @@ def test_missing_initial_state_is_not_silently_comparable(tmp_path):
     for run in runs:
         path = run / "metadata.json"
         metadata = json.loads(path.read_text(encoding="utf-8"))
-        metadata.pop("initial_state")
+        metadata.pop("initial_state", None)
+        metadata["task_source"] = "missing-or-unknown-dataset.yaml"
         path.write_text(json.dumps(metadata), encoding="utf-8")
 
     tables = Analyzer().summarize(_load(root, runs))
@@ -333,18 +334,42 @@ def test_missing_initial_state_is_not_silently_comparable(tmp_path):
     assert all("initial_state" in item["message"] for item in state_issues)
 
 
-def test_different_initial_states_reject_algorithm_pair(tmp_path):
+def test_different_toolsandbox_initial_conditions_reject_algorithm_pair(tmp_path):
     root = tmp_path / "results"
-    greedy = _write_run(root, "e" * 32, task_id="changed-state", algorithm="greedy")
-    beam = _write_run(root, "f" * 32, task_id="changed-state", algorithm="beam")
-    path = beam / "metadata.json"
-    metadata = json.loads(path.read_text(encoding="utf-8"))
-    metadata["initial_state"] = {"fixture_initial_state": "different"}
-    path.write_text(json.dumps(metadata), encoding="utf-8")
+    greedy = _write_run(root, "e" * 32, environment="toolsandbox", task_id="scenario.test", algorithm="greedy")
+    beam = _write_run(root, "f" * 32, environment="toolsandbox", task_id="scenario.test", algorithm="beam")
+    metadata_path = beam / "metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    metadata["scenario_seed"] = 1
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+    config_path = beam / "config.yaml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config["environment"]["scenario_seed"] = 1
+    config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
 
     tables = Analyzer().summarize(_load(root, [greedy, beam]))
     mismatch = next(item for item in tables.exclusions if item["issue_type"] == "comparison_unmatched")
     assert "initial_state" in mismatch["message"]
+
+
+def test_m3_fabricated_metadata_initial_state_cannot_bypass_dataset(tmp_path):
+    root = tmp_path / "results"
+    runs = [
+        _write_run(root, "e" * 32, algorithm="greedy"),
+        _write_run(root, "f" * 32, algorithm="beam"),
+    ]
+    fabricated = {"forged": "same-condition-not-from-dataset"}
+    for run in runs:
+        path = run / "metadata.json"
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+        metadata["initial_state"] = fabricated
+        path.write_text(json.dumps(metadata), encoding="utf-8")
+
+    tables = Analyzer().summarize(_load(root, runs))
+    assert tables.groups == []
+    state_issues = [item for item in tables.exclusions if item["issue_type"] == "comparison_ineligible"]
+    assert len(state_issues) == 2
+    assert all("initial_state" in item["message"] for item in state_issues)
 
 
 def test_mini_initial_state_resolves_from_versioned_dataset(tmp_path):
@@ -361,12 +386,21 @@ def test_mini_initial_state_resolves_from_versioned_dataset(tmp_path):
             "task_instance_id": "multi-step-contact-network-001",
             "task_source": "datasets/m3-search-tasks.yaml",
         })
-        metadata.pop("initial_state")
+        metadata.pop("initial_state", None)
         path.write_text(json.dumps(metadata), encoding="utf-8")
 
     tables = Analyzer().summarize(_load(root, runs))
     assert len(tables.groups) == 2
     assert all(row["directly_comparable_algorithms"] for row in tables.groups)
+
+    initial_state = yaml.safe_load((Path(__file__).resolve().parents[1] / "datasets" / "m3-search-tasks.yaml").read_text(encoding="utf-8"))["instances"][0]["initial_state"]
+    for run in runs:
+        path = run / "metadata.json"
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+        metadata["initial_state"] = initial_state
+        path.write_text(json.dumps(metadata), encoding="utf-8")
+    snapshotted = Analyzer().summarize(_load(root, runs))
+    assert all(row["directly_comparable_algorithms"] for row in snapshotted.groups)
 
 
 def test_toolsandbox_initial_condition_uses_pinned_scenario_inputs(tmp_path):
@@ -378,7 +412,7 @@ def test_toolsandbox_initial_condition_uses_pinned_scenario_inputs(tmp_path):
     for run in runs:
         path = run / "metadata.json"
         metadata = json.loads(path.read_text(encoding="utf-8"))
-        metadata.pop("initial_state")
+        metadata.pop("initial_state", None)
         path.write_text(json.dumps(metadata), encoding="utf-8")
 
     tables = Analyzer().summarize(_load(root, runs))
@@ -399,7 +433,7 @@ def test_single_budget_level_is_reported_as_a_point_without_effect_claim(analysi
     svg = (output / "budget-effect.svg").read_text(encoding="utf-8")
     notes = (output / "research-notes.md").read_text(encoding="utf-8")
     assert "1000" in svg and "Single level" in svg and "not estimable" in svg
-    assert "analysis.task" in svg and "n=1" in svg and "Mini" in svg
+    assert "m3.multi-step.dependency-001" in svg and "n=1" in svg and "Mini" in svg
     assert "difference not estimable" in notes
 
 

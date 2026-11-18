@@ -41,9 +41,6 @@ def _algorithm(record: RunRecord) -> str:
 def _initial_state_condition(record: RunRecord) -> Any:
     metadata = record.metadata
     recorded = metadata.get("initial_state")
-    if recorded is not None:
-        return recorded
-
     environment = metadata.get("environment") or _at(record.config, "environment", "type")
     if environment == "mini":
         if metadata.get("task_source") != "datasets/m3-search-tasks.yaml":
@@ -66,14 +63,19 @@ def _initial_state_condition(record: RunRecord) -> Any:
         ]
         if len(matches) != 1 or not isinstance(matches[0].get("initial_state"), dict):
             return None
+        initial_state = matches[0]["initial_state"]
+        if recorded is not None and recorded != initial_state:
+            return None
         return {
             "kind": "mini.dataset-initial-state/v1",
             "dataset_version": dataset_version,
             "task_instance_id": metadata["task_instance_id"],
-            "initial_state": matches[0]["initial_state"],
+            "initial_state": initial_state,
         }
 
     if environment == "toolsandbox":
+        # ToolSandbox M4 records deterministic official scenario-construction inputs,
+        # not a full database snapshot; those pinned inputs define its initial context.
         scenario_id = metadata.get("scenario_id")
         upstream_commit = metadata.get("upstream_commit")
         scenario_seed = metadata.get("scenario_seed", _at(record.config, "environment", "scenario_seed"))
@@ -85,13 +87,16 @@ def _initial_state_condition(record: RunRecord) -> Any:
             and isinstance(tool_order, list) and tool_order
             and all(isinstance(tool, str) and tool for tool in tool_order)
         ):
-            return {
+            condition = {
                 "kind": "toolsandbox.initial-context/v1",
                 "scenario_id": scenario_id,
                 "upstream_commit": upstream_commit,
                 "scenario_seed": scenario_seed,
                 "tool_allow_list_order": tool_order,
             }
+            if recorded is not None:
+                condition["recorded_initial_state"] = recorded
+            return condition
     return None
 
 
