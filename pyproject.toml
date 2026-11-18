@@ -15,9 +15,10 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest==9.1.1"]
+analysis = ["matplotlib==3.11.2"]
 
 [project.scripts]
 agent-eval = "agent_eval.cli:main"
 
 [tool.setuptools]
-packages = ["agent_eval", "agent_eval.planning", "agent_eval.environments"]
+packages = ["agent_eval", "agent_eval.planning", "agent_eval.environments", "agent_eval.analysis"]

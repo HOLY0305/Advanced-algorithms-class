@@ -9,6 +9,10 @@ from typing import Any, Sequence
 from agent_eval.config import ConfigError, load_config, resolve_api_key
 from agent_eval.environments.mini import MiniEnvironmentAdapter
 from agent_eval.environments.toolsandbox import ToolSandboxEnvironmentAdapter, ToolSandboxError
+from agent_eval.analysis.metrics import Analyzer
+from agent_eval.analysis.reader import ReadIssue, RunReader
+from agent_eval.analysis.replay import ReplayService
+from agent_eval.analysis.report import ReportWriter
 from agent_eval.model import ModelAdapter, ModelError
 from agent_eval.planning.greedy import GreedyPlanner
 from agent_eval.recording import RecordingError, RunRecorder
@@ -16,7 +20,7 @@ from agent_eval.workflow import run_workflow
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="agent-eval", description="Run the Mini Agent evaluation")
+    parser = argparse.ArgumentParser(prog="agent-eval", description="Run, analyze, and replay Agent evaluation records")
     subparsers = parser.add_subparsers(dest="command", required=True)
     for command in ("init", "run"):
         child = subparsers.add_parser(command)
@@ -30,6 +34,14 @@ def _parser() -> argparse.ArgumentParser:
             child.add_argument("--max-tool-executions", type=int)
             child.add_argument("--max-steps", type=int)
             child.add_argument("--max-depth", type=int)
+    analyze = subparsers.add_parser("analyze", help="analyze saved Run records")
+    source = analyze.add_mutually_exclusive_group(required=True)
+    source.add_argument("--run-id", action="append", help="Run ID to include; repeat to select more than one")
+    source.add_argument("--batch-id", help="analyze all Runs referenced by a batch manifest")
+    analyze.add_argument("--results-root", type=Path)
+    replay = subparsers.add_parser("replay", help="rerun a saved M3/M4 Run configuration")
+    replay.add_argument("--source-run-id", required=True)
+    replay.add_argument("--results-root", type=Path)
     return parser
 
 
@@ -138,7 +150,7 @@ def _run_init(config, api_key: str) -> int:
                 environment.close(handle)
 
 
-def _run_task(config, api_key: str) -> int:
+def _run_task(config, api_key: str, source_run_id: str | None = None) -> int:
     environment = None
     try:
         environment = _make_environment(config)
@@ -153,9 +165,9 @@ def _run_task(config, api_key: str) -> int:
         return _error(str(exc), 2)
     recorder = RunRecorder(config.results_root)
     try:
-        metadata_extra = None
+        metadata_extra = {"source_run_id": source_run_id} if source_run_id else None
         if config.branch_factor is not None:
-            metadata_extra = {
+            search_metadata = {
                 "algorithm": config.planner_type,
                 "model_alias": config.model_alias,
                 "task_instance_id": task.task_instance_id,
@@ -167,6 +179,7 @@ def _run_task(config, api_key: str) -> int:
                 },
                 "evaluator_id": "toolsandbox.official" if task.environment_type == "toolsandbox" else "mini.v1",
             }
+            metadata_extra = {**(metadata_extra or {}), **search_metadata}
             if task.environment_type == "mini":
                 metadata_extra["task_dataset_version"] = "1" if task.task_id.startswith("m3.") else "m1"
         context = recorder.create(config, task, metadata_extra=metadata_extra)
@@ -211,6 +224,47 @@ def _run_task(config, api_key: str) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
+    project_root = Path(__file__).resolve().parents[2]
+    config_root = Path(__file__).resolve().parents[1]
+    results_root = (getattr(args, "results_root", None) or project_root / "results").resolve()
+    if args.command == "analyze":
+        reader = RunReader()
+        run_ids: list[str] = []
+        issues: list[ReadIssue] = []
+        if args.run_id:
+            run_ids = list(dict.fromkeys(args.run_id))
+        else:
+            if not args.batch_id or Path(args.batch_id).name != args.batch_id:
+                return _error("batch ID must be a single directory name", 2)
+            run_ids, issues = reader.read_batch(results_root / "batches" / args.batch_id / "manifest.json")
+        records = []
+        runs_root = (results_root / "runs").resolve()
+        for run_id in run_ids:
+            if not run_id or Path(run_id).name != run_id:
+                issues.append(ReadIssue(run_id, str(runs_root), "invalid_run_id", "Run ID must be a single directory name"))
+                continue
+            item = reader.read(runs_root / run_id)
+            if isinstance(item, ReadIssue):
+                issues.append(item)
+            else:
+                records.append(item)
+        if not records:
+            for issue in issues:
+                print(json.dumps(issue.as_dict(), ensure_ascii=False), file=sys.stderr)
+            return _error("no valid Run records were selected", 3)
+        selected, exclusions = Analyzer().select([*records, *issues])
+        tables = Analyzer().summarize(selected, exclusions)
+        output = ReportWriter(results_root).write(tables, selected)
+        print(json.dumps({"analysis_dir": str(output), "input_run_ids": tables.input_run_ids, "excluded_count": len(tables.exclusions)}, ensure_ascii=False))
+        return 0
+    if args.command == "replay":
+        service = ReplayService(results_root, config_root)
+        try:
+            api_key_config = service.source(args.source_run_id)[1]
+            api_key = resolve_api_key(api_key_config)
+            return service.replay(args.source_run_id, lambda config, source_id: _run_task(config, api_key, source_id))
+        except ConfigError as exc:
+            return _error(str(exc), 2)
     try:
         config = _load(args)
         api_key = resolve_api_key(config)
