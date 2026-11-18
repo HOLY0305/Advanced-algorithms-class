@@ -1,0 +1,30 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Real user data
+data/real/
+data/user/
+uploads/
+
+# Dependency caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+.cache/
+
+# Build and test output
+build/
+dist/
+out/
+coverage/
+
+# Temporary files
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
