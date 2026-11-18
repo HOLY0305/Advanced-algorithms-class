@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
+from agent_eval.batch import BatchError, BatchRunner, RunExecution, load_batch_spec
 from agent_eval.config import ConfigError, load_config, resolve_api_key
 from agent_eval.environments.mini import MiniEnvironmentAdapter
 from agent_eval.environments.toolsandbox import ToolSandboxEnvironmentAdapter, ToolSandboxError
@@ -16,6 +17,7 @@ from agent_eval.analysis.report import ReportWriter
 from agent_eval.model import ModelAdapter, ModelError
 from agent_eval.planning.greedy import GreedyPlanner
 from agent_eval.recording import RecordingError, RunRecorder
+from agent_eval.schemas import RunResult
 from agent_eval.workflow import run_workflow
 
 
@@ -34,6 +36,8 @@ def _parser() -> argparse.ArgumentParser:
             child.add_argument("--max-tool-executions", type=int)
             child.add_argument("--max-steps", type=int)
             child.add_argument("--max-depth", type=int)
+    batch = subparsers.add_parser("batch", help="run a sequential batch of Agent evaluations")
+    batch.add_argument("--config", required=True, type=Path)
     analyze = subparsers.add_parser("analyze", help="analyze saved Run records")
     source = analyze.add_mutually_exclusive_group(required=True)
     source.add_argument("--run-id", action="append", help="Run ID to include; repeat to select more than one")
@@ -150,22 +154,34 @@ def _run_init(config, api_key: str) -> int:
                 environment.close(handle)
 
 
-def _run_task(config, api_key: str, source_run_id: str | None = None) -> int:
+def _execute_task(
+    config,
+    api_key: str,
+    source_run_id: str | None = None,
+    batch_id: str | None = None,
+) -> RunExecution:
     environment = None
     try:
         environment = _make_environment(config)
         task = environment.load_task(config.task_id)
-    except (ConfigError, ToolSandboxError) as exc:
+    except Exception as exc:
         if environment is not None:
             shutdown = getattr(environment, "shutdown", None)
             if shutdown:
-                shutdown()
-        if isinstance(exc, ToolSandboxError):
-            return _error(f"toolsandbox_{exc.phase}: {exc.error_type}: {exc}", 2)
-        return _error(str(exc), 2)
+                try:
+                    shutdown()
+                except Exception:
+                    pass
+        return RunExecution(
+            "error", None, None, None, type(exc).__name__, getattr(exc, "phase", "environment_load")
+        )
     recorder = RunRecorder(config.results_root)
     try:
-        metadata_extra = {"source_run_id": source_run_id} if source_run_id else None
+        metadata_extra = {}
+        if source_run_id:
+            metadata_extra["source_run_id"] = source_run_id
+        if batch_id:
+            metadata_extra["batch_id"] = batch_id
         if config.branch_factor is not None:
             search_metadata = {
                 "algorithm": config.planner_type,
@@ -179,44 +195,119 @@ def _run_task(config, api_key: str, source_run_id: str | None = None) -> int:
                 },
                 "evaluator_id": "toolsandbox.official" if task.environment_type == "toolsandbox" else "mini.v1",
             }
-            metadata_extra = {**(metadata_extra or {}), **search_metadata}
+            metadata_extra.update(search_metadata)
             if task.environment_type == "mini":
                 metadata_extra["task_dataset_version"] = "1" if task.task_id.startswith("m3.") else "m1"
         context = recorder.create(config, task, metadata_extra=metadata_extra)
-    except RecordingError as exc:
+    except Exception as exc:
         shutdown = getattr(environment, "shutdown", None)
         if shutdown:
-            shutdown()
-        return _error(str(exc), 5)
+            try:
+                shutdown()
+            except Exception:
+                pass
+        return RunExecution("error", None, None, None, type(exc).__name__, "record_create")
 
-    model = _make_model(config, api_key)
-    planner = GreedyPlanner(model)
+    execution = RunExecution(
+        "error", context.run_id, context.run_dir.relative_to(config.results_root).as_posix(),
+        None, "UnexpectedError", "run_workflow",
+    )
     try:
+        model = _make_model(config, api_key)
+        planner = GreedyPlanner(model)
         result = run_workflow(config, context.run_id, task, environment, planner, recorder)
-    except RecordingError as exc:
-        return _error(f"Run {context.run_id} persistence failed: {exc}", 5)
     except Exception as exc:
-        # Keep the failure visible and never emit raw exception text that could contain request data.
-        return _error(f"Run {context.run_id} stopped by an unexpected {type(exc).__name__}; partial files remain at {context.run_dir}", 4)
+        execution = RunExecution(
+            "error", context.run_id, context.run_dir.relative_to(config.results_root).as_posix(),
+            None, type(exc).__name__, "run_workflow", unexpected_exception=True,
+        )
+        try:
+            recorder.append(
+                "technical_exception",
+                0,
+                {"exception_type": type(exc).__name__, "phase": "run_workflow"},
+            )
+            recorder.finalize(
+                RunResult(
+                    run_id=context.run_id,
+                    execution_status="error",
+                    termination_reason="technical_exception",
+                    selected_node_id=None,
+                    task_success=None,
+                    native_score=None,
+                    evaluation=None,
+                    metrics={},
+                    error={
+                        "category": "unexpected_exception",
+                        "phase": "run_workflow",
+                        "message": "Run workflow raised an unexpected exception.",
+                    },
+                )
+            )
+        except RecordingError:
+            execution = RunExecution(
+                "error", context.run_id, context.run_dir.relative_to(config.results_root).as_posix(),
+                None, "RecordingError", "error_recording", unexpected_exception=True,
+            )
+    else:
+        error = result.error or {}
+        execution = RunExecution(
+            result.execution_status if result.execution_status != "running" else "error",
+            context.run_id,
+            context.run_dir.relative_to(config.results_root).as_posix(),
+            result.termination_reason,
+            str(error.get("category")) if error else None,
+            str(error.get("phase")) if error else None,
+            result.task_success,
+            result.native_score,
+        )
     finally:
         shutdown = getattr(environment, "shutdown", None)
         if shutdown:
-            shutdown()
+            try:
+                shutdown()
+            except Exception as exc:
+                execution = RunExecution(
+                    "error", context.run_id, context.run_dir.relative_to(config.results_root).as_posix(),
+                    execution.termination_reason, type(exc).__name__, "environment_shutdown",
+                    unexpected_exception=True,
+                )
+    return execution
+
+
+def _run_task(config, api_key: str, source_run_id: str | None = None) -> int:
+    execution = _execute_task(config, api_key, source_run_id)
+    if execution.execution_status == "error" and execution.error_type == "ToolSandboxError":
+        return _error(f"toolsandbox_{execution.error_phase}: ToolSandboxError: environment initialization failed", 2)
+    if execution.execution_status == "error" and execution.error_phase == "environment_load":
+        return _error(f"environment initialization failed ({execution.error_type or 'UnknownError'})", 2)
+    if execution.execution_status == "error" and execution.error_phase == "record_create":
+        return _error("could not create the Run record", 5)
+    if execution.unexpected_exception:
+        return _error(
+            f"Run {execution.run_id or '<not created>'} failed during {execution.error_phase or 'execution'} ({execution.error_type or 'UnknownError'})",
+            4,
+        )
 
     print(
         json.dumps(
             {
-                "run_id": result.run_id,
-                "run_dir": str(context.run_dir),
-                "execution_status": result.execution_status,
-                "termination_reason": result.termination_reason,
-                "task_success": result.task_success,
-                "native_score": result.native_score,
+                "run_id": execution.run_id,
+                "run_path": execution.run_path,
+                "run_dir": str(config.results_root / execution.run_path) if execution.run_path else None,
+                "execution_status": execution.execution_status,
+                "termination_reason": execution.termination_reason,
+                "task_success": execution.task_success,
+                "native_score": execution.native_score,
             },
             ensure_ascii=False,
         )
     )
-    if result.execution_status == "error":
+    if execution.execution_status == "error":
+        print(
+            f"error: Run {execution.run_id or '<not created>'} failed during {execution.error_phase or 'execution'} ({execution.error_type or 'UnknownError'})",
+            file=sys.stderr,
+        )
         return 4
     return 0
 
@@ -265,6 +356,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             return service.replay(args.source_run_id, lambda config, source_id: _run_task(config, api_key, source_id))
         except ConfigError as exc:
             return _error(str(exc), 2)
+    if args.command == "batch":
+        try:
+            spec = load_batch_spec(args.config, project_root=config_root)
+            api_key = resolve_api_key(spec.combinations[0].config)
+            result = BatchRunner(spec, lambda config, batch_id: _execute_task(config, api_key, batch_id=batch_id)).run()
+        except (BatchError, ConfigError) as exc:
+            return _error(str(exc), 2)
+        print(json.dumps({"batch_id": result.batch_id, "manifest_path": str(result.manifest_path), "status": result.status}, ensure_ascii=False))
+        return 130 if result.status == "partial" else 0
     try:
         config = _load(args)
         api_key = resolve_api_key(config)

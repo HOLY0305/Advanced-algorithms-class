@@ -1,0 +1,20 @@
+base_config: m3-greedy.yaml
+
+batch:
+  schema_version: 1
+  tasks:
+    - m3.multi-step.dependency-001
+  algorithms:
+    - greedy
+    - beam
+  planner_parameter_sets:
+    - branch_factor: 2
+      beam_width: 2
+      max_depth: 4
+  budgets:
+    - max_total_tokens: 64000
+      max_llm_requests: 48
+      max_tool_executions: 32
+  seeds:
+    - 17
+  results_root: ../results
