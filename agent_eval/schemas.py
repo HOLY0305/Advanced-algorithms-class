@@ -28,6 +28,7 @@ class RunConfig:
     seed: int
     results_root_value: str
     results_root: Path
+    scenario_seed: int | None = None
     branch_factor: int | None = None
     beam_width: int | None = None
     max_depth: int | None = None
@@ -57,6 +58,8 @@ class RunConfig:
             },
             "run": {"seed": self.seed, "results_root": self.results_root_value},
         }
+        if self.scenario_seed is not None:
+            snapshot["environment"]["scenario_seed"] = self.scenario_seed
         if self.branch_factor is not None:
             snapshot["planner"] = {
                 "type": self.planner_type,
@@ -94,6 +97,7 @@ class TaskSpec:
     task_source: str
     task_instance_id: str | None = None
     template_id: str | None = None
+    metadata: JsonObject = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -144,9 +148,11 @@ class ToolObservation:
 
 @dataclass(frozen=True)
 class EvaluationResult:
-    success: bool
+    success: bool | None
     score: float
     failure_reasons: tuple[str, ...] = ()
+    evaluator_id: str = "mini.v1"
+    raw_result: JsonObject | None = None
 
 
 @dataclass(frozen=True)

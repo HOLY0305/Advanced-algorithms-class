@@ -131,10 +131,17 @@ def load_config(
     temperature = _finite_number(model["temperature"], "model.temperature", 0.0, 2.0)
 
     environment = _mapping(data["environment"], "environment")
-    _exact_keys(environment, {"type"}, "environment")
     environment_type = _string(environment["type"], "environment.type")
-    if environment_type != "mini":
-        raise ConfigError("environment.type must be 'mini' in M1/M3")
+    if environment_type == "mini":
+        _exact_keys(environment, {"type"}, "environment")
+        scenario_seed = None
+    elif environment_type == "toolsandbox":
+        _exact_keys(environment, {"type", "scenario_seed"}, "environment")
+        scenario_seed = _integer(environment["scenario_seed"], "environment.scenario_seed")
+        if scenario_seed != 0:
+            raise ConfigError("environment.scenario_seed must be 0 for the frozen M4 scenario")
+    else:
+        raise ConfigError("environment.type must be 'mini' or 'toolsandbox'")
 
     task = _mapping(data["task"], "task")
     _exact_keys(task, {"task_id"}, "task")
@@ -194,6 +201,7 @@ def load_config(
         seed=seed,
         results_root_value=results_root_value,
         results_root=_resolve_results_root(results_root_value, root),
+        scenario_seed=scenario_seed,
         branch_factor=branch_factor,
         beam_width=beam_width,
         max_depth=max_depth,

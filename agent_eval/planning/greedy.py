@@ -20,6 +20,13 @@ class GreedyPlanner:
         *,
         max_output_tokens: int,
         seed: int,
+        parallel_tool_calls: bool | None = None,
     ) -> PlanDecision:
-        response = self.model.complete(messages, tool_specs, max_output_tokens, seed)
+        response = self.model.complete(
+            messages,
+            tool_specs,
+            max_output_tokens,
+            seed,
+            parallel_tool_calls=parallel_tool_calls,
+        )
         return PlanDecision(response=response)

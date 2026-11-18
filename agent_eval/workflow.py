@@ -94,6 +94,37 @@ def _tool_error(code: str, message: str) -> dict[str, Any]:
     return {"ok": False, "error": {"code": code, "message": message, "retryable": False}}
 
 
+def _environment_messages(
+    environment: EnvironmentAdapter,
+    handle: Any,
+    system_prompt: str = _SYSTEM_PROMPT,
+) -> list[dict[str, Any]] | None:
+    get_messages = getattr(environment, "agent_messages", None)
+    if get_messages is None:
+        return None
+    return [
+        {"role": "system", "content": system_prompt},
+        *get_messages(handle),
+    ]
+
+
+def _model_tool_observation(task: TaskSpec, observation: dict[str, Any]) -> str:
+    if task.environment_type == "toolsandbox" and isinstance(observation.get("content"), str):
+        return observation["content"]
+    return json.dumps(observation, ensure_ascii=False, separators=(",", ":"))
+
+
+def _evaluation_event(result: EvaluationResult) -> dict[str, Any]:
+    if result.raw_result is not None:
+        return {"evaluator": result.evaluator_id, "raw_result": result.raw_result}
+    return {
+        "evaluator": result.evaluator_id,
+        "success": result.success,
+        "score": result.score,
+        "failure_reasons": list(result.failure_reasons),
+    }
+
+
 def run_workflow(
     config: RunConfig,
     run_id: str,
@@ -146,14 +177,15 @@ def run_workflow(
             )
             return {
                 "terminal_reason": "environment_error",
-                "execution_error": _technical_error("environment_error", "reset", "Mini environment initialization failed"),
+                "execution_error": _technical_error("environment_error", "reset", "environment initialization failed"),
             }
         recorder.append(
             "run_initialized",
             0,
             {"task_id": task.task_id, "environment": task.environment_type, "planner": "greedy", "node_id": "main"},
         )
-        return {"handle": handle}
+        messages = _environment_messages(environment, handle)
+        return {"handle": handle, **({"messages": messages} if messages is not None else {})}
 
     def model_turn(state: _AgentState) -> dict[str, Any]:
         step = state["step"]
@@ -168,6 +200,7 @@ def run_workflow(
 
         messages = state["messages"]
         tools = environment.tool_specs()
+        parallel_tool_calls = getattr(environment, "parallel_tool_calls", None)
         recorder.append(
             "model_context",
             step + 1,
@@ -179,7 +212,12 @@ def run_workflow(
             },
         )
         try:
-            input_tokens = planner.model.count_input_tokens(messages, tools, config.seed)
+            input_tokens = planner.model.count_input_tokens(
+                messages,
+                tools,
+                config.seed,
+                parallel_tool_calls=parallel_tool_calls,
+            )
         except TokenCountError as exc:
             error = exc.as_json("token_preflight")
             recorder.append("token_preflight_error", step + 1, error)
@@ -201,6 +239,7 @@ def run_workflow(
                 "seed": config.seed,
                 "stream": False,
                 "tool_choice": "auto",
+                "parallel_tool_calls": parallel_tool_calls,
                 "preflight_input_tokens": input_tokens,
                 "request_attempt": budget.llm_requests,
             },
@@ -211,6 +250,7 @@ def run_workflow(
                 tools,
                 max_output_tokens=reservation.output_tokens,
                 seed=config.seed,
+                parallel_tool_calls=parallel_tool_calls,
             )
         except ModelError as exc:
             budget.record_unknown_request(reservation)
@@ -269,8 +309,30 @@ def run_workflow(
 
         finish_reason = response.finish_reason
         calls = list(response.tool_calls)
+        if parallel_tool_calls is False and len(calls) > 1:
+            error = _technical_error("invalid_model_response", "protocol", "environment requires serial tool calls")
+            recorder.append("technical_error", step + 1, error)
+            updated.update({"terminal_reason": "invalid_model_response", "execution_error": error})
+            return updated
         if finish_reason == "stop" and not calls:
             messages.append({"role": "assistant", "content": response.content})
+            finish_environment = getattr(environment, "finish", None)
+            if finish_environment is not None:
+                try:
+                    finish_environment(state["handle"], response.content)
+                except Exception as exc:
+                    error = _technical_error(
+                        "environment_error",
+                        "finish",
+                        "environment could not record the Agent's final response",
+                    )
+                    recorder.append(
+                        "technical_error",
+                        step + 1,
+                        {**error, "exception_type": type(exc).__name__},
+                    )
+                    updated.update({"terminal_reason": "environment_error", "execution_error": error})
+                    return updated
             recorder.append("agent_finished", step + 1, {"content": response.content})
             updated.update({"messages": messages, "calls": [], "terminal_reason": "agent_finished"})
             return updated
@@ -318,6 +380,7 @@ def run_workflow(
         seen_calls: list[Any] = state["calls"]
         step = state["step"]
         for index, call in enumerate(seen_calls):
+            synced_messages = None
             arguments = _parse_arguments(call.arguments_raw)
             action = ToolAction(
                 call_id=call.call_id,
@@ -349,7 +412,9 @@ def run_workflow(
                 try:
                     tool_observation = environment.execute(state["handle"], action)
                 except Exception as exc:
-                    error = _technical_error("environment_error", "execute", "Mini tool execution failed")
+                    if getattr(exc, "tool_execution_invoked", None) is False:
+                        budget.cancel_unexecuted_tool()
+                    error = _technical_error("environment_error", "execute", "environment tool execution failed")
                     recorder.append(
                         "technical_error",
                         step,
@@ -357,6 +422,7 @@ def run_workflow(
                     )
                     return {"terminal_reason": "environment_error", "execution_error": error, "messages": messages}
                 observation = tool_observation.value
+                synced_messages = _environment_messages(environment, state["handle"])
                 recorder.append(
                     "tool_observation",
                     step,
@@ -368,14 +434,17 @@ def run_workflow(
                         "executed": True,
                     },
                 )
-            messages.append(
-                {
-                    "role": "tool",
-                    "tool_call_id": call.call_id,
-                    "name": call.name,
-                    "content": json.dumps(observation, ensure_ascii=False, separators=(",", ":")),
-                }
-            )
+            if synced_messages is not None:
+                messages = synced_messages
+            else:
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call.call_id,
+                        "name": call.name,
+                        "content": _model_tool_observation(task, observation),
+                    }
+                )
             if validation is not None:
                 recorder.append(
                     "tool_observation",
@@ -401,13 +470,13 @@ def run_workflow(
         try:
             result = environment.evaluate(state["handle"])
         except Exception as exc:
-            error = _technical_error("evaluation_error", "evaluate", "Mini terminal evaluation failed")
+            error = _technical_error("evaluation_error", "evaluate", "environment terminal evaluation failed")
             recorder.append("evaluation_error", state["step"], {**error, "exception_type": type(exc).__name__})
             return {"terminal_reason": "evaluation_error", "execution_error": error, "evaluation": None}
         recorder.append(
             "evaluation",
             state["step"],
-            {"evaluator": "mini.v1", "success": result.success, "score": result.score, "failure_reasons": list(result.failure_reasons)},
+            _evaluation_event(result),
         )
         return {"evaluation": result}
 
@@ -430,9 +499,9 @@ def run_workflow(
             task_success=evaluation.success if evaluation is not None else None,
             native_score=evaluation.score if evaluation is not None else None,
             evaluation=(
-                {"evaluator": "mini.v1", "failure_reasons": list(evaluation.failure_reasons)}
-                if evaluation is not None
-                else None
+                evaluation.raw_result
+                if evaluation is not None and evaluation.raw_result is not None
+                else ({"evaluator": evaluation.evaluator_id, "failure_reasons": list(evaluation.failure_reasons)} if evaluation is not None else None)
             ),
             metrics=budget.metrics(state["step"]),
             error=error,
@@ -443,7 +512,7 @@ def run_workflow(
                 environment.close(state["handle"])
         except Exception as exc:
             # The Run is already persisted; surface cleanup failure to the caller.
-            raise RuntimeError("Mini environment close failed") from exc
+            raise RuntimeError("environment close failed") from exc
         return {"result": result}
 
     graph = StateGraph(_AgentState)
@@ -548,6 +617,7 @@ def _run_search_workflow(
         "error": None,
         "evaluation": None,
     }
+    untracked_handles: list[Any] = []
     next_node_index = 0
     candidate_slots = 0
     candidate_duplicates = 0
@@ -713,13 +783,15 @@ def _run_search_workflow(
         try:
             handle = environment.reset(task, config.seed)
         except Exception as exc:
-            technical("environment_error", "environment_error", "reset", "Mini environment initialization failed")
+            technical("environment_error", "environment_error", "reset", "environment initialization failed")
             recorder.append("technical_exception", 0, {"exception_type": type(exc).__name__, "phase": "reset"}, node_id="n0000")
             root = _SearchNode("n0000", None, 0, None, copy.deepcopy(system_messages), 0)
             search["root"] = root
             search["nodes"][root.node_id] = root
             return {"root": root, "nodes": search["nodes"], "terminal_nodes": [], "scored_partial": [], "stop_reason": search["stop_reason"], "error": search["error"]}
-        root = _SearchNode("n0000", None, 0, handle, copy.deepcopy(system_messages), 0)
+        visible_messages = _environment_messages(environment, handle, _SEARCH_SYSTEM_PROMPT)
+        root_messages = visible_messages if visible_messages is not None else copy.deepcopy(system_messages)
+        root = _SearchNode("n0000", None, 0, handle, root_messages, 0)
         search["root"] = root
         search["nodes"][root.node_id] = root
         recorder.append(
@@ -840,15 +912,42 @@ def _run_search_workflow(
 
                     next_node_index += 1
                     node_id = f"n{next_node_index:04d}"
+                    branch_phase = "environment_fork"
                     try:
                         child_handle = environment.fork(parent.handle)
+                        untracked_handles.append(child_handle)
+                        branch_phase = "environment_snapshot"
+                        fork_snapshot = (
+                            environment.snapshot(child_handle)
+                            if task.environment_type == "toolsandbox"
+                            else None
+                        )
                     except Exception as exc:
-                        recorder.append("technical_exception", parent.depth, {"exception_type": type(exc).__name__, "phase": "environment_fork"}, node_id=parent.node_id, parent_node_id=parent.parent_id)
-                        technical("environment_error", "environment_error", "environment_fork", "Mini environment branch creation failed", parent)
+                        recorder.append("technical_exception", parent.depth, {"exception_type": type(exc).__name__, "phase": branch_phase}, node_id=parent.node_id, parent_node_id=parent.parent_id)
+                        technical("environment_error", "environment_error", branch_phase, "environment branch creation or snapshot failed", parent)
                         error = search.get("error")
                         stop_reason = search.get("stop_reason")
                         interrupted = True
                         break
+                    if fork_snapshot is not None:
+                        recorder.append(
+                            "branch_fork",
+                            parent.depth,
+                            {
+                                "parent_branch_id": getattr(parent.handle, "branch_id", None),
+                                "branch_id": fork_snapshot.get("branch_id"),
+                                "child_node_id": node_id,
+                            },
+                            node_id=node_id,
+                            parent_node_id=parent.node_id,
+                        )
+                        recorder.append(
+                            "branch_snapshot",
+                            parent.depth,
+                            fork_snapshot,
+                            node_id=node_id,
+                            parent_node_id=parent.node_id,
+                        )
                     child_messages = copy.deepcopy(parent.messages)
                     action_log: dict[str, Any] | None = None
                     observation: dict[str, Any] | None = None
@@ -856,7 +955,21 @@ def _run_search_workflow(
                     child_status = "active"
                     tool_cost = 0
                     if candidate.finish:
-                        child_messages.append({"role": "assistant", "content": candidate.content})
+                        finish_environment = getattr(environment, "finish", None)
+                        if finish_environment is not None:
+                            try:
+                                finish_environment(child_handle, candidate.content)
+                            except Exception as exc:
+                                recorder.append("technical_exception", parent.depth, {"exception_type": type(exc).__name__, "phase": "environment_finish"}, node_id=parent.node_id, parent_node_id=parent.parent_id)
+                                technical("environment_error", "environment_error", "environment_finish", "environment could not record the Agent's final response", parent)
+                                error = search.get("error")
+                                stop_reason = search.get("stop_reason")
+                                interrupted = True
+                                break
+                            synced_messages = _environment_messages(environment, child_handle, _SEARCH_SYSTEM_PROMPT)
+                            child_messages = synced_messages if synced_messages is not None else copy.deepcopy(parent.messages)
+                        if finish_environment is None:
+                            child_messages.append({"role": "assistant", "content": candidate.content})
                         child_status = "finished"
                     else:
                         assert candidate.call is not None and candidate.action is not None
@@ -906,23 +1019,38 @@ def _run_search_workflow(
                             try:
                                 observation = environment.execute(child_handle, candidate.action).value
                             except Exception as exc:
+                                if getattr(exc, "tool_execution_invoked", None) is False:
+                                    budget.cancel_unexecuted_tool()
                                 recorder.append("technical_exception", child_depth, {"exception_type": type(exc).__name__, "phase": "tool_execution", "tool_name": candidate.call.name}, node_id=parent.node_id, parent_node_id=parent.parent_id)
-                                technical("environment_error", "environment_error", "tool_execution", "Mini tool execution failed", parent)
+                                technical("environment_error", "environment_error", "tool_execution", "environment tool execution failed", parent)
                                 error = search.get("error")
                                 stop_reason = search.get("stop_reason")
                                 interrupted = True
                                 break
                             tool_cost = 1
+                            synced_messages = _environment_messages(environment, child_handle, _SEARCH_SYSTEM_PROMPT)
                             recorder.append("tool_observation", child_depth, {**action_log, "observation": observation, "executed": True}, node_id=node_id, parent_node_id=parent.node_id)
                         assert observation is not None
-                        child_messages.append(
-                            {
-                                "role": "tool",
-                                "tool_call_id": candidate.call.call_id,
-                                "name": candidate.call.name,
-                                "content": json.dumps(observation, ensure_ascii=False, separators=(",", ":")),
-                            }
-                        )
+                        if validation is not None:
+                            child_messages.append(
+                                {
+                                    "role": "tool",
+                                    "tool_call_id": candidate.call.call_id,
+                                    "name": candidate.call.name,
+                                    "content": _model_tool_observation(task, observation),
+                                }
+                            )
+                        elif synced_messages is not None:
+                            child_messages = synced_messages
+                        else:
+                            child_messages.append(
+                                {
+                                    "role": "tool",
+                                    "tool_call_id": candidate.call.call_id,
+                                    "name": candidate.call.name,
+                                    "content": _model_tool_observation(task, observation),
+                                }
+                            )
                         if validation is not None:
                             recorder.append("tool_observation", child_depth, {"tool_call_id": candidate.call.call_id, "tool_name": candidate.call.name, "observation": observation, "executed": False}, node_id=node_id, parent_node_id=parent.node_id)
 
@@ -944,6 +1072,7 @@ def _run_search_workflow(
                     )
                     add_cost(child, generation_cost)
                     nodes[node_id] = child
+                    untracked_handles.remove(child_handle)
                     recorder.append(
                         "node_created",
                         child.depth,
@@ -1079,13 +1208,13 @@ def _run_search_workflow(
         try:
             evaluation = environment.evaluate(selected.handle)
         except Exception as exc:
-            error = _technical_error("evaluation_error", "evaluate", "Mini terminal evaluation failed")
+            error = _technical_error("evaluation_error", "evaluate", "environment terminal evaluation failed")
             recorder.append("evaluation_error", selected.depth, {**error, "exception_type": type(exc).__name__}, node_id=selected.node_id, parent_node_id=selected.parent_id)
             return {"error": error, "stop_reason": "evaluation_error", "evaluation": None}
         recorder.append(
             "evaluation",
             selected.depth,
-            {"evaluator": "mini.v1", "success": evaluation.success, "score": evaluation.score, "failure_reasons": list(evaluation.failure_reasons), "selected_node_id": selected.node_id},
+            {**_evaluation_event(evaluation), "selected_node_id": selected.node_id},
             node_id=selected.node_id,
             parent_node_id=selected.parent_id,
         )
@@ -1134,9 +1263,9 @@ def _run_search_workflow(
             task_success=evaluation.success if evaluation is not None else None,
             native_score=evaluation.score if evaluation is not None else None,
             evaluation=(
-                {"evaluator": "mini.v1", "failure_reasons": list(evaluation.failure_reasons)}
-                if evaluation is not None
-                else None
+                evaluation.raw_result
+                if evaluation is not None and evaluation.raw_result is not None
+                else ({"evaluator": evaluation.evaluator_id, "failure_reasons": list(evaluation.failure_reasons)} if evaluation is not None else None)
             ),
             metrics=total_metrics,
             error=error,
@@ -1155,7 +1284,12 @@ def _run_search_workflow(
             try:
                 environment.close(node.handle)
             except Exception as exc:
-                raise RuntimeError("Mini environment close failed") from exc
+                raise RuntimeError("environment close failed") from exc
+        for handle in untracked_handles:
+            try:
+                environment.close(handle)
+            except Exception as exc:
+                raise RuntimeError("untracked environment branch close failed") from exc
         return {"result": result}
 
     graph = StateGraph(_SearchState)

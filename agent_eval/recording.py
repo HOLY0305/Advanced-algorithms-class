@@ -74,6 +74,7 @@ class RunRecorder:
                 "created_at": created_at,
                 "seed": config.seed,
             }
+            metadata.update(task.metadata)
             if metadata_extra:
                 metadata.update(metadata_extra)
             metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

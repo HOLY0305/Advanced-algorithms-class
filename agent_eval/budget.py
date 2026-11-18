@@ -105,6 +105,11 @@ class BudgetManager:
             raise RuntimeError("tool execution budget changed before execution")
         self.tool_executions += 1
 
+    def cancel_unexecuted_tool(self) -> None:
+        if self.tool_executions < 1:
+            raise RuntimeError("there is no tool execution reservation to cancel")
+        self.tool_executions -= 1
+
     def metrics(self, steps: int) -> dict:
         known = self.unknown_token_requests == 0
         return {
