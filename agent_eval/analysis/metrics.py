@@ -3,7 +3,10 @@ from __future__ import annotations
 import json
 import statistics
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Iterable, Mapping
+
+import yaml
 
 from agent_eval.analysis.reader import ReadIssue, RunRecord
 
@@ -35,6 +38,63 @@ def _algorithm(record: RunRecord) -> str:
     return str(record.metadata.get("algorithm") or _at(record.config, "planner", "type", default="unknown"))
 
 
+def _initial_state_condition(record: RunRecord) -> Any:
+    metadata = record.metadata
+    recorded = metadata.get("initial_state")
+    if recorded is not None:
+        return recorded
+
+    environment = metadata.get("environment") or _at(record.config, "environment", "type")
+    if environment == "mini":
+        if metadata.get("task_source") != "datasets/m3-search-tasks.yaml":
+            return None
+        dataset_path = Path(__file__).resolve().parents[2] / "datasets" / "m3-search-tasks.yaml"
+        try:
+            dataset = yaml.safe_load(dataset_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, yaml.YAMLError):
+            return None
+        dataset_version = dataset.get("dataset_version") if isinstance(dataset, dict) else None
+        if not isinstance(dataset_version, str) or dataset_version != metadata.get("task_dataset_version"):
+            return None
+        matches = [
+            item for item in dataset.get("instances", [])
+            if isinstance(item, dict)
+            and item.get("task_id") == metadata.get("task_id")
+            and item.get("task_instance_id") == metadata.get("task_instance_id")
+            and str(item.get("task_version")) == str(metadata.get("task_version"))
+            and item.get("environment_type") == "mini"
+        ]
+        if len(matches) != 1 or not isinstance(matches[0].get("initial_state"), dict):
+            return None
+        return {
+            "kind": "mini.dataset-initial-state/v1",
+            "dataset_version": dataset_version,
+            "task_instance_id": metadata["task_instance_id"],
+            "initial_state": matches[0]["initial_state"],
+        }
+
+    if environment == "toolsandbox":
+        scenario_id = metadata.get("scenario_id")
+        upstream_commit = metadata.get("upstream_commit")
+        scenario_seed = metadata.get("scenario_seed", _at(record.config, "environment", "scenario_seed"))
+        tool_order = metadata.get("tool_allow_list_order")
+        if (
+            isinstance(scenario_id, str) and scenario_id
+            and isinstance(upstream_commit, str) and upstream_commit
+            and type(scenario_seed) is int
+            and isinstance(tool_order, list) and tool_order
+            and all(isinstance(tool, str) and tool for tool in tool_order)
+        ):
+            return {
+                "kind": "toolsandbox.initial-context/v1",
+                "scenario_id": scenario_id,
+                "upstream_commit": upstream_commit,
+                "scenario_seed": scenario_seed,
+                "tool_allow_list_order": tool_order,
+            }
+    return None
+
+
 def _m3_m4_analysis_issues(record: RunRecord) -> list[str]:
     issues: list[str] = []
     parameters = record.metadata.get("search_parameters")
@@ -56,6 +116,8 @@ def _m3_m4_analysis_issues(record: RunRecord) -> list[str]:
             issues.append("tool_allow_list_order")
     if type(facts.get("seed")) is not int:
         issues.append("seed")
+    if facts.get("initial_state") is None:
+        issues.append("initial_state")
     budget = facts.get("budget") or {}
     for key in ("max_total_tokens", "max_llm_requests", "max_tool_executions"):
         if type(budget.get(key)) is not int or budget[key] <= 0:
@@ -100,7 +162,7 @@ def _comparison_facts(record: RunRecord, *, omit_token_limit: bool = False) -> d
         "model_alias": metadata.get("model_alias") or metadata.get("model_version") or _at(config, "model", "alias"),
         "model_parameters": {key: model.get(key) for key in ("temperature", "max_output_tokens_per_request") if key in model},
         "seed": metadata.get("seed", _at(config, "run", "seed")),
-        "initial_state": metadata.get("initial_state"),
+        "initial_state": _initial_state_condition(record),
         "budget": budget,
         "planner_parameters": planner,
         "search_parameters": metadata.get("search_parameters"),

@@ -53,6 +53,7 @@ def _write_run(
         "seed": 7,
         "algorithm": algorithm,
         "task_instance_id": "instance-1",
+        "initial_state": {"fixture_initial_state": "v1"},
         "search_parameters": {"branch_factor": 2, "beam_width": 2, "max_depth": 3},
         "evaluator_id": "toolsandbox.official" if environment == "toolsandbox" else "mini.v1",
     }
@@ -311,6 +312,78 @@ def test_comparison_rejects_changed_and_missing_comparator_fields(tmp_path):
     missing = Analyzer().summarize(_load(root, [ts_greedy, ts_beam]))
     assert missing.groups == []
     assert all("scenario_seed" in item["message"] for item in missing.exclusions if item["issue_type"] == "comparison_ineligible")
+
+
+def test_missing_initial_state_is_not_silently_comparable(tmp_path):
+    root = tmp_path / "results"
+    runs = [
+        _write_run(root, "8" * 32, task_id="missing-state", algorithm="greedy"),
+        _write_run(root, "9" * 32, task_id="missing-state", algorithm="beam"),
+    ]
+    for run in runs:
+        path = run / "metadata.json"
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+        metadata.pop("initial_state")
+        path.write_text(json.dumps(metadata), encoding="utf-8")
+
+    tables = Analyzer().summarize(_load(root, runs))
+    assert tables.groups == []
+    state_issues = [item for item in tables.exclusions if item["issue_type"] == "comparison_ineligible"]
+    assert len(state_issues) == 2
+    assert all("initial_state" in item["message"] for item in state_issues)
+
+
+def test_different_initial_states_reject_algorithm_pair(tmp_path):
+    root = tmp_path / "results"
+    greedy = _write_run(root, "e" * 32, task_id="changed-state", algorithm="greedy")
+    beam = _write_run(root, "f" * 32, task_id="changed-state", algorithm="beam")
+    path = beam / "metadata.json"
+    metadata = json.loads(path.read_text(encoding="utf-8"))
+    metadata["initial_state"] = {"fixture_initial_state": "different"}
+    path.write_text(json.dumps(metadata), encoding="utf-8")
+
+    tables = Analyzer().summarize(_load(root, [greedy, beam]))
+    mismatch = next(item for item in tables.exclusions if item["issue_type"] == "comparison_unmatched")
+    assert "initial_state" in mismatch["message"]
+
+
+def test_mini_initial_state_resolves_from_versioned_dataset(tmp_path):
+    root = tmp_path / "results"
+    task_id = "m3.multi-step.dependency-001"
+    runs = [
+        _write_run(root, "a" * 32, task_id=task_id, algorithm="greedy"),
+        _write_run(root, "b" * 32, task_id=task_id, algorithm="beam"),
+    ]
+    for run in runs:
+        path = run / "metadata.json"
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+        metadata.update({
+            "task_instance_id": "multi-step-contact-network-001",
+            "task_source": "datasets/m3-search-tasks.yaml",
+        })
+        metadata.pop("initial_state")
+        path.write_text(json.dumps(metadata), encoding="utf-8")
+
+    tables = Analyzer().summarize(_load(root, runs))
+    assert len(tables.groups) == 2
+    assert all(row["directly_comparable_algorithms"] for row in tables.groups)
+
+
+def test_toolsandbox_initial_condition_uses_pinned_scenario_inputs(tmp_path):
+    root = tmp_path / "results"
+    runs = [
+        _write_run(root, "c" * 32, environment="toolsandbox", task_id="scenario.test", algorithm="greedy"),
+        _write_run(root, "d" * 32, environment="toolsandbox", task_id="scenario.test", algorithm="beam"),
+    ]
+    for run in runs:
+        path = run / "metadata.json"
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+        metadata.pop("initial_state")
+        path.write_text(json.dumps(metadata), encoding="utf-8")
+
+    tables = Analyzer().summarize(_load(root, runs))
+    assert len(tables.groups) == 2
+    assert all(row["directly_comparable_algorithms"] for row in tables.groups)
 
 
 def test_single_budget_level_is_reported_as_a_point_without_effect_claim(analysis_fixture):
