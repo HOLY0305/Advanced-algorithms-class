@@ -24,7 +24,7 @@ class UsageSettlement:
 
 
 class BudgetManager:
-    """Run-scoped, single-path budget accounting."""
+    """Run-scoped model and tool accounting shared by every search branch."""
 
     def __init__(self, max_total_tokens: int, max_llm_requests: int, max_tool_executions: int) -> None:
         self.max_total_tokens = max_total_tokens

@@ -32,7 +32,13 @@ class RunRecorder:
         self.sequence = 0
         self._created_at: str | None = None
 
-    def create(self, config: RunConfig, task: TaskSpec) -> RunContext:
+    def create(
+        self,
+        config: RunConfig,
+        task: TaskSpec,
+        *,
+        metadata_extra: dict[str, Any] | None = None,
+    ) -> RunContext:
         run_parent = self.results_root / "runs"
         try:
             run_parent.mkdir(parents=True, exist_ok=True)
@@ -68,6 +74,8 @@ class RunRecorder:
                 "created_at": created_at,
                 "seed": config.seed,
             }
+            if metadata_extra:
+                metadata.update(metadata_extra)
             metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             trajectory_path.open("x", encoding="utf-8").close()
             initial_result = {

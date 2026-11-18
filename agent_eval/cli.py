@@ -15,7 +15,7 @@ from agent_eval.workflow import run_workflow
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="agent-eval", description="Run the M1 Mini Agent evaluation")
+    parser = argparse.ArgumentParser(prog="agent-eval", description="Run the Mini Agent evaluation")
     subparsers = parser.add_subparsers(dest="command", required=True)
     for command in ("init", "run"):
         child = subparsers.add_parser(command)
@@ -28,6 +28,7 @@ def _parser() -> argparse.ArgumentParser:
             child.add_argument("--max-llm-requests", type=int)
             child.add_argument("--max-tool-executions", type=int)
             child.add_argument("--max-steps", type=int)
+            child.add_argument("--max-depth", type=int)
     return parser
 
 
@@ -47,6 +48,7 @@ def _load(args: argparse.Namespace):
             "max_llm_requests": args.max_llm_requests,
             "max_tool_executions": args.max_tool_executions,
             "max_steps": args.max_steps,
+            "max_depth": args.max_depth,
         }
     return load_config(args.config, overrides)
 
@@ -115,7 +117,22 @@ def _run_task(config, api_key: str) -> int:
         return _error(str(exc), 2)
     recorder = RunRecorder(config.results_root)
     try:
-        context = recorder.create(config, task)
+        metadata_extra = None
+        if config.branch_factor is not None:
+            metadata_extra = {
+                "algorithm": config.planner_type,
+                "model_alias": config.model_alias,
+                "task_instance_id": task.task_instance_id,
+                "task_template_id": task.template_id,
+                "task_dataset_version": "1" if task.task_id.startswith("m3.") else "m1",
+                "search_parameters": {
+                    "branch_factor": config.branch_factor,
+                    "beam_width": config.beam_width,
+                    "max_depth": config.max_depth,
+                },
+                "evaluator_id": "mini.v1",
+            }
+        context = recorder.create(config, task, metadata_extra=metadata_extra)
     except RecordingError as exc:
         return _error(str(exc), 5)
 

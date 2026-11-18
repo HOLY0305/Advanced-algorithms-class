@@ -87,15 +87,21 @@ class ModelAdapter:
         messages: Sequence[dict[str, Any]],
         tools: Sequence[ToolSpec],
         seed: int,
+        *,
+        tool_choice: str = "auto",
+        parallel_tool_calls: bool | None = None,
     ) -> int:
         url = f"{self.base_url}/chat/completions/input_tokens"
         payload = {
             "model": self.model_alias,
             "messages": list(messages),
-            "tools": [tool.as_openai_tool() for tool in tools],
-            "tool_choice": "auto",
+            "tool_choice": tool_choice,
             "seed": seed,
         }
+        if tools:
+            payload["tools"] = [tool.as_openai_tool() for tool in tools]
+        if parallel_tool_calls is not None:
+            payload["parallel_tool_calls"] = parallel_tool_calls
         request = Request(
             url,
             data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -133,18 +139,25 @@ class ModelAdapter:
         tools: Sequence[ToolSpec],
         max_output_tokens: int,
         seed: int,
+        *,
+        tool_choice: str = "auto",
+        parallel_tool_calls: bool | None = None,
     ) -> ModelResponse:
         try:
-            response = self.client.chat.completions.create(
+            payload: dict[str, Any] = dict(
                 model=self.model_alias,
                 messages=list(messages),
-                tools=[tool.as_openai_tool() for tool in tools],
-                tool_choice="auto",
+                tool_choice=tool_choice,
                 max_tokens=max_output_tokens,
                 temperature=self.temperature,
                 seed=seed,
                 stream=False,
             )
+            if tools:
+                payload["tools"] = [tool.as_openai_tool() for tool in tools]
+            if parallel_tool_calls is not None:
+                payload["parallel_tool_calls"] = parallel_tool_calls
+            response = self.client.chat.completions.create(**payload)
         except APITimeoutError as exc:
             raise ModelError("model_timeout", "model completion request timed out") from exc
         except APIConnectionError as exc:

@@ -93,6 +93,7 @@ def load_config(
         "max_llm_requests": ("budget", "max_llm_requests"),
         "max_tool_executions": ("budget", "max_tool_executions"),
         "max_steps": ("planner", "max_steps"),
+        "max_depth": ("planner", "max_depth"),
     }
     if overrides:
         for name, value in overrides.items():
@@ -100,6 +101,8 @@ def load_config(
                 continue
             section, key = allowed_overrides[name]
             target = _mapping(data.get(section), section)
+            if name == "max_depth" and key not in target and "max_steps" in target:
+                key = "max_steps"
             target[key] = value
 
     _exact_keys(data, {"schema_version", "model", "environment", "task", "planner", "budget", "run"}, "config")
@@ -131,21 +134,35 @@ def load_config(
     _exact_keys(environment, {"type"}, "environment")
     environment_type = _string(environment["type"], "environment.type")
     if environment_type != "mini":
-        raise ConfigError("environment.type must be 'mini' in M1")
+        raise ConfigError("environment.type must be 'mini' in M1/M3")
 
     task = _mapping(data["task"], "task")
     _exact_keys(task, {"task_id"}, "task")
     task_id = _string(task["task_id"], "task.task_id")
 
     planner = _mapping(data["planner"], "planner")
-    _exact_keys(planner, {"type", "max_paths", "max_steps"}, "planner")
+    planner_keys = set(planner)
+    legacy_planner = planner_keys == {"type", "max_paths", "max_steps"}
+    search_planner = planner_keys == {"type", "branch_factor", "beam_width", "max_depth"}
+    if not (legacy_planner or search_planner):
+        raise ConfigError("planner must use the M1 max_paths/max_steps fields or the M3 branch_factor/beam_width/max_depth fields")
     planner_type = _string(planner["type"], "planner.type")
-    if planner_type != "greedy":
-        raise ConfigError("planner.type must be 'greedy' in M1")
-    max_paths = _positive_int(planner["max_paths"], "planner.max_paths")
-    if max_paths != 1:
-        raise ConfigError("planner.max_paths must be 1 in M1")
-    max_steps = _positive_int(planner["max_steps"], "planner.max_steps")
+    if legacy_planner:
+        if planner_type != "greedy":
+            raise ConfigError("planner.type must be 'greedy' in M1")
+        max_paths = _positive_int(planner["max_paths"], "planner.max_paths")
+        if max_paths != 1:
+            raise ConfigError("planner.max_paths must be 1 in M1")
+        max_steps = _positive_int(planner["max_steps"], "planner.max_steps")
+        branch_factor = beam_width = max_depth = None
+    else:
+        if planner_type not in {"greedy", "beam"}:
+            raise ConfigError("planner.type must be 'greedy' or 'beam' in M3")
+        branch_factor = _positive_int(planner["branch_factor"], "planner.branch_factor")
+        beam_width = _positive_int(planner["beam_width"], "planner.beam_width")
+        max_depth = _positive_int(planner["max_depth"], "planner.max_depth")
+        max_paths = 1
+        max_steps = max_depth
 
     budget = _mapping(data["budget"], "budget")
     _exact_keys(budget, {"max_total_tokens", "max_llm_requests", "max_tool_executions"}, "budget")
@@ -177,6 +194,9 @@ def load_config(
         seed=seed,
         results_root_value=results_root_value,
         results_root=_resolve_results_root(results_root_value, root),
+        branch_factor=branch_factor,
+        beam_width=beam_width,
+        max_depth=max_depth,
     )
 
 

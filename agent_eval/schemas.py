@@ -28,9 +28,12 @@ class RunConfig:
     seed: int
     results_root_value: str
     results_root: Path
+    branch_factor: int | None = None
+    beam_width: int | None = None
+    max_depth: int | None = None
 
     def snapshot(self) -> JsonObject:
-        return {
+        snapshot = {
             "schema_version": self.schema_version,
             "model": {
                 "base_url": self.base_url,
@@ -54,6 +57,14 @@ class RunConfig:
             },
             "run": {"seed": self.seed, "results_root": self.results_root_value},
         }
+        if self.branch_factor is not None:
+            snapshot["planner"] = {
+                "type": self.planner_type,
+                "branch_factor": self.branch_factor,
+                "beam_width": self.beam_width,
+                "max_depth": self.max_depth,
+            }
+        return snapshot
 
 
 @dataclass(frozen=True)
@@ -81,6 +92,8 @@ class TaskSpec:
     task_text: str
     tools: tuple[ToolSpec, ...]
     task_source: str
+    task_instance_id: str | None = None
+    template_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -181,9 +194,11 @@ class RunResult:
     evaluation: JsonObject | None
     metrics: JsonObject
     error: JsonObject | None = None
+    selected_path: list[str] | None = None
+    search_metrics: JsonObject | None = None
 
     def as_json(self) -> JsonObject:
-        return {
+        result = {
             "format_version": 1,
             "run_id": self.run_id,
             "execution_status": self.execution_status,
@@ -195,3 +210,8 @@ class RunResult:
             "metrics": self.metrics,
             "error": self.error,
         }
+        if self.selected_path is not None:
+            result["selected_path"] = self.selected_path
+        if self.search_metrics is not None:
+            result["search_metrics"] = self.search_metrics
+        return result

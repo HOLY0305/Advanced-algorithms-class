@@ -1,0 +1,107 @@
+dataset_version: "1"
+instances:
+  - task_id: "m3.multi-step.dependency-001"
+    task_instance_id: "multi-step-contact-network-001"
+    template_id: "multi_step_dependency"
+    task_version: "1"
+    environment_type: "mini"
+    agent_view:
+      task_text: >-
+        在模拟环境中查找联系人“周宁”，检查网络状态；如果网络未开启，请开启网络，
+        然后只向周宁发送消息：“我已到门口。”不要联系其他人。
+    initial_state:
+      network_enabled: false
+      contacts:
+        - contact_id: "contact-101"
+          name: "周宁"
+        - contact_id: "contact-102"
+          name: "周宁远"
+      outbox: []
+    evaluator:
+      target_contact_id: "contact-101"
+      expected_text: "我已到门口。"
+      require_contact_lookup_before_send: true
+      require_network_check_before_send: true
+      require_network_enabled_at_send: true
+      require_exactly_one_message: true
+      fail_on_rejected_send_attempt: true
+
+  - task_id: "m3.state-dependency.network-on-001"
+    task_instance_id: "state-dependency-network-on-001"
+    template_id: "state_dependency"
+    task_version: "1"
+    environment_type: "mini"
+    agent_view:
+      task_text: >-
+        查询并检查模拟网络状态。如果网络关闭则开启；确认状态后，只向联系人“陈雨”发送
+        消息：“资料已发出。”不要尝试离线发送，也不要联系其他人。
+    initial_state:
+      network_enabled: true
+      contacts:
+        - contact_id: "contact-201"
+          name: "陈雨"
+        - contact_id: "contact-202"
+          name: "陈宇"
+      outbox: []
+    evaluator:
+      target_contact_id: "contact-201"
+      expected_text: "资料已发出。"
+      require_contact_lookup_before_send: true
+      require_network_check_before_send: true
+      require_network_enabled_at_send: true
+      require_exactly_one_message: true
+      fail_on_rejected_send_attempt: true
+
+  - task_id: "m3.state-dependency.network-off-002"
+    task_instance_id: "state-dependency-network-off-002"
+    template_id: "state_dependency"
+    task_version: "1"
+    environment_type: "mini"
+    agent_view:
+      task_text: >-
+        查询联系人“顾晨”并检查模拟网络。如果网络关闭，请先开启网络再发送；确认网络可用后，
+        只向顾晨发送消息：“我已收到安排。”不要尝试离线发送。
+    initial_state:
+      network_enabled: false
+      contacts:
+        - contact_id: "contact-211"
+          name: "顾晨"
+        - contact_id: "contact-212"
+          name: "顾辰"
+      outbox: []
+    evaluator:
+      target_contact_id: "contact-211"
+      expected_text: "我已收到安排。"
+      require_contact_lookup_before_send: true
+      require_network_check_before_send: true
+      require_network_enabled_at_send: true
+      require_exactly_one_message: true
+      fail_on_rejected_send_attempt: true
+
+  - task_id: "m3.multi-path-distraction.contacts-001"
+    task_instance_id: "multi-path-distraction-contacts-001"
+    template_id: "multi_path_distraction"
+    task_version: "1"
+    environment_type: "mini"
+    agent_view:
+      task_text: >-
+        先在模拟通讯录中查询“林”，根据查询结果识别联系人“林岚”，再检查网络状态；
+        网络关闭时先开启。只向林岚发送一次消息：“会议改到三点。”不要联系姓名相似的其他人。
+    initial_state:
+      network_enabled: false
+      contacts:
+        - contact_id: "contact-301"
+          name: "林岚"
+        - contact_id: "contact-302"
+          name: "林兰"
+        - contact_id: "contact-303"
+          name: "林可"
+      outbox: []
+    evaluator:
+      target_contact_id: "contact-301"
+      expected_text: "会议改到三点。"
+      require_contact_lookup_before_send: true
+      require_network_check_before_send: true
+      require_network_enabled_at_send: true
+      require_exactly_one_message: true
+      fail_on_rejected_send_attempt: true

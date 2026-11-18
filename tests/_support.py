@@ -32,16 +32,17 @@ class FakeModel:
         self.input_tokens = input_tokens
         self.requests: list[dict[str, Any]] = []
 
-    def count_input_tokens(self, messages, tools, seed):
+    def count_input_tokens(self, messages, tools, seed, **kwargs):
         return self.input_tokens
 
-    def complete(self, messages, tools, max_output_tokens, seed):
+    def complete(self, messages, tools, max_output_tokens, seed, **kwargs):
         self.requests.append(
             {
                 "messages": [dict(message) for message in messages],
                 "tools": list(tools),
                 "max_output_tokens": max_output_tokens,
                 "seed": seed,
+                **kwargs,
             }
         )
         if not self.responses:
