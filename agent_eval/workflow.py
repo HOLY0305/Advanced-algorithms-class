@@ -951,6 +951,7 @@ def _run_search_workflow(
                 seen_keys: set[str] = set()
                 seen_tool_names: set[str] = set()
                 recheck_used_for_parent = parent.finish_recheck_used
+                parent_children: list[_SearchNode] = []
                 unresolved_actions_checked = False
                 unresolved_actions_for_parent: list[dict[str, Any]] = []
                 for slot in range(branch_factor):
@@ -1399,6 +1400,7 @@ def _run_search_workflow(
                     add_cost(child, heuristic_cost)
                     child.status = "finished" if candidate.finish else "scored"
                     layer_children.append(child)
+                    parent_children.append(child)
                     scored_partial.append(child)
                     recorder.append(
                         "heuristic_score",
@@ -1408,6 +1410,18 @@ def _run_search_workflow(
                         parent_node_id=child.parent_id,
                     )
                     max_seen_depth = max(max_seen_depth, child.depth)
+
+                if recheck_used_for_parent:
+                    for child in parent_children:
+                        if not child.finish_recheck_used:
+                            child.finish_recheck_used = True
+                            recorder.append(
+                                "finish_recheck_scope_propagated",
+                                child.depth,
+                                {"source_parent_node_id": parent.node_id, "finish_recheck_used": True},
+                                node_id=child.node_id,
+                                parent_node_id=parent.node_id,
+                            )
 
                 if interrupted:
                     break

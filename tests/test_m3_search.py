@@ -12,7 +12,7 @@ from agent_eval.planning.candidates import HeuristicResponseError, parse_heurist
 from agent_eval.planning.greedy import GreedyPlanner
 from agent_eval.recording import RunRecorder
 from agent_eval.schemas import ToolAction
-from agent_eval.workflow import run_workflow
+from agent_eval.workflow import _derived_seed, run_workflow
 from tests._support import FakeModel, response
 
 
@@ -62,7 +62,7 @@ def _run(config, responses):
             "evaluator_id": "mini.v1",
         },
     )
-    model = FakeModel(responses)
+    model = responses if hasattr(responses, "complete") else FakeModel(responses)
     result = run_workflow(config, context.run_id, task, environment, GreedyPlanner(model), recorder)
     return result, context.run_dir, model
 
@@ -541,6 +541,58 @@ def test_beam_carries_multiple_nodes_across_layers(run_config) -> None:
     second_layer = [event for event in trace if event["event_type"] == "model_context" and event["payload"]["phase"] == "candidate" and event["node_id"] in {"n0001", "n0002"}]
     assert len(second_layer) == 4
     assert all(any(message["role"] == "tool" for message in event["payload"]["messages"]) for event in second_layer)
+
+
+def test_finish_recheck_limit_propagates_to_siblings_created_before_recheck(run_config) -> None:
+    config = _m3_config(
+        run_config, planner_type="beam", branch_factor=2, beam_width=2, max_depth=3,
+        finish_policy="public_error_recheck_once",
+    )
+    scripted: dict[int, object] = {}
+
+    def script(node_index: int, slot: int, phase: str, item) -> None:
+        phase_index = {"candidate": 1, "heuristic": 2, "finish_recovery": 3}[phase]
+        scripted[_derived_seed(config.seed, node_index, slot, phase_index)] = item
+
+    script(0, 0, "candidate", response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="root-send"))
+    script(0, 1, "candidate", response(tool="get_network_status", arguments="{}", call_id="root-status"))
+    script(1, 0, "candidate", response(tool="enable_network", arguments="{}", call_id="enable-sibling"))
+    script(1, 1, "candidate", response(finish_reason="stop", content="完成"))
+    script(1, 1, "finish_recovery", response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="send-retry"))
+    script(2, 0, "candidate", response(tool="get_network_status", arguments="{}", call_id="status-sibling"))
+    script(2, 1, "candidate", response(tool="enable_network", arguments="{}", call_id="enable-status-sibling"))
+    for node_index in (3, 4):
+        for slot in (0, 1):
+            script(node_index, slot, "candidate", response(finish_reason="stop", content="完成"))
+    for node_index, score in ((1, .9), (2, .8), (3, .9), (4, .85), (5, .1), (6, .1), (7, .95)):
+        script(node_index, 0, "heuristic", _heuristic(score))
+    # A buggy unpropagated sibling performs another recovery. Supply it so the
+    # test can assert the duplicate rather than stopping on an exhausted fake.
+    script(3, 0, "finish_recovery", response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="send-retry-again"))
+
+    class RoutedFakeModel(FakeModel):
+        def __init__(self):
+            super().__init__([])
+
+        def complete(self, messages, tools, max_output_tokens, seed, **kwargs):
+            self.requests.append(
+                {"messages": [dict(message) for message in messages], "tools": list(tools),
+                 "max_output_tokens": max_output_tokens, "seed": seed, **kwargs}
+            )
+            if seed not in scripted:
+                raise AssertionError(f"No scripted response for seed {seed}")
+            return scripted.pop(seed)
+
+    result, run_dir, model = _run(config, RoutedFakeModel())
+    trace = [json.loads(line) for line in (run_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert result.search_metrics["finish_rechecks"] == 1
+    assert sum(event["event_type"] == "finish_recheck_triggered" for event in trace) == 1
+    assert sum(event["event_type"] == "finish_recheck_limit_reached" for event in trace) == 4
+    limit_events = [event for event in trace if event["event_type"] == "finish_recheck_limit_reached"]
+    assert {event["node_id"] for event in limit_events} == {"n0003", "n0004"}
+    propagated = [event for event in trace if event["event_type"] == "finish_recheck_scope_propagated"]
+    assert [(event["node_id"], event["payload"]["source_parent_node_id"]) for event in propagated] == [("n0003", "n0001")]
+    assert result.metrics["llm_requests"] == len(model.requests)
 
 
 def test_configured_search_width_changes_later_agent_expansion_and_selected_path(run_config) -> None:
