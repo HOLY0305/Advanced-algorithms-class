@@ -588,7 +588,8 @@ _ALTERNATIVE_CANDIDATE_PROMPT = (
 _PUBLIC_ERROR_RECHECK_PROMPT = (
     "可见历史中有工具操作返回错误，且此后尚未看到同一操作成功。重新检查用户原始目标。"
     "若你只是修复了一个前置条件，不能据此声称原目标操作已完成；在用户提供的信息或工具观察足以支持时，继续尝试原操作。"
-    "不要推断隐藏状态，也不要编造参数；若无法继续，请准确说明。"
+    "本次继续决策必须重试下面列出的某个原工具动作，工具名与参数须相同；不要改写参数或输出结束文本。"
+    "不要推断隐藏状态，也不要编造参数。"
 )
 
 _HEURISTIC_SYSTEM_PROMPT = (
@@ -612,12 +613,16 @@ def _path_nodes(selected: _SearchNode, nodes: dict[str, _SearchNode]) -> list[_S
     return path
 
 
+def _action_signature(tool_name: str, arguments: dict[str, Any]) -> str:
+    return tool_name + "\0" + json.dumps(arguments, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
 def _unresolved_visible_tool_errors(
     node: _SearchNode,
     nodes: dict[str, _SearchNode],
     task: TaskSpec,
-) -> list[str]:
-    pending: set[str] = set()
+) -> list[dict[str, Any]]:
+    pending: dict[str, dict[str, Any]] = {}
     for path_node in _path_nodes(node, nodes)[1:]:
         action = path_node.action
         observation = path_node.observation
@@ -627,7 +632,7 @@ def _unresolved_visible_tool_errors(
         arguments = action.get("arguments")
         if not isinstance(tool_name, str) or not tool_name or not isinstance(arguments, dict):
             continue
-        signature = tool_name + "\0" + json.dumps(arguments, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        signature = _action_signature(tool_name, arguments)
         failed = observation.get("tool_call_exception") is not None or observation.get("ok") is False
         if failed:
             visible_value = _model_tool_observation(task, observation)
@@ -638,10 +643,10 @@ def _unresolved_visible_tool_errors(
                 for message in path_node.messages
             )
             if is_visible:
-                pending.add(signature)
+                pending[signature] = {"tool_name": tool_name, "arguments": arguments}
         else:
-            pending.discard(signature)
-    return sorted({signature.split("\0", 1)[0] for signature in pending})
+            pending.pop(signature, None)
+    return [pending[signature] for signature in sorted(pending)]
 
 
 def _merge_request_costs(*costs: dict[str, Any]) -> dict[str, Any]:
@@ -994,6 +999,7 @@ def _run_search_workflow(
                         break
 
                     finish_prompt_used = parent.finish_recheck_used
+                    recovery_actions: list[dict[str, Any]] | None = None
                     if (
                         candidate.finish
                         and not (config.candidate_method == "diversified" and slot > 0)
@@ -1002,15 +1008,26 @@ def _run_search_workflow(
                     ):
                         unresolved = _unresolved_visible_tool_errors(parent, nodes, task)
                         if unresolved:
+                            recovery_actions = unresolved
                             recorder.append(
                                 "finish_recheck_triggered",
                                 parent.depth,
-                                {"candidate_id": candidate_id, "unresolved_tool_names": unresolved, "limit": 1},
+                                {
+                                    "candidate_id": candidate_id,
+                                    "unresolved_tool_names": sorted({item["tool_name"] for item in unresolved}),
+                                    "unresolved_actions": unresolved,
+                                    "limit": 1,
+                                },
                                 node_id=parent.node_id,
                                 parent_node_id=parent.parent_id,
                             )
+                            recovery_prompt = (
+                                _PUBLIC_ERROR_RECHECK_PROMPT
+                                + " 未解决的原始工具动作："
+                                + json.dumps(unresolved, ensure_ascii=False, separators=(",", ":"))
+                            )
                             retry = request(
-                                [*copy.deepcopy(parent.messages), {"role": "system", "content": _PUBLIC_ERROR_RECHECK_PROMPT}],
+                                [*copy.deepcopy(parent.messages), {"role": "system", "content": recovery_prompt}],
                                 tools,
                                 owner=parent,
                                 phase="finish_recovery",
@@ -1067,6 +1084,36 @@ def _run_search_workflow(
                         node_id=parent.node_id,
                         parent_node_id=parent.parent_id,
                     )
+
+                    if recovery_actions is not None:
+                        allowed_signatures = {
+                            _action_signature(item["tool_name"], item["arguments"])
+                            for item in recovery_actions
+                        }
+                        candidate_signature = (
+                            _action_signature(candidate.action.name, candidate.action.arguments)
+                            if not candidate.finish and candidate.action is not None and candidate.arguments_valid
+                            else None
+                        )
+                        if candidate_signature not in allowed_signatures:
+                            recorder.append(
+                                "finish_recheck_action_mismatch",
+                                parent.depth,
+                                {
+                                    "candidate_id": candidate_id,
+                                    "candidate_tool_name": candidate.action.name if candidate.action is not None else None,
+                                    "required_tool_names": sorted({item["tool_name"] for item in recovery_actions}),
+                                },
+                                node_id=parent.node_id,
+                                parent_node_id=parent.parent_id,
+                            )
+                            reject_candidate(
+                                parent,
+                                candidate_id,
+                                "finish_recheck_action_mismatch",
+                                {"required_actions": recovery_actions},
+                            )
+                            continue
 
                     if config.candidate_method == "diversified" and slot > 0 and candidate.finish:
                         reject_candidate(parent, candidate_id, "no_alternative_action")

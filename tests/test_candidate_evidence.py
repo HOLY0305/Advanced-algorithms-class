@@ -135,7 +135,10 @@ def test_finish_recheck_requires_the_same_tool_and_normalized_arguments_to_succe
         observation={"ok": True},
     )
     nodes = {item.node_id: item for item in (root, failed, other_success)}
-    assert _unresolved_visible_tool_errors(other_success, nodes, task) == ["send_simulated_message"]
+    unresolved = _unresolved_visible_tool_errors(other_success, nodes, task)
+    assert unresolved == [
+        {"tool_name": "send_simulated_message", "arguments": {"contact_id": "contact-101", "text": "msg"}}
+    ]
 
     retry_success = _SearchNode(
         "n0003", other_success.node_id, 3, None,

@@ -249,6 +249,9 @@ def test_public_error_finish_recheck_is_single_budgeted_request_and_not_hidden_e
     assert failed_send["payload"]["observation"]["ok"] is False
     assert len(successful_send) == 1
     assert recovery["payload"]["unresolved_tool_names"] == ["send_simulated_message"]
+    assert recovery["payload"]["unresolved_actions"] == [
+        {"tool_name": "send_simulated_message", "arguments": {"contact_id": "contact-101", "text": "我已到门口。"}}
+    ]
     # Mini deliberately fails this task after any rejected send attempt; this
     # test checks visible recovery behavior, not a hidden-answer shortcut.
     assert result.task_success is False
@@ -264,6 +267,44 @@ def test_public_error_finish_recheck_is_single_budgeted_request_and_not_hidden_e
         "milestone" not in json.dumps(event["payload"], ensure_ascii=False).casefold()
         for event in trace if event["event_type"] == "model_context"
     )
+
+
+def test_finish_recheck_rejects_same_tool_with_different_arguments(run_config) -> None:
+    config = _m3_config(
+        run_config, planner_type="greedy", branch_factor=1, beam_width=1, max_depth=4,
+        finish_policy="public_error_recheck_once",
+    )
+    result, run_dir, model = _run(
+        config,
+        [
+            response(tool="lookup_contacts", arguments='{"query":"周宁"}', call_id="lookup"), _heuristic(.5),
+            response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="send-failed"), _heuristic(.9),
+            response(tool="enable_network", arguments="{}", call_id="enable"), _heuristic(.7),
+            response(finish_reason="stop", content="完成"),
+            response(tool="send_simulated_message", arguments='{"contact_id":"contact-102","text":"我已到门口。"}', call_id="send-other-contact"),
+        ],
+    )
+    trace = [json.loads(line) for line in (run_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()]
+    mismatch = next(event for event in trace if event["event_type"] == "finish_recheck_action_mismatch")
+    assert mismatch["payload"]["candidate_tool_name"] == "send_simulated_message"
+    assert mismatch["payload"]["required_tool_names"] == ["send_simulated_message"]
+    rejected = next(
+        event for event in trace
+        if event["event_type"] == "candidate_rejected"
+        and event["payload"]["reason"] == "finish_recheck_action_mismatch"
+    )
+    assert rejected["payload"]["required_actions"] == [
+        {"tool_name": "send_simulated_message", "arguments": {"contact_id": "contact-101", "text": "我已到门口。"}}
+    ]
+    assert not any(
+        event["event_type"] == "tool_observation"
+        and event["payload"].get("tool_name") == "send_simulated_message"
+        and event["payload"].get("executed") is True
+        and event["payload"].get("arguments", {}).get("contact_id") == "contact-102"
+        for event in trace
+    )
+    assert result.metrics["tool_executions"] == 3
+    assert result.metrics["llm_requests"] == len(model.requests) == 8
 
 
 def test_beam_sorting_is_descending_and_ties_preserve_creation_order() -> None:
