@@ -222,6 +222,15 @@ def test_frozen_subset_is_the_only_adapter_scenario_allow_list() -> None:
         environment.load_task("not-an-official-scenario")
 
 
+def test_official_multi_user_turn_scenario_is_rejected_by_frozen_subset() -> None:
+    scenario_id = "add_reminder_content_and_date_and_time_multiple_user_turn"
+    assert scenario_id not in SUPPORTED_SCENARIOS
+    environment = ToolSandboxEnvironmentAdapter()
+    with pytest.raises(ValueError, match="unsupported ToolSandbox scenario"):
+        environment.load_task(scenario_id)
+    assert environment._process is None
+
+
 def test_official_tool_validation_reset_and_replay(toolsandbox_runtime) -> None:
     environment, task = toolsandbox_runtime
     original = environment.reset(task, seed=17)
