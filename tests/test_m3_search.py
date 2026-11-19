@@ -274,6 +274,93 @@ def test_beam_carries_multiple_nodes_across_layers(run_config) -> None:
     assert all(any(message["role"] == "tool" for message in event["payload"]["messages"]) for event in second_layer)
 
 
+def test_configured_search_width_changes_later_agent_expansion_and_selected_path(run_config) -> None:
+    root_candidates = [
+        response(tool="lookup_contacts", arguments='{"query":"周宁"}', call_id="root-lookup"), _heuristic(.6),
+        response(tool="get_network_status", arguments="{}", call_id="root-network"), _heuristic(.8),
+    ]
+    greedy_responses = [
+        *root_candidates,
+        response(tool="enable_network", arguments="{}", call_id="greedy-enable"), _heuristic(.7),
+        response(tool="get_network_status", arguments="{}", call_id="greedy-check"), _heuristic(.5),
+    ]
+    beam_responses = [
+        *root_candidates,
+        response(tool="enable_network", arguments="{}", call_id="network-enable"), _heuristic(.7),
+        response(tool="get_network_status", arguments="{}", call_id="network-check"), _heuristic(.5),
+        response(tool="enable_network", arguments="{}", call_id="contacts-enable"), _heuristic(.9),
+        response(tool="get_network_status", arguments="{}", call_id="contacts-check"), _heuristic(.4),
+    ]
+
+    greedy, greedy_dir, _ = _run(
+        _m3_config(run_config, planner_type="greedy", beam_width=1, max_depth=2),
+        greedy_responses,
+    )
+    beam, beam_dir, _ = _run(
+        _m3_config(run_config, planner_type="beam", beam_width=2, max_depth=2),
+        beam_responses,
+    )
+
+    assert greedy.execution_status == beam.execution_status == "completed"
+    assert greedy.selected_path[1] == "n0002"
+    assert beam.selected_path[1] == "n0001"
+
+    def expanded_parents(run_dir):
+        trace = [
+            json.loads(line)
+            for line in (run_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()
+        ]
+        return {
+            event["node_id"]
+            for event in trace
+            if event["event_type"] == "model_context"
+            and event["payload"]["phase"] == "candidate"
+            and event["node_id"] != "n0000"
+        }
+
+    assert expanded_parents(greedy_dir) == {"n0002"}
+    assert expanded_parents(beam_dir) == {"n0001", "n0002"}
+
+
+def test_current_state_heuristic_can_select_high_scoring_failed_terminal_over_successful_path(run_config) -> None:
+    config = _m3_config(run_config, planner_type="beam", branch_factor=2, beam_width=2, max_depth=4)
+    scripted = [
+        response(tool="get_network_status", arguments="{}", call_id="shortcut-status"), _heuristic(.95),
+        response(tool="lookup_contacts", arguments='{"query":"周宁"}', call_id="successful-lookup"), _heuristic(.2),
+        response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="premature-send"), _heuristic(.95),
+        response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="premature-send-duplicate"),
+        response(tool="get_network_status", arguments="{}", call_id="successful-status"), _heuristic(.2),
+        response(tool="get_network_status", arguments="{}", call_id="successful-status-duplicate"),
+        response(finish_reason="stop", content="完成"), _heuristic(.95),
+        response(finish_reason="stop", content="完成"),
+        response(tool="enable_network", arguments="{}", call_id="successful-enable"), _heuristic(.2),
+        response(tool="enable_network", arguments="{}", call_id="successful-enable-duplicate"),
+        response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="successful-send"), _heuristic(.2),
+        response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="successful-send-duplicate"),
+    ]
+
+    result, run_dir, _ = _run(config, scripted)
+
+    assert result.execution_status == "completed"
+    assert result.task_success is False
+    assert result.search_metrics["nodes_pruned"] == 0
+    trace = [
+        json.loads(line)
+        for line in (run_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    successful_send = next(
+        event for event in trace
+        if event["event_type"] == "tool_observation"
+        and event["payload"].get("tool_name") == "send_simulated_message"
+        and event["payload"].get("executed") is True
+        and event["payload"]["observation"].get("ok") is True
+    )
+    assert successful_send["parent_node_id"] == "n0006"
+    selected = next(event for event in trace if event["event_type"] == "node_selected")
+    assert selected["node_id"] == "n0005"
+    assert selected["payload"]["score"] == .95
+
+
 def test_beam_success_path_and_selected_path_cost_are_distinct_from_exploration(run_config) -> None:
     config = _m3_config(run_config, planner_type="beam", branch_factor=2, beam_width=1, max_depth=4)
     good_actions = [
