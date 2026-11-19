@@ -950,6 +950,9 @@ def _run_search_workflow(
                 max_seen_depth = max(max_seen_depth, parent.depth)
                 seen_keys: set[str] = set()
                 seen_tool_names: set[str] = set()
+                recheck_used_for_parent = parent.finish_recheck_used
+                unresolved_actions_checked = False
+                unresolved_actions_for_parent: list[dict[str, Any]] = []
                 for slot in range(branch_factor):
                     candidate_slots += 1
                     candidate_messages = copy.deepcopy(parent.messages)
@@ -998,17 +1001,41 @@ def _run_search_workflow(
                         interrupted = True
                         break
 
-                    finish_prompt_used = parent.finish_recheck_used
+                    finish_prompt_used = recheck_used_for_parent
                     recovery_actions: list[dict[str, Any]] | None = None
                     if (
                         candidate.finish
                         and not (config.candidate_method == "diversified" and slot > 0)
                         and config.finish_policy == "public_error_recheck_once"
-                        and not parent.finish_recheck_used
                     ):
-                        unresolved = _unresolved_visible_tool_errors(parent, nodes, task)
-                        if unresolved:
+                        if not unresolved_actions_checked:
+                            unresolved_actions_for_parent = _unresolved_visible_tool_errors(parent, nodes, task)
+                            unresolved_actions_checked = True
+                        if unresolved_actions_for_parent and recheck_used_for_parent:
+                            recorder.append(
+                                "finish_recheck_limit_reached",
+                                parent.depth,
+                                {
+                                    "candidate_id": candidate_id,
+                                    "unresolved_tool_names": sorted({item["tool_name"] for item in unresolved_actions_for_parent}),
+                                    "unresolved_actions": unresolved_actions_for_parent,
+                                    "limit": 1,
+                                },
+                                node_id=parent.node_id,
+                                parent_node_id=parent.parent_id,
+                            )
+                            reject_candidate(
+                                parent,
+                                candidate_id,
+                                "finish_recheck_limit_reached",
+                                {"required_actions": unresolved_actions_for_parent},
+                            )
+                            continue
+                        if unresolved_actions_for_parent:
+                            unresolved = unresolved_actions_for_parent
                             recovery_actions = unresolved
+                            recheck_used_for_parent = True
+                            finish_prompt_used = True
                             recorder.append(
                                 "finish_recheck_triggered",
                                 parent.depth,

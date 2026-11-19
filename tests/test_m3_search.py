@@ -307,6 +307,39 @@ def test_finish_recheck_rejects_same_tool_with_different_arguments(run_config) -
     assert result.metrics["llm_requests"] == len(model.requests) == 8
 
 
+def test_finish_recheck_limit_is_shared_by_candidate_slots_of_one_parent(run_config) -> None:
+    config = _m3_config(
+        run_config, planner_type="greedy", branch_factor=2, beam_width=1, max_depth=4,
+        finish_policy="public_error_recheck_once",
+    )
+    result, run_dir, model = _run(
+        config,
+        [
+            response(tool="get_network_status", arguments="{}", call_id="root-status"), _heuristic(.9),
+            response(tool="enable_network", arguments="{}", call_id="root-enable"), _heuristic(.1),
+            response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="send-failed"), _heuristic(.9),
+            response(tool="enable_network", arguments="{}", call_id="enable-sibling"), _heuristic(.1),
+            response(tool="enable_network", arguments="{}", call_id="enable-after-failure"), _heuristic(.9),
+            response(tool="get_network_status", arguments="{}", call_id="status-after-failure"), _heuristic(.1),
+            response(finish_reason="stop", content="完成"),
+            response(tool="enable_network", arguments="{}", call_id="wrong-recovery-action"),
+            response(finish_reason="stop", content="再次完成"),
+        ],
+    )
+    trace = [json.loads(line) for line in (run_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert sum(event["event_type"] == "finish_recheck_triggered" for event in trace) == 1
+    assert sum(event["event_type"] == "finish_recheck_action_mismatch" for event in trace) == 1
+    assert sum(event["event_type"] == "finish_recheck_limit_reached" for event in trace) == 1
+    assert not any(
+        event["event_type"] == "node_created" and event["parent_node_id"] == "n0005"
+        for event in trace
+    )
+    assert result.search_metrics["finish_rechecks"] == 1
+    assert result.metrics["llm_requests"] == len(model.requests) == 15
+    assert result.search_metrics["all_exploration_cost"]["llm_requests"] == 15
+    assert result.metrics["tool_executions"] == result.search_metrics["all_exploration_cost"]["tool_executions"] == 6
+
+
 def test_beam_sorting_is_descending_and_ties_preserve_creation_order() -> None:
     class Node:
         def __init__(self, score, creation_index):
