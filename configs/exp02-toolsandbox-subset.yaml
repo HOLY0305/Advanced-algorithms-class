@@ -1,0 +1,16 @@
+schema_version: 1
+source:
+  repository: https://github.com/apple-aiml-research/ToolSandbox
+  commit: c8571d7854316d2e1c5f288e59fe1e34e53f6dd1
+scenario_seed: 0
+selection_policy:
+  user_turns: SINGLE_USER_TURN only
+  external_tool_apis: none
+  augmentation: NO_DISTRACTION_TOOLS
+scenarios:
+  - id: send_message_with_contact_content_cellular_off
+    rationale: Multiple tool calls with a real cellular state dependency; preserves the already validated M4 task.
+  - id: turn_on_wifi_low_battery_mode
+    rationale: Multi-step nested setting dependency; exercises deterministic local state changes without external APIs.
+  - id: remove_contact_by_phone
+    rationale: Multiple tool calls with contact lookup followed by state mutation; adds a different tool and data domain.

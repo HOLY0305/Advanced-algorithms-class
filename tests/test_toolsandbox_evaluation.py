@@ -10,6 +10,8 @@ import pytest
 
 from agent_eval.environments.toolsandbox import (
     SCENARIO_ID,
+    SUPPORTED_SCENARIOS,
+    SUBSET_CONFIG,
     UPSTREAM_COMMIT,
     ToolSandboxEnvironmentAdapter,
     ToolSandboxError,
@@ -164,6 +166,60 @@ def test_official_scenario_tools_and_agent_visible_context(toolsandbox_runtime) 
         assert all("Send a message to Bart" not in json.dumps(message) for message in messages)
     finally:
         environment.close(handle)
+
+
+@pytest.mark.parametrize(
+    "scenario_id,tool_name,arguments",
+    [
+        ("turn_on_wifi_low_battery_mode", "get_wifi_status", {}),
+        ("remove_contact_by_phone", "search_contacts", {"phone_number": "+12453344098"}),
+    ],
+)
+def test_frozen_official_subset_loads_additional_scenarios_and_evaluates(
+    scenario_id: str,
+    tool_name: str,
+    arguments: dict[str, Any],
+    tmp_path: Path,
+) -> None:
+    environment = ToolSandboxEnvironmentAdapter(diagnostic_dir=tmp_path / "worker-logs")
+    handle = None
+    try:
+        task = environment.load_task(scenario_id)
+        assert task.task_id == scenario_id
+        assert task.metadata["scenario_id"] == scenario_id
+        assert task.metadata["scenario_subset"] == "EXP-02-official-subset-v1"
+        assert "SINGLE_USER_TURN" in task.metadata["scenario_categories"]
+        assert "MULTIPLE_USER_TURN" not in task.metadata["scenario_categories"]
+        handle = environment.reset(task, seed=17)
+
+        observation = _execute(environment, handle, f"exp02_{scenario_id}_1", tool_name, arguments)
+        assert observation["content"] is not None
+        assert observation["tool_trace"] is not None
+        assert observation["tool_call_exception"] is None
+
+        evaluation = environment.evaluate(handle).raw_result
+        assert evaluation is not None
+        assert evaluation["evaluator"] == "scenario.evaluation.evaluate"
+        assert evaluation["upstream_commit"] == UPSTREAM_COMMIT
+        assert evaluation["scenario_id"] == scenario_id
+        assert isinstance(evaluation["similarity"], (int, float))
+    finally:
+        if handle is not None:
+            environment.close(handle)
+        environment.shutdown()
+
+
+def test_frozen_subset_is_the_only_adapter_scenario_allow_list() -> None:
+    assert SCENARIO_ID in SUPPORTED_SCENARIOS
+    assert set(SUPPORTED_SCENARIOS) == {
+        "send_message_with_contact_content_cellular_off",
+        "turn_on_wifi_low_battery_mode",
+        "remove_contact_by_phone",
+    }
+    assert SUBSET_CONFIG.is_file()
+    environment = ToolSandboxEnvironmentAdapter()
+    with pytest.raises(ValueError, match="unsupported ToolSandbox scenario"):
+        environment.load_task("not-an-official-scenario")
 
 
 def test_official_tool_validation_reset_and_replay(toolsandbox_runtime) -> None:

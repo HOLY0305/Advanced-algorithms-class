@@ -22,8 +22,38 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 VALIDATION_DIR = PROJECT_ROOT / "results" / "validation" / "M2-DEV-01"
 UPSTREAM_DIR = VALIDATION_DIR / "vendor" / "ToolSandbox"
 EXPECTED_COMMIT = "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1"
-SCENARIO_ID = "send_message_with_contact_content_cellular_off"
 PROTOCOL_VERSION = 1
+SUBSET_CONFIG = PROJECT_ROOT / "src" / "configs" / "exp02-toolsandbox-subset.yaml"
+RAPID_API_TOOL_NAMES = {
+    "search_lat_lon",
+    "search_location_around_lat_lon",
+    "search_weather_around_lat_lon",
+    "search_stock",
+    "convert_currency",
+}
+
+
+def load_supported_scenarios() -> tuple[int, set[str]]:
+    import yaml
+
+    document = yaml.safe_load(SUBSET_CONFIG.read_text(encoding="utf-8"))
+    if (
+        not isinstance(document, dict)
+        or document.get("schema_version") != 1
+        or not isinstance(document.get("source"), dict)
+        or document["source"].get("commit") != EXPECTED_COMMIT
+        or type(document.get("scenario_seed")) is not int
+        or not isinstance(document.get("scenarios"), list)
+    ):
+        raise RuntimeError("frozen ToolSandbox subset configuration is invalid")
+    scenario_ids = {
+        item["id"]
+        for item in document["scenarios"]
+        if isinstance(item, dict) and isinstance(item.get("id"), str) and item["id"]
+    }
+    if len(scenario_ids) != len(document["scenarios"]) or not scenario_ids:
+        raise RuntimeError("frozen ToolSandbox subset has invalid or duplicate scenario IDs")
+    return document["scenario_seed"], scenario_ids
 
 
 def json_safe(value: Any) -> Any:
@@ -69,6 +99,7 @@ class ToolSandboxRuntime:
         sys.path.insert(0, str(UPSTREAM_DIR))
         self.actual_commit = actual_commit
         self._scenario = None
+        self._scenario_id: str | None = None
         self._environment = None
         self._contexts: dict[str, Any] = {}
         self._call_id_aliases: dict[str, dict[str, str]] = {}
@@ -84,6 +115,7 @@ class ToolSandboxRuntime:
         from tool_sandbox.common.execution_context import (
             DatabaseNamespace,
             RoleType,
+            ScenarioCategories,
             ToolBackend,
             set_current_context,
         )
@@ -100,6 +132,7 @@ class ToolSandboxRuntime:
 
         self.DatabaseNamespace = DatabaseNamespace
         self.RoleType = RoleType
+        self.ScenarioCategories = ScenarioCategories
         self.ToolBackend = ToolBackend
         self.set_current_context = set_current_context
         self.Message = Message
@@ -162,27 +195,34 @@ class ToolSandboxRuntime:
             raise ValueError("unsupported worker protocol version")
         scenario_id = request.get("scenario_id")
         scenario_seed = request.get("scenario_seed")
-        if scenario_id != SCENARIO_ID:
+        frozen_seed, supported_scenarios = load_supported_scenarios()
+        if scenario_id not in supported_scenarios:
             raise ValueError("scenario is outside the frozen M4 subset")
-        if type(scenario_seed) is not int or scenario_seed != 0:
-            raise ValueError("the frozen M4 scenario seed must be 0")
+        if type(scenario_seed) is not int or scenario_seed != frozen_seed:
+            raise ValueError("scenario seed differs from the frozen subset")
 
         random.seed(scenario_seed)
         scenarios = self.named_scenarios(self.ToolBackend.DEFAULT)
         if scenario_id not in scenarios:
             raise RuntimeError("the pinned ToolSandbox version does not contain the frozen scenario")
         self._scenario = scenarios[scenario_id]
+        self._scenario_id = scenario_id
         self._environment = self.ExecutionEnvironment()
         self._scenario_seed = scenario_seed
         self._tool_allow_list_order = list(self._scenario.starting_context.tool_allow_list or [])
+        categories = set(self._scenario.categories)
+        if (
+            self.ScenarioCategories.SINGLE_USER_TURN not in categories
+            or self.ScenarioCategories.MULTIPLE_USER_TURN in categories
+        ):
+            raise ValueError("frozen pilot supports only official single-user-turn scenarios")
+        if set(self._tool_allow_list_order) & RAPID_API_TOOL_NAMES:
+            raise ValueError("frozen pilot excludes scenarios with RapidAPI-backed tools")
 
         context = self._new_context()
         self._agent_tools, self._openai_tools = self._agent_tools_for_context(context)
         if not self._agent_tools:
             raise RuntimeError("the official scenario exposes no Agent tools")
-        if not {"search_contacts", "get_cellular_service_status", "set_cellular_service_status", "send_message_with_phone_number"}.issubset(self._agent_tools):
-            raise RuntimeError("the official Agent tool subset does not match the frozen M4 scenario")
-
         from tool_sandbox.common.evaluation import Evaluation
 
         evaluator_source = Path(inspect.getsourcefile(Evaluation)).resolve().relative_to(UPSTREAM_DIR).as_posix()
@@ -205,6 +245,8 @@ class ToolSandboxRuntime:
             "upstream_version": version,
             "scenario_id": scenario_id,
             "scenario_seed": scenario_seed,
+            "scenario_subset": "EXP-02-official-subset-v1",
+            "scenario_categories": sorted(str(category) for category in categories),
             "tool_allow_list_order": self._tool_allow_list_order,
             "agent_tool_names": list(self._agent_tools),
             "worker_protocol_version": PROTOCOL_VERSION,
@@ -263,7 +305,7 @@ class ToolSandboxRuntime:
         context = self._contexts[branch_id]
         return {
             "branch_id": branch_id,
-            "scenario_id": SCENARIO_ID,
+            "scenario_id": self._scenario_id,
             "scenario_seed": self._scenario_seed,
             "agent_messages": self._agent_messages(context, branch_id),
             "state_summary": self._state_summary(context),
@@ -474,7 +516,7 @@ class ToolSandboxRuntime:
         return {
             "evaluator": "scenario.evaluation.evaluate",
             "upstream_commit": self.actual_commit,
-            "scenario_id": SCENARIO_ID,
+            "scenario_id": self._scenario_id,
             "branch_id": branch_id,
             "milestone_mapping": json_safe(result.milestone_mapping),
             "minefield_mapping": json_safe(result.minefield_mapping),

@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from agent_eval.schemas import EvaluationResult, TaskSpec, ToolAction, ToolObservation, ToolSpec
 
 
@@ -19,7 +21,35 @@ WORKER_PYTHON = VALIDATION_DIR / "toolsandbox-venv" / "Scripts" / "python.exe"
 WORKER_SCRIPT = PROJECT_ROOT / "src" / "probes" / "toolsandbox_runtime_worker.py"
 UPSTREAM_COMMIT = "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1"
 SCENARIO_ID = "send_message_with_contact_content_cellular_off"
+SUBSET_CONFIG = PROJECT_ROOT / "src" / "configs" / "exp02-toolsandbox-subset.yaml"
 PROTOCOL_VERSION = 1
+
+
+def _load_supported_scenarios(path: Path = SUBSET_CONFIG) -> dict[str, dict[str, Any]]:
+    try:
+        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise RuntimeError(f"could not read the frozen ToolSandbox subset: {path}") from exc
+    if not isinstance(document, dict) or document.get("schema_version") != 1:
+        raise RuntimeError("the frozen ToolSandbox subset has an unsupported schema")
+    source = document.get("source")
+    scenarios = document.get("scenarios")
+    if not isinstance(source, dict) or source.get("commit") != UPSTREAM_COMMIT:
+        raise RuntimeError("the frozen ToolSandbox subset does not match the pinned source")
+    if document.get("scenario_seed") != 0 or not isinstance(scenarios, list) or not scenarios:
+        raise RuntimeError("the frozen ToolSandbox subset is incomplete")
+    supported: dict[str, dict[str, Any]] = {}
+    for scenario in scenarios:
+        if not isinstance(scenario, dict) or not isinstance(scenario.get("id"), str):
+            raise RuntimeError("the frozen ToolSandbox subset contains an invalid scenario")
+        scenario_id = scenario["id"]
+        if not scenario_id or scenario_id in supported:
+            raise RuntimeError("the frozen ToolSandbox subset contains a duplicate scenario")
+        supported[scenario_id] = scenario
+    return supported
+
+
+SUPPORTED_SCENARIOS = _load_supported_scenarios()
 
 
 class ToolSandboxError(RuntimeError):
@@ -71,6 +101,7 @@ class ToolSandboxEnvironmentAdapter:
         self._stderr_path: Path | None = None
         self._request_sequence = 0
         self._branch_sequence = 0
+        self._scenario_id: str | None = None
         self._handles: set[str] = set()
         self._visible_messages: dict[str, list[dict[str, Any]]] = {}
         self._tool_specs: tuple[ToolSpec, ...] = ()
@@ -96,6 +127,7 @@ class ToolSandboxEnvironmentAdapter:
         environment = os.environ.copy()
         if self.api_key_env:
             environment.pop(self.api_key_env, None)
+        environment.pop("RAPID_API_KEY", None)
         try:
             with self._stderr_path.open("ab") as stderr_stream:
                 self._process = subprocess.Popen(
@@ -182,7 +214,7 @@ class ToolSandboxEnvironmentAdapter:
     def load_task(self, task_id: str) -> TaskSpec:
         if self._loaded:
             raise ToolSandboxError("load", "a ToolSandbox adapter instance loads one task per Run")
-        if task_id != SCENARIO_ID:
+        if task_id not in SUPPORTED_SCENARIOS:
             raise ValueError(f"unsupported ToolSandbox scenario: {task_id}")
         self._start_worker()
         result = self._rpc(
@@ -202,6 +234,7 @@ class ToolSandboxEnvironmentAdapter:
         if len(self._tool_schemas) != len(self._tool_specs):
             raise ToolSandboxError("load", "official Agent tool names are not unique")
         self.metadata = copy.deepcopy(metadata)
+        self._scenario_id = task_id
         self._loaded = True
         return TaskSpec(
             task_id=task_id,
@@ -217,7 +250,7 @@ class ToolSandboxEnvironmentAdapter:
 
     def reset(self, task: TaskSpec, seed: int) -> ToolSandboxHandle:
         del seed  # The official scenario construction seed is frozen separately at 0.
-        if not self._loaded or task.task_id != SCENARIO_ID:
+        if not self._loaded or task.task_id != self._scenario_id:
             raise ToolSandboxError("reset", "load the frozen ToolSandbox scenario before reset")
         self._branch_sequence += 1
         branch_id = f"b{self._branch_sequence:04d}"
