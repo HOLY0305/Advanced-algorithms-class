@@ -433,18 +433,27 @@ def _boolean_support(
     target_terms = _target_terms(tool)
     if not target_terms:
         return None
+    intent_phrases = (
+        ("turn on", "enable", "activate", "open ", "fix", "can't access", "cannot access", "开启", "打开", "启用", "修复")
+        if value
+        else ("turn off", "disable", "deactivate", "close ", "关闭", "禁用")
+    )
     for message in public_messages:
         text = message["text"].casefold()
-        message_terms = _tokens(text)
-        matched = sorted(target_terms & message_terms)
-        if not matched:
-            continue
         if message["role"] == "user":
-            if value and any(phrase in text for phrase in ("turn on", "enable", "activate", "open ", "fix", "can't access", "cannot access", "开启", "打开", "启用", "修复")):
-                return {"message_index": message["index"], "role": "user", "rule": "public_positive_intent", "matched_terms": matched[:5]}
-            if not value and any(phrase in text for phrase in ("turn off", "disable", "deactivate", "close ", "关闭", "禁用")):
-                return {"message_index": message["index"], "role": "user", "rule": "public_negative_intent", "matched_terms": matched[:5]}
+            for segment in _user_intent_segments(text):
+                matched = sorted(target_terms & _tokens(segment))
+                if matched and _has_non_negated_intent(segment, intent_phrases):
+                    return {
+                        "message_index": message["index"],
+                        "role": "user",
+                        "rule": "public_positive_intent" if value else "public_negative_intent",
+                        "matched_terms": matched[:5],
+                    }
         if message["role"] == "tool":
+            matched = sorted(target_terms & _tokens(text))
+            if not matched:
+                continue
             blocker = re.search(
                 r"(?:cannot|can't|unable to).*?(?:turned on|turn on|enabled|enable).*?\b(?:in|when|while)\s+(.+)$",
                 text,
@@ -462,6 +471,25 @@ def _boolean_support(
                         "requested_target_terms": sorted(blocked_terms)[:5],
                     }
     return None
+
+
+def _user_intent_segments(text: str) -> list[str]:
+    return [
+        segment
+        for segment in re.split(r"[,;.!?，；。！？\n]+|\b(?:and|but|or)\b", text)
+        if segment.strip()
+    ]
+
+
+def _has_non_negated_intent(segment: str, phrases: tuple[str, ...]) -> bool:
+    for phrase in phrases:
+        start = segment.find(phrase)
+        while start >= 0:
+            prefix = segment[:start]
+            if re.search(r"(?:\bdo\s+not|\bdon't|\bnever|\bnot)\s*$", prefix) is None:
+                return True
+            start = segment.find(phrase, start + len(phrase))
+    return False
 
 
 def _requested_target_terms(

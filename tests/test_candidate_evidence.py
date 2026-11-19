@@ -253,6 +253,20 @@ def test_exp04_wifi_intent_does_not_support_enabling_low_battery_mode() -> None:
     )
     assert unrelated_disabled_state.accepted is False
 
+    separate_target_mentions = assess_public_candidate(
+        _candidate("set_low_battery_mode_status", {"on": True}),
+        wifi_tools,
+        [{"role": "user", "content": "Don't turn on low battery mode; turn on wifi"}],
+    )
+    assert separate_target_mentions.accepted is False
+
+    distinct_requested_actions = assess_public_candidate(
+        _candidate("set_low_battery_mode_status", {"on": False}),
+        wifi_tools,
+        [{"role": "user", "content": "Turn on wifi and turn off low battery mode"}],
+    )
+    assert distinct_requested_actions.accepted is True
+
 
 def test_exp04_wifi_error_only_supports_disabling_its_blocker() -> None:
     low_battery_tool = ToolSpec(
@@ -392,6 +406,48 @@ def test_exp04_relevant_candidate_still_respects_schema_rejection() -> None:
     )
     assert assessment.accepted is False
     assert assessment.reason == "schema_rejected"
+
+
+def test_exp04_contact_removal_uses_observed_phone_and_rejects_fabricated_value() -> None:
+    tools = [
+        ToolSpec(
+            name="search_contacts",
+            description="Search contacts by name or phone number",
+            parameters={
+                "type": "object",
+                "properties": {"phone_number": {"type": "string", "description": "Phone number to search"}},
+                "required": ["phone_number"],
+            },
+        ),
+        ToolSpec(
+            name="remove_contact_by_phone",
+            description="Remove the contact by phone number",
+            parameters={
+                "type": "object",
+                "properties": {"phone_number": {"type": "string", "description": "Phone number of contact"}},
+                "required": ["phone_number"],
+            },
+        ),
+    ]
+    visible = [
+        {"role": "user", "content": "Remove the contact using the phone number from the search result."},
+        {"role": "tool", "content": '{"phone_number":"+12453344098"}'},
+    ]
+
+    observed = assess_public_candidate(
+        _candidate("remove_contact_by_phone", {"phone_number": "+12453344098"}),
+        tools,
+        visible,
+    )
+    fabricated = assess_public_candidate(
+        _candidate("remove_contact_by_phone", {"phone_number": "+19995550123"}),
+        tools,
+        visible,
+    )
+
+    assert observed.accepted is True
+    assert fabricated.accepted is False
+    assert fabricated.reason == "unsupported_parameter"
 
 
 @pytest.mark.parametrize(
