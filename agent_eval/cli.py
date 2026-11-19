@@ -195,7 +195,7 @@ def _execute_task(
                     "max_depth": config.max_depth,
                     "candidate_method": config.candidate_method,
                     "candidate_strategy_version": (
-                        "evidence-gated-sequential-v1"
+                        "evidence-gated-sequential-v2"
                         if config.candidate_method == "diversified"
                         else "independent-v1"
                     ),

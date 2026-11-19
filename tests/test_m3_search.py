@@ -53,7 +53,7 @@ def _run(config, responses):
                 "max_depth": config.max_depth,
                 "candidate_method": config.candidate_method,
                 "candidate_strategy_version": (
-                    "evidence-gated-sequential-v1"
+                    "evidence-gated-sequential-v2"
                     if config.candidate_method == "diversified"
                     else "independent-v1"
                 ),
@@ -140,7 +140,7 @@ def test_diversified_method_keeps_two_valid_beam_paths_and_uses_same_generator_a
     assert beam.search_metrics["all_exploration_cost"]["tool_executions"] == 6
     assert beam.search_metrics["all_exploration_cost"]["llm_requests"] == len(beam_model.requests) == 12
     assert beam.search_metrics["all_exploration_cost"]["tokens"] == 12 * 12
-    assert beam.search_metrics["candidate_quality"]["strategy_version"] == "evidence-gated-sequential-v1"
+    assert beam.search_metrics["candidate_quality"]["strategy_version"] == "evidence-gated-sequential-v2"
     assert all("target_contact_id" not in json.dumps(event["payload"], ensure_ascii=False) for event in contexts)
 
 

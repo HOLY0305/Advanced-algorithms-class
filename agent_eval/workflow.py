@@ -1535,7 +1535,7 @@ def _run_search_workflow(
             "candidate_duplicates": candidate_duplicates,
             "candidate_quality": {
                 "method": config.candidate_method,
-                "strategy_version": "evidence-gated-sequential-v1" if config.candidate_method == "diversified" else "independent-v1",
+                "strategy_version": "evidence-gated-sequential-v2" if config.candidate_method == "diversified" else "independent-v1",
                 "validity_rate_applicable": config.candidate_method == "diversified",
                 "model_responses": candidate_response_count,
                 "accepted_unique_tool_actions": accepted_unique_actions if config.candidate_method == "diversified" else None,

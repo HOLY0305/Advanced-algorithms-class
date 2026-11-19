@@ -4,6 +4,7 @@ import json
 import math
 import re
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from agent_eval.schemas import ModelResponse, ToolAction, ToolCall, ToolSpec
@@ -104,9 +105,10 @@ def assess_public_candidate(
     if not public_messages:
         return CandidateAssessment(False, "no_public_evidence", {})
 
-    relevant = _relevance_evidence(tool, candidate.action.arguments, public_messages)
+    relevant = _relevance_evidence(tool, candidate.action.arguments, public_messages, tool_specs)
     if not relevant:
-        return CandidateAssessment(False, "not_task_relevant", {})
+        has_boolean = any(type(value) is bool for value in candidate.action.arguments.values())
+        return CandidateAssessment(False, "target_mismatch" if has_boolean else "not_task_relevant", {})
     argument_evidence: dict[str, Any] = {}
     reason = _arguments_evidence(
         candidate.action.arguments,
@@ -117,7 +119,12 @@ def assess_public_candidate(
         argument_evidence,
     )
     if reason is not None:
-        return CandidateAssessment(False, "unsupported_parameter", {"path": reason, "relevance": relevant})
+        reason_code = (
+            "unsupported_boolean_intent"
+            if _schema_path_is_boolean(tool.parameters, reason)
+            else "unsupported_parameter"
+        )
+        return CandidateAssessment(False, reason_code, {"path": reason, "relevance": relevant})
     return CandidateAssessment(True, "accepted", {"relevance": relevant, "arguments": argument_evidence})
 
 
@@ -137,29 +144,26 @@ def _tokens(value: str) -> set[str]:
     return normalized - _GENERIC_TERMS - _GENERIC_CJK
 
 
-def _schema_terms(value: Any) -> str:
-    if isinstance(value, dict):
-        parts: list[str] = []
-        for key, item in value.items():
-            parts.append(str(key))
-            parts.append(_schema_terms(item))
-        return " ".join(parts)
-    if isinstance(value, list):
-        return " ".join(_schema_terms(item) for item in value)
-    return str(value) if isinstance(value, (str, int, float)) else ""
-
-
 def _relevance_evidence(
     tool: ToolSpec,
     arguments: dict[str, Any],
     public_messages: list[dict[str, Any]],
+    tool_specs: list[ToolSpec] | tuple[ToolSpec, ...],
 ) -> dict[str, Any] | None:
-    schema_text = " ".join((tool.name, tool.description, _schema_terms(tool.parameters)))
-    tool_terms = _tokens(schema_text)
+    helper_evidence = _helper_relevance_evidence(tool, tool_specs, public_messages)
+    if helper_evidence is not None:
+        return helper_evidence
+
+    tool_terms = _target_terms(tool)
     for message in public_messages:
         overlap = sorted(tool_terms & _tokens(message["text"]))
         if overlap:
-            return {"message_index": message["index"], "role": message["role"], "matched_terms": overlap[:5]}
+            return {
+                "rule": "public_tool_target",
+                "message_index": message["index"],
+                "role": message["role"],
+                "matched_terms": overlap[:5],
+            }
     # A search tool can be relevant when its grounded query is the public task entity.
     if any(word in tool.name.lower() for word in ("search", "lookup", "find")):
         for value in arguments.values():
@@ -168,6 +172,162 @@ def _relevance_evidence(
                     if _value_present(value, message["text"]):
                         return {"message_index": message["index"], "role": message["role"], "matched_argument": value}
     return None
+
+
+def _target_terms(tool: ToolSpec) -> set[str]:
+    # Parameter descriptions often contain generic action words. Keep relevance
+    # anchored to the exposed tool identity and its public description.
+    return _tokens(" ".join((tool.name, tool.description)))
+
+
+def _has_required_datetime_inputs(tool: ToolSpec) -> bool:
+    properties = tool.parameters.get("properties", {})
+    required = set(tool.parameters.get("required", []))
+    fields = {"year", "month", "day", "hour", "minute", "second"}
+    return (
+        isinstance(properties, dict)
+        and fields <= required
+        and all(
+            isinstance(properties.get(name), dict)
+            and properties[name].get("type") == "integer"
+            for name in fields
+        )
+    )
+
+
+def _is_datetime_helper(tool: ToolSpec) -> bool:
+    description = tool.description.casefold()
+    return (
+        _has_required_datetime_inputs(tool)
+        and re.search(r"\bdate[\s-]+time\b", description) is not None
+        and _has_posix_timestamp_text(description)
+    )
+
+
+def _has_posix_timestamp_text(value: str) -> bool:
+    return re.search(r"\bposix\s+timestamp\b", value, re.IGNORECASE) is not None
+
+
+_DATETIME_PATTERNS = (
+    (
+        "month_day_year",
+        re.compile(
+            r"(?<!\d)(?P<month>\d{1,2})/(?P<day>\d{1,2})/(?P<year>\d{4})"
+            r"[\s,]+(?P<hour>\d{1,2})(?::(?P<minute>\d{2})(?::(?P<second>\d{2}))?)?\s*"
+            r"(?P<ampm>AM|PM)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "iso_year_month_day",
+        re.compile(
+            r"(?<!\d)(?P<year>\d{4})-(?P<month>\d{2})-(?P<day>\d{2})"
+            r"[\s,]+(?P<hour>\d{1,2})(?::(?P<minute>\d{2})(?::(?P<second>\d{2}))?)?\s*"
+            r"(?P<ampm>AM|PM)\b",
+            re.IGNORECASE,
+        ),
+    ),
+)
+
+
+def _public_datetime_evidence(public_messages: list[dict[str, Any]]) -> dict[str, Any] | None:
+    matches: list[tuple[dict[str, Any], str, re.Match[str]]] = []
+    for message in public_messages:
+        if message["role"] != "user":
+            continue
+        for format_name, pattern in _DATETIME_PATTERNS:
+            matches.extend((message, format_name, match) for match in pattern.finditer(message["text"]))
+    if len(matches) != 1:
+        return None
+
+    message, format_name, match = matches[0]
+    parts = match.groupdict()
+    year = int(parts["year"])
+    month = int(parts["month"])
+    day = int(parts["day"])
+    hour = int(parts["hour"])
+    minute = int(parts["minute"] or 0)
+    second = int(parts["second"] or 0)
+    ampm = parts["ampm"].upper()
+    if format_name == "month_day_year" and day <= 12:
+        return None
+    if not 1 <= hour <= 12 or not 0 <= minute <= 59 or not 0 <= second <= 59:
+        return None
+    try:
+        date(year, month, day)
+    except ValueError:
+        return None
+
+    normalized_hour = hour % 12 + (12 if ampm == "PM" else 0)
+    values = {
+        "year": year,
+        "month": month,
+        "day": day,
+        "hour": normalized_hour,
+        "minute": minute,
+        "second": second,
+    }
+    defaulted = [name for name in ("minute", "second") if parts[name] is None]
+    return {
+        "message_index": message["index"],
+        "source_text": match.group(0),
+        "date_format": format_name,
+        "time_format": "12_hour_ampm",
+        "values": values,
+        "defaulted_components": defaulted,
+    }
+
+
+def _required_posix_consumer_evidence(
+    tools: list[ToolSpec] | tuple[ToolSpec, ...],
+    public_messages: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    user_messages = [message for message in public_messages if message["role"] == "user"]
+    for consumer in tools:
+        properties = consumer.parameters.get("properties", {})
+        required = consumer.parameters.get("required", [])
+        if not isinstance(properties, dict) or not isinstance(required, list):
+            continue
+        if not (_target_terms(consumer) and any(
+            _target_terms(consumer) & _tokens(message["text"]) for message in user_messages
+        )):
+            continue
+        for name in required:
+            parameter = properties.get(name)
+            if (
+                isinstance(parameter, dict)
+                and parameter.get("type") in {"integer", "number"}
+                and _has_posix_timestamp_text(str(parameter.get("description", "")))
+            ):
+                return {
+                    "tool": consumer.name,
+                    "parameter": name,
+                    "description": parameter["description"],
+                }
+    return None
+
+
+def _helper_relevance_evidence(
+    tool: ToolSpec,
+    tools: list[ToolSpec] | tuple[ToolSpec, ...],
+    public_messages: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    if not _is_datetime_helper(tool):
+        return None
+    datetime_source = _public_datetime_evidence(public_messages)
+    consumer = _required_posix_consumer_evidence(tools, public_messages)
+    if datetime_source is None or consumer is None:
+        return None
+    return {
+        "rule": "required_input_helper",
+        "message_index": datetime_source["message_index"],
+        "helper_tool": tool.name,
+        "helper_description": tool.description,
+        "target_tool": consumer["tool"],
+        "required_parameter": consumer["parameter"],
+        "required_parameter_description": consumer["description"],
+        "contract_basis": "matching public POSIX timestamp description text; ToolSpec has no formal output schema",
+    }
 
 
 def _value_present(value: str | int | float, text: str) -> bool:
@@ -199,7 +359,27 @@ def _arguments_evidence(
     expected_type = schema.get("type")
     if expected_type == "object" and isinstance(arguments, dict):
         properties = schema.get("properties", {})
+        normalized_fields: set[str] = set()
+        if path == "arguments" and _is_datetime_helper(tool):
+            datetime_source = _public_datetime_evidence(public_messages)
+            if datetime_source is None:
+                return f"{path}.datetime_source"
+            normalized_fields = set(datetime_source["values"])
+            for name, expected in datetime_source["values"].items():
+                if type(arguments.get(name)) is not int or arguments[name] != expected:
+                    return f"{path}.{name}"
+                omitted = name in datetime_source["defaulted_components"]
+                evidence[f"{path}.{name}"] = {
+                    "message_index": datetime_source["message_index"],
+                    "source_text": datetime_source["source_text"],
+                    "rule": "omitted_component_default_zero" if omitted else "public_datetime_normalization",
+                    "date_format": datetime_source["date_format"],
+                    "time_format": datetime_source["time_format"],
+                    "normalized_value": expected,
+                }
         for key, value in arguments.items():
+            if key in normalized_fields:
+                continue
             if key not in properties or not isinstance(properties[key], dict):
                 return f"{path}.{key}"
             reason = _arguments_evidence(
@@ -231,7 +411,7 @@ def _arguments_evidence(
         return None
 
     if expected_type == "boolean" and type(arguments) is bool:
-        support = _boolean_support(arguments, schema, tool, public_messages)
+        support = _boolean_support(arguments, tool, public_messages)
         if support is None:
             return path
         evidence[path] = support
@@ -247,11 +427,10 @@ def _arguments_evidence(
 
 def _boolean_support(
     value: bool,
-    property_schema: dict[str, Any],
     tool: ToolSpec,
     public_messages: list[dict[str, Any]],
 ) -> dict[str, Any] | None:
-    target_terms = _tokens(" ".join((tool.name, tool.description, str(property_schema.get("description", "")))))
+    target_terms = _target_terms(tool)
     if not target_terms:
         return None
     for message in public_messages:
@@ -266,15 +445,47 @@ def _boolean_support(
             if not value and any(phrase in text for phrase in ("turn off", "disable", "deactivate", "close ", "关闭", "禁用")):
                 return {"message_index": message["index"], "role": "user", "rule": "public_negative_intent", "matched_terms": matched[:5]}
         if message["role"] == "tool":
-            if value and any(phrase in text for phrase in ("not enabled", "is off", "disabled", "cannot access", "can't access")):
-                return {"message_index": message["index"], "role": "tool", "rule": "visible_disabled_state", "matched_terms": matched[:5]}
-            if (
-                not value
-                and re.search(r"(?:cannot|can't|unable to).*(?:turned on|enabled).*(?:in|when|while)\s+", text)
-                and matched[-1] in _tokens(text.split(" in ")[-1])
-            ):
-                return {"message_index": message["index"], "role": "tool", "rule": "visible_blocking_precondition", "matched_terms": matched[:5]}
+            blocker = re.search(
+                r"(?:cannot|can't|unable to).*?(?:turned on|turn on|enabled|enable).*?\b(?:in|when|while)\s+(.+)$",
+                text,
+            )
+            if not value and blocker:
+                blocker_terms = target_terms & _tokens(blocker.group(1))
+                requested_terms = _requested_target_terms(public_messages)
+                blocked_terms = _tokens(text.split(blocker.group(1), 1)[0]) & requested_terms
+                if blocker_terms and blocked_terms:
+                    return {
+                        "message_index": message["index"],
+                        "role": "tool",
+                        "rule": "visible_blocking_precondition",
+                        "matched_terms": sorted(blocker_terms)[:5],
+                        "requested_target_terms": sorted(blocked_terms)[:5],
+                    }
     return None
+
+
+def _requested_target_terms(
+    public_messages: list[dict[str, Any]],
+) -> set[str]:
+    user_messages = [message for message in public_messages if message["role"] == "user"]
+    requested: set[str] = set()
+    for message in user_messages:
+        requested.update(_tokens(message["text"]))
+    return requested
+
+
+def _schema_path_is_boolean(schema: dict[str, Any], path: str) -> bool:
+    current: Any = schema
+    relative_path = path.removeprefix("arguments.")
+    for part in relative_path.split("."):
+        key = part.split("[", 1)[0]
+        if not isinstance(current, dict):
+            return False
+        properties = current.get("properties", {})
+        if not isinstance(properties, dict):
+            return False
+        current = properties.get(key)
+    return isinstance(current, dict) and current.get("type") == "boolean"
 
 
 def parse_heuristic(content: str | None) -> tuple[float, str]:

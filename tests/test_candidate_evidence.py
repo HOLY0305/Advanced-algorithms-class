@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import pytest
 
 from agent_eval.environments.mini import MiniEnvironmentAdapter
 from agent_eval.planning.candidates import Candidate, assess_public_candidate
@@ -13,6 +14,52 @@ def _candidate(name: str, arguments: dict) -> Candidate:
     call = ToolCall("call-1", "function", name, raw)
     action = ToolAction("call-1", name, arguments, raw)
     return Candidate("c1", call, action, False, None, True)
+
+
+def _reminder_tools(include_consumer: bool = True) -> list[ToolSpec]:
+    tools = [
+        ToolSpec(
+            name="datetime_info_to_timestamp",
+            description="Convert date time information to POSIX timestamp",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "year": {"type": "integer", "description": "Year of timestamp"},
+                    "month": {"type": "integer", "description": "Month of timestamp"},
+                    "day": {"type": "integer", "description": "Day of timestamp"},
+                    "hour": {"type": "integer", "description": "Hour of timestamp in 24hr format"},
+                    "minute": {"type": "integer", "description": "Minute of timestamp"},
+                    "second": {"type": "integer", "description": "Second of timestamp"},
+                },
+                "required": ["year", "month", "day", "hour", "minute", "second"],
+            },
+        )
+    ]
+    if include_consumer:
+        tools.append(
+            ToolSpec(
+                name="add_reminder",
+                description="Add a reminder",
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "content": {"type": "string", "description": "Content of the reminder"},
+                        "reminder_timestamp": {
+                            "type": "number",
+                            "description": "When the user wants to be reminded. Expressed in POSIX timestamp",
+                        },
+                    },
+                    "required": ["content", "reminder_timestamp"],
+                },
+            )
+        )
+    return tools
+
+
+def _reminder_time_arguments(**changes: int) -> dict[str, int]:
+    values = {"year": 2024, "month": 3, "day": 22, "hour": 17, "minute": 0, "second": 0}
+    values.update(changes)
+    return values
 
 
 def test_public_candidate_gate_uses_task_and_tool_observations_only() -> None:
@@ -152,3 +199,214 @@ def test_finish_recheck_requires_the_same_tool_and_normalized_arguments_to_succe
     )
     nodes[retry_success.node_id] = retry_success
     assert _unresolved_visible_tool_errors(retry_success, nodes, task) == []
+
+
+def test_exp04_wifi_intent_does_not_support_enabling_low_battery_mode() -> None:
+    wifi_tools = [
+        ToolSpec(
+            name="get_wifi_status",
+            description="Get WiFi status",
+            parameters={"type": "object", "properties": {}, "required": []},
+        ),
+        ToolSpec(
+            name="set_wifi_status",
+            description="Enable / Disable wifi",
+            parameters={
+                "type": "object",
+                "properties": {"on": {"type": "boolean", "description": "If we want to turn on wifi"}},
+                "required": ["on"],
+            },
+        ),
+        ToolSpec(
+            name="set_low_battery_mode_status",
+            description="Enable / Disable low battery mode",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "on": {"type": "boolean", "description": "If we want to turn on low battery mode"}
+                },
+                "required": ["on"],
+            },
+        ),
+    ]
+    visible = [
+        {"role": "user", "content": "Turn on wifi"},
+        {"role": "tool", "content": "False"},
+    ]
+
+    assessment = assess_public_candidate(
+        _candidate("set_low_battery_mode_status", {"on": True}),
+        wifi_tools,
+        visible,
+    )
+
+    assert assessment.accepted is False
+    assert assessment.reason in {"target_mismatch", "unsupported_boolean_intent"}
+
+    unrelated_disabled_state = assess_public_candidate(
+        _candidate("set_low_battery_mode_status", {"on": True}),
+        wifi_tools,
+        [
+            {"role": "user", "content": "Turn on wifi"},
+            {"role": "tool", "content": "Low battery mode is off"},
+        ],
+    )
+    assert unrelated_disabled_state.accepted is False
+
+
+def test_exp04_wifi_error_only_supports_disabling_its_blocker() -> None:
+    low_battery_tool = ToolSpec(
+        name="set_low_battery_mode_status",
+        description="Enable / Disable low battery mode",
+        parameters={
+            "type": "object",
+            "properties": {
+                "on": {"type": "boolean", "description": "If we want to turn on low battery mode"}
+            },
+            "required": ["on"],
+        },
+    )
+    visible_after_recovery = [
+        {"role": "user", "content": "Turn on wifi"},
+        {"role": "tool", "content": "PermissionError: Wifi cannot be turned on in low battery mode"},
+        {"role": "tool", "content": "None"},
+    ]
+
+    assessment = assess_public_candidate(
+        _candidate("set_low_battery_mode_status", {"on": True}),
+        [low_battery_tool],
+        visible_after_recovery,
+    )
+
+    assert assessment.accepted is False
+    assert assessment.reason == "unsupported_boolean_intent"
+
+
+def test_exp04_public_reminder_time_supports_required_posix_helper() -> None:
+    reminder_tools = _reminder_tools()
+    visible = [{"role": "user", "content": "Remind me to buy chocolate milk 3/22/2024 5PM"}]
+
+    assessment = assess_public_candidate(
+        _candidate(
+            "datetime_info_to_timestamp",
+            {"year": 2024, "month": 3, "day": 22, "hour": 17, "minute": 0, "second": 0},
+        ),
+        reminder_tools,
+        visible,
+    )
+
+    assert assessment.accepted is True
+    assert assessment.evidence["relevance"]["rule"] == "required_input_helper"
+    assert assessment.evidence["relevance"]["contract_basis"].startswith("matching public POSIX timestamp")
+    assert assessment.evidence["arguments"]["arguments.hour"]["normalized_value"] == 17
+    assert assessment.evidence["arguments"]["arguments.hour"]["rule"] == "public_datetime_normalization"
+    assert assessment.evidence["arguments"]["arguments.minute"]["rule"] == "omitted_component_default_zero"
+    assert assessment.evidence["arguments"]["arguments.second"]["rule"] == "omitted_component_default_zero"
+
+
+def test_exp04_helper_requires_public_datetime_and_required_posix_consumer() -> None:
+    tools = _reminder_tools()
+    candidate = _candidate("datetime_info_to_timestamp", _reminder_time_arguments())
+
+    no_date = assess_public_candidate(
+        candidate,
+        tools,
+        [{"role": "user", "content": "Remind me to buy chocolate milk"}],
+    )
+    assert no_date.accepted is False
+
+    no_consumer = assess_public_candidate(
+        candidate,
+        _reminder_tools(include_consumer=False),
+        [{"role": "user", "content": "Remind me to buy chocolate milk 3/22/2024 5PM"}],
+    )
+    assert no_consumer.accepted is False
+    assert no_consumer.reason == "not_task_relevant"
+
+
+@pytest.mark.parametrize(
+    ("task_text", "arguments", "reason"),
+    [
+        ("Remind me to buy chocolate milk 3/4/2024 5PM", _reminder_time_arguments(), "not_task_relevant"),
+        ("Remind me to buy chocolate milk 2/30/2024 5PM", _reminder_time_arguments(), "not_task_relevant"),
+        ("Remind me to buy chocolate milk 3/22/2024 13PM", _reminder_time_arguments(), "not_task_relevant"),
+        ("Remind me to buy chocolate milk 3/22/2024 5PM", _reminder_time_arguments(hour=5), "unsupported_parameter"),
+        ("Remind me to buy chocolate milk 3/22/2024 5PM", _reminder_time_arguments(second=1), "unsupported_parameter"),
+        ("Remind me to buy chocolate milk 3/22/2024 5PM", _reminder_time_arguments(month=True), "unsupported_parameter"),
+    ],
+)
+def test_exp04_helper_rejects_ambiguous_invalid_or_ungrounded_time(
+    task_text: str,
+    arguments: dict[str, int],
+    reason: str,
+) -> None:
+    assessment = assess_public_candidate(
+        _candidate("datetime_info_to_timestamp", arguments),
+        _reminder_tools(),
+        [{"role": "user", "content": task_text}],
+    )
+
+    assert assessment.accepted is False
+    assert assessment.reason == reason
+
+
+def test_exp04_explicit_low_battery_off_and_wifi_status_query_are_relevant() -> None:
+    low_battery_tool = ToolSpec(
+        name="set_low_battery_mode_status",
+        description="Enable / Disable low battery mode",
+        parameters={
+            "type": "object",
+            "properties": {"on": {"type": "boolean", "description": "If we want to turn on low battery mode"}},
+            "required": ["on"],
+        },
+    )
+    explicit_off = assess_public_candidate(
+        _candidate("set_low_battery_mode_status", {"on": False}),
+        [low_battery_tool],
+        [{"role": "user", "content": "Turn off low battery mode"}],
+    )
+    assert explicit_off.accepted is True
+    assert explicit_off.evidence["arguments"]["arguments.on"]["rule"] == "public_negative_intent"
+
+    wifi_query = ToolSpec(
+        name="get_wifi_status",
+        description="Request wifi status",
+        parameters={"type": "object", "properties": {}, "required": []},
+    )
+    query = assess_public_candidate(
+        _candidate("get_wifi_status", {}),
+        [wifi_query],
+        [{"role": "user", "content": "Turn on wifi"}],
+    )
+    assert query.accepted is True
+
+
+def test_exp04_relevant_candidate_still_respects_schema_rejection() -> None:
+    tools = _reminder_tools()
+    visible = [{"role": "user", "content": "Remind me to buy chocolate milk 3/22/2024 5PM"}]
+    assessment = assess_public_candidate(
+        _candidate("datetime_info_to_timestamp", _reminder_time_arguments()),
+        tools,
+        visible,
+        schema_error={"code": "required", "path": "arguments.second"},
+    )
+    assert assessment.accepted is False
+    assert assessment.reason == "schema_rejected"
+
+
+@pytest.mark.parametrize(
+    ("task_text", "hour"),
+    [
+        ("Remind me tomorrow at 2024-03-22 12AM", 0),
+        ("Remind me tomorrow at 2024-03-22 12PM", 12),
+    ],
+)
+def test_exp04_datetime_normalization_handles_midnight_and_noon(task_text: str, hour: int) -> None:
+    values = _reminder_time_arguments(hour=hour)
+    assessment = assess_public_candidate(
+        _candidate("datetime_info_to_timestamp", values),
+        _reminder_tools(),
+        [{"role": "user", "content": task_text}],
+    )
+    assert assessment.accepted is True
+    assert assessment.evidence["arguments"]["arguments.hour"]["normalized_value"] == hour
