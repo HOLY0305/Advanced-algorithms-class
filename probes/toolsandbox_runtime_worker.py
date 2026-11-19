@@ -33,10 +33,28 @@ RAPID_API_TOOL_NAMES = {
 }
 
 
-def load_supported_scenarios() -> tuple[int, set[str]]:
+def load_supported_scenarios(subset_config: str | None = None) -> tuple[int, set[str], str]:
     import yaml
 
-    document = yaml.safe_load(SUBSET_CONFIG.read_text(encoding="utf-8"))
+    if subset_config is None:
+        config_path = SUBSET_CONFIG
+        subset_name = "EXP-02-official-subset-v1"
+    else:
+        relative_path = Path(subset_config)
+        if (
+            relative_path.is_absolute()
+            or ".." in relative_path.parts
+            or not relative_path.parts
+            or relative_path.parts[0] != "configs"
+            or relative_path.suffix.lower() not in {".yaml", ".yml"}
+        ):
+            raise ValueError("subset configuration must be a YAML file under src/configs")
+        config_path = (PROJECT_ROOT / "src" / relative_path).resolve()
+        if config_path.parent != (PROJECT_ROOT / "src" / "configs").resolve():
+            raise ValueError("subset configuration must be directly under src/configs")
+        subset_name = config_path.stem
+
+    document = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     if (
         not isinstance(document, dict)
         or document.get("schema_version") != 1
@@ -53,7 +71,10 @@ def load_supported_scenarios() -> tuple[int, set[str]]:
     }
     if len(scenario_ids) != len(document["scenarios"]) or not scenario_ids:
         raise RuntimeError("frozen ToolSandbox subset has invalid or duplicate scenario IDs")
-    return document["scenario_seed"], scenario_ids
+    name = document.get("name", subset_name)
+    if not isinstance(name, str) or not name:
+        raise RuntimeError("frozen ToolSandbox subset has an invalid name")
+    return document["scenario_seed"], scenario_ids, name
 
 
 def json_safe(value: Any) -> Any:
@@ -195,7 +216,7 @@ class ToolSandboxRuntime:
             raise ValueError("unsupported worker protocol version")
         scenario_id = request.get("scenario_id")
         scenario_seed = request.get("scenario_seed")
-        frozen_seed, supported_scenarios = load_supported_scenarios()
+        frozen_seed, supported_scenarios, subset_name = load_supported_scenarios(request.get("subset_config"))
         if scenario_id not in supported_scenarios:
             raise ValueError("scenario is outside the frozen M4 subset")
         if type(scenario_seed) is not int or scenario_seed != frozen_seed:
@@ -245,7 +266,7 @@ class ToolSandboxRuntime:
             "upstream_version": version,
             "scenario_id": scenario_id,
             "scenario_seed": scenario_seed,
-            "scenario_subset": "EXP-02-official-subset-v1",
+            "scenario_subset": subset_name,
             "scenario_categories": sorted(str(category) for category in categories),
             "tool_allow_list_order": self._tool_allow_list_order,
             "agent_tool_names": list(self._agent_tools),

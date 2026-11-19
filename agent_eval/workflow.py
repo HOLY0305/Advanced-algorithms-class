@@ -16,6 +16,7 @@ from agent_eval.planning.beam import rank_nodes, retain_beam
 from agent_eval.planning.candidates import (
     CandidateProtocolError,
     HeuristicResponseError,
+    assess_public_candidate,
     candidate_key,
     parse_candidate,
     parse_heuristic,
@@ -557,6 +558,7 @@ class _SearchNode:
     path_llm_requests: int = 0
     path_known_tokens: int = 0
     path_tokens_known: bool = True
+    finish_recheck_used: bool = False
 
 
 class _SearchState(TypedDict, total=False):
@@ -575,6 +577,18 @@ _SEARCH_SYSTEM_PROMPT = (
     "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。"
     "每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。"
     "每条工具观察只属于当前路径，依据观察继续决策。"
+)
+
+_ALTERNATIVE_CANDIDATE_PROMPT = (
+    "为当前搜索父节点提出一个尚未提出过的、与用户任务有关的替代工具动作。"
+    "参数必须来自用户请求或当前路径上的工具观察；只选择当前暴露的工具。"
+    "如果没有相关且有依据的替代动作，请只回复 NO_ALTERNATIVE，不要猜测或编造参数。"
+)
+
+_PUBLIC_ERROR_RECHECK_PROMPT = (
+    "可见历史中有工具操作返回错误，且此后尚未看到同一操作成功。重新检查用户原始目标。"
+    "若你只是修复了一个前置条件，不能据此声称原目标操作已完成；在用户提供的信息或工具观察足以支持时，继续尝试原操作。"
+    "不要推断隐藏状态，也不要编造参数；若无法继续，请准确说明。"
 )
 
 _HEURISTIC_SYSTEM_PROMPT = (
@@ -596,6 +610,52 @@ def _path_nodes(selected: _SearchNode, nodes: dict[str, _SearchNode]) -> list[_S
         current = nodes.get(current.parent_id) if current.parent_id else None
     path.reverse()
     return path
+
+
+def _unresolved_visible_tool_errors(
+    node: _SearchNode,
+    nodes: dict[str, _SearchNode],
+    task: TaskSpec,
+) -> list[str]:
+    pending: set[str] = set()
+    for path_node in _path_nodes(node, nodes)[1:]:
+        action = path_node.action
+        observation = path_node.observation
+        if not isinstance(action, dict) or not isinstance(observation, dict):
+            continue
+        tool_name = action.get("tool_name")
+        arguments = action.get("arguments")
+        if not isinstance(tool_name, str) or not tool_name or not isinstance(arguments, dict):
+            continue
+        signature = tool_name + "\0" + json.dumps(arguments, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        failed = observation.get("tool_call_exception") is not None or observation.get("ok") is False
+        if failed:
+            visible_value = _model_tool_observation(task, observation)
+            is_visible = any(
+                message.get("role") == "tool"
+                and isinstance(message.get("content"), str)
+                and (visible_value == message["content"] or visible_value in message["content"])
+                for message in path_node.messages
+            )
+            if is_visible:
+                pending.add(signature)
+        else:
+            pending.discard(signature)
+    return sorted({signature.split("\0", 1)[0] for signature in pending})
+
+
+def _merge_request_costs(*costs: dict[str, Any]) -> dict[str, Any]:
+    known = all(cost.get("known") is True for cost in costs)
+    result: dict[str, Any] = {
+        "llm_requests": sum(int(cost.get("llm_requests", 0)) for cost in costs),
+        "tokens": sum(int(cost["tokens"]) for cost in costs) if known else None,
+        "known": known,
+    }
+    for key in ("input_tokens", "output_tokens"):
+        present = [cost.get(key) for cost in costs]
+        if all(type(value) is int for value in present):
+            result[key] = sum(present)
+    return result
 
 
 def _run_search_workflow(
@@ -628,6 +688,11 @@ def _run_search_workflow(
     next_node_index = 0
     candidate_slots = 0
     candidate_duplicates = 0
+    candidate_response_count = 0
+    accepted_unique_actions = 0
+    rejected_candidate_count = 0
+    candidate_rejection_reasons: dict[str, int] = {}
+    finish_rechecks = 0
     expanded_nodes = 0
     pruned_nodes = 0
     max_seen_depth = 0
@@ -641,6 +706,23 @@ def _run_search_workflow(
             search["error"],
             node_id=owner.node_id if owner else "n0000",
             parent_node_id=owner.parent_id if owner else None,
+        )
+
+    def reject_candidate(
+        parent: _SearchNode,
+        candidate_id: str,
+        reason: str,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        nonlocal rejected_candidate_count
+        rejected_candidate_count += 1
+        candidate_rejection_reasons[reason] = candidate_rejection_reasons.get(reason, 0) + 1
+        recorder.append(
+            "candidate_rejected",
+            parent.depth,
+            {"candidate_id": candidate_id, "reason": reason, **(details or {})},
+            node_id=parent.node_id,
+            parent_node_id=parent.parent_id,
         )
 
     def request(
@@ -659,12 +741,15 @@ def _run_search_workflow(
             search["stop_reason"] = budget.llm_stop_reason()
             recorder.append("budget_stop", owner.depth, {"reason": search["stop_reason"], "phase": phase}, node_id=owner.node_id, parent_node_id=owner.parent_id)
             return None
-        seed = _derived_seed(config.seed, owner.creation_index, slot, 1 if phase == "candidate" else 2)
+        phase_seed = {"candidate": 1, "heuristic": 2, "finish_recovery": 3}.get(phase, 4)
+        seed = _derived_seed(config.seed, owner.creation_index, slot, phase_seed)
         recorder.append(
             "model_context",
             owner.depth,
             {
                 "phase": phase,
+                "candidate_method": config.candidate_method,
+                "finish_policy": config.finish_policy,
                 "model_alias": config.model_alias,
                 "messages": messages,
                 "tools": [tool.as_openai_tool() for tool in tools],
@@ -708,9 +793,12 @@ def _run_search_workflow(
             owner.depth,
             {
                 "phase": phase,
+                "candidate_method": config.candidate_method,
+                "finish_policy": config.finish_policy,
                 "model_alias": config.model_alias,
                 "base_url": config.base_url,
                 "max_tokens": reservation.output_tokens,
+                "temperature": config.temperature,
                 "seed": seed,
                 "tool_choice": tool_choice,
                 "parallel_tool_calls": parallel_tool_calls,
@@ -809,6 +897,8 @@ def _run_search_workflow(
                 "task_instance_id": task.task_instance_id,
                 "environment": task.environment_type,
                 "planner": config.planner_type,
+                "candidate_method": config.candidate_method,
+                "finish_policy": config.finish_policy,
                 "branch_factor": branch_factor,
                 "effective_beam_width": effective_width,
                 "beam_width": beam_width,
@@ -828,6 +918,7 @@ def _run_search_workflow(
 
     def search_frontier(state: _SearchState) -> dict[str, Any]:
         nonlocal next_node_index, candidate_slots, candidate_duplicates, expanded_nodes, pruned_nodes, max_seen_depth
+        nonlocal candidate_response_count, accepted_unique_actions, finish_rechecks
         root: _SearchNode = state["root"]
         nodes: dict[str, _SearchNode] = state["nodes"]
         terminal_nodes: list[_SearchNode] = state["terminal_nodes"]
@@ -853,11 +944,24 @@ def _run_search_workflow(
                 expanded_nodes += 1
                 max_seen_depth = max(max_seen_depth, parent.depth)
                 seen_keys: set[str] = set()
+                seen_tool_names: set[str] = set()
                 for slot in range(branch_factor):
                     candidate_slots += 1
+                    candidate_messages = copy.deepcopy(parent.messages)
+                    candidate_tools = tools
+                    if config.candidate_method == "diversified" and slot > 0:
+                        candidate_tools = [tool for tool in tools if tool.name not in seen_tool_names]
+                        candidate_messages.append(
+                            {
+                                "role": "system",
+                                "content": _ALTERNATIVE_CANDIDATE_PROMPT
+                                + " 已在本节点提出的动作签名："
+                                + json.dumps(sorted(seen_keys), ensure_ascii=False, separators=(",", ":")),
+                            }
+                        )
                     generation = request(
-                        copy.deepcopy(parent.messages),
-                        tools,
+                        candidate_messages,
+                        candidate_tools,
                         owner=parent,
                         phase="candidate",
                         slot=slot,
@@ -871,6 +975,7 @@ def _run_search_workflow(
                         interrupted = True
                         break
                     response, generation_cost = generation
+                    candidate_response_count += 1
                     candidate_id = f"c{candidate_slots:05d}"
                     try:
                         candidate = parse_candidate(candidate_id, response)
@@ -888,12 +993,66 @@ def _run_search_workflow(
                         interrupted = True
                         break
 
+                    finish_prompt_used = parent.finish_recheck_used
+                    if (
+                        candidate.finish
+                        and not (config.candidate_method == "diversified" and slot > 0)
+                        and config.finish_policy == "public_error_recheck_once"
+                        and not parent.finish_recheck_used
+                    ):
+                        unresolved = _unresolved_visible_tool_errors(parent, nodes, task)
+                        if unresolved:
+                            recorder.append(
+                                "finish_recheck_triggered",
+                                parent.depth,
+                                {"candidate_id": candidate_id, "unresolved_tool_names": unresolved, "limit": 1},
+                                node_id=parent.node_id,
+                                parent_node_id=parent.parent_id,
+                            )
+                            retry = request(
+                                [*copy.deepcopy(parent.messages), {"role": "system", "content": _PUBLIC_ERROR_RECHECK_PROMPT}],
+                                tools,
+                                owner=parent,
+                                phase="finish_recovery",
+                                slot=slot,
+                                tool_choice="auto",
+                                parallel_tool_calls=False,
+                                max_output_tokens=config.max_output_tokens_per_request,
+                            )
+                            if retry is None:
+                                stop_reason = search.get("stop_reason")
+                                error = search.get("error")
+                                interrupted = True
+                                break
+                            response, recovery_cost = retry
+                            generation_cost = _merge_request_costs(generation_cost, recovery_cost)
+                            candidate_response_count += 1
+                            finish_prompt_used = True
+                            finish_rechecks += 1
+                            try:
+                                candidate = parse_candidate(candidate_id, response)
+                            except CandidateProtocolError as exc:
+                                recorder.append(
+                                    "candidate_protocol_error",
+                                    parent.depth,
+                                    {"candidate_id": candidate_id, "phase": "finish_recovery", "finish_reason": response.finish_reason, "tool_call_count": len(response.tool_calls), "message": str(exc)},
+                                    node_id=parent.node_id,
+                                    parent_node_id=parent.parent_id,
+                                )
+                                technical("invalid_model_response", "invalid_model_response", "candidate_protocol", str(exc), parent)
+                                error = search.get("error")
+                                stop_reason = search.get("stop_reason")
+                                interrupted = True
+                                break
+
                     recorder.append(
                         "candidate_generation",
                         parent.depth,
                         {
                             "candidate_id": candidate_id,
                             "generation_slot": slot,
+                            "candidate_method": config.candidate_method,
+                            "finish_recheck_used": finish_prompt_used,
                             "finish_reason": response.finish_reason,
                             "content": response.content,
                             "model": response.model,
@@ -908,13 +1067,41 @@ def _run_search_workflow(
                         node_id=parent.node_id,
                         parent_node_id=parent.parent_id,
                     )
+
+                    if config.candidate_method == "diversified" and slot > 0 and candidate.finish:
+                        reject_candidate(parent, candidate_id, "no_alternative_action")
+                        continue
+
+                    if config.candidate_method == "diversified" and not candidate.finish:
+                        schema_error = environment.validate_action(candidate.action) if candidate.arguments_valid and candidate.action is not None else {
+                            "code": "invalid_arguments",
+                            "message": "arguments must be a JSON object matching the tool schema",
+                            "retryable": False,
+                        }
+                        assessment = assess_public_candidate(candidate, candidate_tools, parent.messages, schema_error=schema_error)
+                        recorder.append(
+                            "candidate_assessment",
+                            parent.depth,
+                            {"candidate_id": candidate_id, "accepted": assessment.accepted, "reason": assessment.reason, "evidence": assessment.evidence},
+                            node_id=parent.node_id,
+                            parent_node_id=parent.parent_id,
+                        )
+                        if not assessment.accepted:
+                            reject_candidate(parent, candidate_id, assessment.reason, assessment.evidence)
+                            continue
+
                     key = candidate_key(candidate)
                     if key is not None and key in seen_keys:
                         candidate_duplicates += 1
                         recorder.append("candidate_deduplicated", parent.depth, {"candidate_id": candidate_id, "duplicate_key": key}, node_id=parent.node_id, parent_node_id=parent.parent_id)
+                        if config.candidate_method == "diversified":
+                            reject_candidate(parent, candidate_id, "duplicate_action", {"duplicate_key": key})
                         continue
                     if key is not None:
                         seen_keys.add(key)
+                    if config.candidate_method == "diversified" and candidate.action is not None:
+                        accepted_unique_actions += 1
+                        seen_tool_names.add(candidate.action.name)
                     layer_had_candidate = True
 
                     next_node_index += 1
@@ -1076,6 +1263,7 @@ def _run_search_workflow(
                         path_llm_requests=parent.path_llm_requests,
                         path_known_tokens=parent.path_known_tokens,
                         path_tokens_known=parent.path_tokens_known,
+                        finish_recheck_used=finish_prompt_used,
                     )
                     add_cost(child, generation_cost)
                     nodes[node_id] = child
@@ -1257,6 +1445,21 @@ def _run_search_workflow(
             "candidate_slots_generated": candidate_slots,
             "candidate_nodes_created": max(0, next_node_index),
             "candidate_duplicates": candidate_duplicates,
+            "candidate_quality": {
+                "method": config.candidate_method,
+                "strategy_version": "evidence-gated-sequential-v1" if config.candidate_method == "diversified" else "independent-v1",
+                "validity_rate_applicable": config.candidate_method == "diversified",
+                "model_responses": candidate_response_count,
+                "accepted_unique_tool_actions": accepted_unique_actions if config.candidate_method == "diversified" else None,
+                "acceptance_rate": (
+                    accepted_unique_actions / candidate_response_count
+                    if config.candidate_method == "diversified" and candidate_response_count
+                    else None
+                ),
+                "rejected_responses": rejected_candidate_count if config.candidate_method == "diversified" else None,
+                "rejection_reasons": candidate_rejection_reasons if config.candidate_method == "diversified" else None,
+            },
+            "finish_rechecks": finish_rechecks,
             "nodes_expanded": expanded_nodes,
             "nodes_pruned": pruned_nodes,
             "all_exploration_cost": {

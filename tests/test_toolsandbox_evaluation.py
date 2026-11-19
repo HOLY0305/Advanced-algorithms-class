@@ -22,6 +22,7 @@ from agent_eval.planning.greedy import GreedyPlanner
 from agent_eval.recording import RunRecorder
 from agent_eval.schemas import ModelResponse, ModelUsage, ToolAction, ToolCall
 from agent_eval.workflow import run_workflow
+from probes.toolsandbox_runtime_worker import load_supported_scenarios
 
 
 @pytest.fixture(scope="module")
@@ -220,6 +221,24 @@ def test_frozen_subset_is_the_only_adapter_scenario_allow_list() -> None:
     environment = ToolSandboxEnvironmentAdapter()
     with pytest.raises(ValueError, match="unsupported ToolSandbox scenario"):
         environment.load_task("not-an-official-scenario")
+
+
+def test_exp03_subset_config_is_loaded_by_adapter_and_worker() -> None:
+    config_path = "configs/exp03-toolsandbox-subset.yaml"
+    expected = {
+        "send_message_with_contact_content_cellular_off",
+        "turn_on_wifi_low_battery_mode",
+        "remove_contact_by_phone",
+        "turn_on_location_low_battery_mode",
+        "update_contact_relationship_with_relationship",
+        "add_reminder_content_and_date_and_time",
+    }
+    environment = ToolSandboxEnvironmentAdapter(subset_config=config_path)
+    assert set(environment.supported_scenarios) == expected
+    frozen_seed, worker_scenarios, subset_name = load_supported_scenarios(config_path)
+    assert frozen_seed == 0
+    assert worker_scenarios == expected
+    assert subset_name == "EXP-03-official-subset-v1"
 
 
 def test_official_multi_user_turn_scenario_is_rejected_by_frozen_subset() -> None:

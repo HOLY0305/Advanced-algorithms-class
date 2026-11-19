@@ -30,6 +30,49 @@ def test_valid_config_and_redacted_snapshot(run_config) -> None:
     assert "M1-API-KEY-SENTINEL" not in snapshot
 
 
+def test_diversified_candidate_method_and_exp03_subset_are_explicit_and_bounded(tmp_path) -> None:
+    source = Path(__file__).resolve().parents[1] / "configs" / "m3-greedy.yaml"
+    data = yaml.safe_load(source.read_text(encoding="utf-8"))
+    data["planner"]["candidate_method"] = "diversified"
+    data["planner"]["finish_policy"] = "public_error_recheck_once"
+    data["environment"] = {
+        "type": "toolsandbox",
+        "scenario_seed": 0,
+        "subset_config": "configs/exp03-toolsandbox-subset.yaml",
+    }
+    data["task"]["task_id"] = "turn_on_location_low_battery_mode"
+    path = tmp_path / "exp03.yaml"
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+    config = load_config(path)
+    assert config.candidate_method == "diversified"
+    assert config.finish_policy == "public_error_recheck_once"
+    assert config.toolsandbox_subset_config == "configs/exp03-toolsandbox-subset.yaml"
+    snapshot = config.snapshot()
+    assert snapshot["planner"]["candidate_method"] == "diversified"
+    assert snapshot["environment"]["subset_config"] == "configs/exp03-toolsandbox-subset.yaml"
+
+    valid_data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for field, value in (("candidate_method", "future-mode"), ("finish_policy", "always-recheck")):
+        invalid = yaml.safe_load(yaml.safe_dump(valid_data))
+        invalid["planner"][field] = value
+        path.write_text(yaml.safe_dump(invalid), encoding="utf-8")
+        try:
+            load_config(path)
+            assert False, f"unknown {field} should fail"
+        except ConfigError as exc:
+            assert field in str(exc)
+
+    invalid = yaml.safe_load(yaml.safe_dump(valid_data))
+    invalid["environment"]["subset_config"] = "configs/nested/exp03.yaml"
+    path.write_text(yaml.safe_dump(invalid), encoding="utf-8")
+    try:
+        load_config(path)
+        assert False, "nested subset path should fail"
+    except ConfigError as exc:
+        assert "subset_config" in str(exc)
+
+
 def test_config_rejects_missing_unknown_and_invalid_values(tmp_path) -> None:
     config_path = _config_copy(tmp_path)
     data = yaml.safe_load(config_path.read_text(encoding="utf-8"))

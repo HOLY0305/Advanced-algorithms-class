@@ -132,14 +132,26 @@ def load_config(
 
     environment = _mapping(data["environment"], "environment")
     environment_type = _string(environment["type"], "environment.type")
+    toolsandbox_subset_config = None
     if environment_type == "mini":
         _exact_keys(environment, {"type"}, "environment")
         scenario_seed = None
     elif environment_type == "toolsandbox":
-        _exact_keys(environment, {"type", "scenario_seed"}, "environment")
+        if set(environment) - {"type", "scenario_seed", "subset_config"}:
+            unknown = sorted(set(environment) - {"type", "scenario_seed", "subset_config"})[0]
+            raise ConfigError(f"unknown configuration field: environment.{unknown}")
+        if "type" not in environment or "scenario_seed" not in environment:
+            raise ConfigError("environment.type and environment.scenario_seed are required for ToolSandbox")
         scenario_seed = _integer(environment["scenario_seed"], "environment.scenario_seed")
         if scenario_seed != 0:
             raise ConfigError("environment.scenario_seed must be 0 for the frozen M4 scenario")
+        if "subset_config" in environment:
+            toolsandbox_subset_config = _string(environment["subset_config"], "environment.subset_config")
+            subset_path = Path(toolsandbox_subset_config)
+            if subset_path.is_absolute() or ".." in subset_path.parts or subset_path.suffix.lower() not in {".yaml", ".yml"}:
+                raise ConfigError("environment.subset_config must be a YAML file path inside configs/")
+            if len(subset_path.parts) != 2 or subset_path.parts[0] != "configs":
+                raise ConfigError("environment.subset_config must name a YAML file directly under configs/")
     else:
         raise ConfigError("environment.type must be 'mini' or 'toolsandbox'")
 
@@ -150,7 +162,8 @@ def load_config(
     planner = _mapping(data["planner"], "planner")
     planner_keys = set(planner)
     legacy_planner = planner_keys == {"type", "max_paths", "max_steps"}
-    search_planner = planner_keys == {"type", "branch_factor", "beam_width", "max_depth"}
+    search_base_keys = {"type", "branch_factor", "beam_width", "max_depth"}
+    search_planner = search_base_keys <= planner_keys and planner_keys <= search_base_keys | {"candidate_method", "finish_policy"}
     if not (legacy_planner or search_planner):
         raise ConfigError("planner must use the M1 max_paths/max_steps fields or the M3 branch_factor/beam_width/max_depth fields")
     planner_type = _string(planner["type"], "planner.type")
@@ -162,12 +175,20 @@ def load_config(
             raise ConfigError("planner.max_paths must be 1 in M1")
         max_steps = _positive_int(planner["max_steps"], "planner.max_steps")
         branch_factor = beam_width = max_depth = None
+        candidate_method = "independent"
+        finish_policy = "original"
     else:
         if planner_type not in {"greedy", "beam"}:
             raise ConfigError("planner.type must be 'greedy' or 'beam' in M3")
         branch_factor = _positive_int(planner["branch_factor"], "planner.branch_factor")
         beam_width = _positive_int(planner["beam_width"], "planner.beam_width")
         max_depth = _positive_int(planner["max_depth"], "planner.max_depth")
+        candidate_method = _string(planner.get("candidate_method", "independent"), "planner.candidate_method")
+        if candidate_method not in {"independent", "diversified"}:
+            raise ConfigError("planner.candidate_method must be 'independent' or 'diversified'")
+        finish_policy = _string(planner.get("finish_policy", "original"), "planner.finish_policy")
+        if finish_policy not in {"original", "public_error_recheck_once"}:
+            raise ConfigError("planner.finish_policy must be 'original' or 'public_error_recheck_once'")
         max_paths = 1
         max_steps = max_depth
 
@@ -205,6 +226,9 @@ def load_config(
         branch_factor=branch_factor,
         beam_width=beam_width,
         max_depth=max_depth,
+        candidate_method=candidate_method,
+        finish_policy=finish_policy,
+        toolsandbox_subset_config=toolsandbox_subset_config,
     )
 
 

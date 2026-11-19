@@ -32,6 +32,9 @@ class RunConfig:
     branch_factor: int | None = None
     beam_width: int | None = None
     max_depth: int | None = None
+    candidate_method: str = "independent"
+    finish_policy: str = "original"
+    toolsandbox_subset_config: str | None = None
 
     def snapshot(self) -> JsonObject:
         snapshot = {
@@ -60,12 +63,16 @@ class RunConfig:
         }
         if self.scenario_seed is not None:
             snapshot["environment"]["scenario_seed"] = self.scenario_seed
+        if self.toolsandbox_subset_config is not None:
+            snapshot["environment"]["subset_config"] = self.toolsandbox_subset_config
         if self.branch_factor is not None:
             snapshot["planner"] = {
                 "type": self.planner_type,
                 "branch_factor": self.branch_factor,
                 "beam_width": self.beam_width,
                 "max_depth": self.max_depth,
+                "candidate_method": self.candidate_method,
+                "finish_policy": self.finish_policy,
             }
         return snapshot
 

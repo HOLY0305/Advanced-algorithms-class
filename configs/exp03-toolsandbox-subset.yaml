@@ -1,0 +1,23 @@
+schema_version: 1
+name: EXP-03-official-subset-v1
+source:
+  repository: https://github.com/apple-aiml-research/ToolSandbox
+  commit: c8571d7854316d2e1c5f288e59fe1e34e53f6dd1
+scenario_seed: 0
+selection_policy:
+  user_turns: SINGLE_USER_TURN only
+  external_tool_apis: none
+  heldout_ids_frozen_after_development_probes: true
+scenarios:
+  - id: send_message_with_contact_content_cellular_off
+    rationale: Development-only state dependency task from the previously validated M4 subset.
+  - id: turn_on_wifi_low_battery_mode
+    rationale: Development-only state dependency task from the previously validated M4 subset.
+  - id: remove_contact_by_phone
+    rationale: Development-only contact mutation task from the previously validated M4 subset.
+  - id: turn_on_location_low_battery_mode
+    rationale: Frozen heldout setting dependency task.
+  - id: update_contact_relationship_with_relationship
+    rationale: Frozen heldout contact relationship mutation task.
+  - id: add_reminder_content_and_date_and_time
+    rationale: Frozen heldout date canonicalization and reminder task.

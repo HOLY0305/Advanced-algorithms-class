@@ -47,7 +47,18 @@ def _run(config, responses):
             "algorithm": config.planner_type,
             "task_instance_id": task.task_instance_id,
             "task_dataset_version": "1",
-            "search_parameters": {"branch_factor": config.branch_factor, "beam_width": config.beam_width, "max_depth": config.max_depth},
+            "search_parameters": {
+                "branch_factor": config.branch_factor,
+                "beam_width": config.beam_width,
+                "max_depth": config.max_depth,
+                "candidate_method": config.candidate_method,
+                "candidate_strategy_version": (
+                    "evidence-gated-sequential-v1"
+                    if config.candidate_method == "diversified"
+                    else "independent-v1"
+                ),
+                "finish_policy": config.finish_policy,
+            },
             "evaluator_id": "mini.v1",
         },
     )
@@ -66,9 +77,193 @@ def test_m3_config_parsing_and_snapshot() -> None:
     assert beam.planner_type == "beam"
     assert (greedy.branch_factor, greedy.beam_width, greedy.max_depth) == (2, 2, 4)
     assert greedy.snapshot()["planner"] == {
-        "type": "greedy", "branch_factor": 2, "beam_width": 2, "max_depth": 4
+        "type": "greedy", "branch_factor": 2, "beam_width": 2, "max_depth": 4,
+        "candidate_method": "independent", "finish_policy": "original",
     }
+    assert (greedy.candidate_method, greedy.finish_policy) == ("independent", "original")
     assert beam.snapshot()["budget"] == greedy.snapshot()["budget"]
+
+
+def test_diversified_method_keeps_two_valid_beam_paths_and_uses_same_generator_as_greedy(run_config) -> None:
+    def responses_for_root():
+        return [
+            response(tool="lookup_contacts", arguments='{"query":"周宁"}', call_id="lookup"), _heuristic(.8),
+            response(tool="get_network_status", arguments="{}", call_id="status"), _heuristic(.7),
+        ]
+
+    greedy_config = _m3_config(
+        run_config, planner_type="greedy", branch_factor=2, beam_width=1, max_depth=1,
+        candidate_method="diversified",
+    )
+    beam_config = _m3_config(
+        run_config, planner_type="beam", branch_factor=2, beam_width=2, max_depth=2,
+        candidate_method="diversified",
+    )
+    greedy, _, greedy_model = _run(greedy_config, responses_for_root())
+    beam, beam_dir, beam_model = _run(
+        beam_config,
+        [
+            *responses_for_root(),
+            response(tool="get_network_status", arguments="{}", call_id="status-after-lookup"), _heuristic(.6),
+            response(tool="enable_network", arguments="{}", call_id="enable-after-lookup"), _heuristic(.5),
+            response(tool="get_network_status", arguments="{}", call_id="status-after-status"), _heuristic(.7),
+            response(tool="enable_network", arguments="{}", call_id="enable-after-status"), _heuristic(.4),
+        ],
+    )
+
+    assert greedy.execution_status == beam.execution_status == "completed"
+    assert [request_item["tools"] for request_item in greedy_model.requests[:3:2]] == [
+        request_item["tools"] for request_item in beam_model.requests[:3:2]
+    ]
+    assert [request_item["messages"] for request_item in greedy_model.requests[:3:2]] == [
+        request_item["messages"] for request_item in beam_model.requests[:3:2]
+    ]
+    trace = [json.loads(line) for line in (beam_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()]
+    root_candidates = [event for event in trace if event["event_type"] == "candidate_assessment" and event["node_id"] == "n0000"]
+    assert len(root_candidates) == 2
+    assert all(event["payload"]["accepted"] for event in root_candidates)
+    contexts = [
+        event for event in trace
+        if event["event_type"] == "model_context" and event["payload"]["phase"] == "candidate"
+        and event["node_id"] in {"n0001", "n0002"}
+    ]
+    assert {event["node_id"] for event in contexts} == {"n0001", "n0002"}
+    assert len(contexts) == 4
+    for event in contexts:
+        assert any(message["role"] == "tool" for message in event["payload"]["messages"])
+        if event["payload"]["messages"][-1]["role"] == "system":
+            omitted_name = json.loads(event["payload"]["messages"][-1]["content"].split("签名：", 1)[1])[0].split("\u0000", 1)[0]
+            assert all(tool["function"]["name"] != omitted_name for tool in event["payload"]["tools"])
+    assert beam.search_metrics["candidate_nodes_created"] == 6
+    assert beam.search_metrics["nodes_expanded"] == 3
+    assert beam.search_metrics["nodes_pruned"] == 2
+    assert beam.search_metrics["all_exploration_cost"]["tool_executions"] == 6
+    assert beam.search_metrics["all_exploration_cost"]["llm_requests"] == len(beam_model.requests) == 12
+    assert beam.search_metrics["all_exploration_cost"]["tokens"] == 12 * 12
+    assert beam.search_metrics["candidate_quality"]["strategy_version"] == "evidence-gated-sequential-v1"
+    assert all("target_contact_id" not in json.dumps(event["payload"], ensure_ascii=False) for event in contexts)
+
+
+def test_diversified_rejects_fabricated_contact_id_and_allows_no_alternative(run_config) -> None:
+    config = _m3_config(
+        run_config, planner_type="beam", branch_factor=2, beam_width=2, max_depth=1,
+        candidate_method="diversified",
+    )
+    result, run_dir, model = _run(
+        config,
+        [
+            response(tool="lookup_contacts", arguments='{"query":"周宁"}', call_id="lookup"), _heuristic(.8),
+            response(
+                tool="send_simulated_message",
+                arguments='{"contact_id":"contact-999","text":"我已到门口。"}',
+                call_id="fabricated-send",
+            ),
+        ],
+    )
+    trace = [json.loads(line) for line in (run_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()]
+    rejected = next(event for event in trace if event["event_type"] == "candidate_rejected")
+    assert rejected["payload"]["reason"] == "unsupported_parameter"
+    assert rejected["payload"]["path"] == "arguments.contact_id"
+    assert result.search_metrics["candidate_nodes_created"] == 1
+    assert result.search_metrics["all_exploration_cost"]["tool_executions"] == 1
+    assert "lookup_contacts" not in [tool.name for tool in model.requests[2]["tools"]]
+
+    no_alternative, no_alternative_dir, _ = _run(
+        config,
+        [
+            response(tool="lookup_contacts", arguments='{"query":"周宁"}', call_id="lookup"), _heuristic(.8),
+            response(finish_reason="stop", content="NO_ALTERNATIVE"),
+        ],
+    )
+    no_alternative_trace = [
+        json.loads(line) for line in (no_alternative_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert no_alternative.search_metrics["candidate_nodes_created"] == 1
+    assert any(
+        event["event_type"] == "candidate_rejected" and event["payload"]["reason"] == "no_alternative_action"
+        for event in no_alternative_trace
+    )
+
+
+def test_invalid_json_keeps_legacy_observation_semantics_and_diversified_rejects_before_execution(run_config) -> None:
+    legacy = _m3_config(run_config, branch_factor=1, max_depth=1)
+    legacy_result, legacy_dir, _ = _run(
+        legacy,
+        [response(tool="get_network_status", arguments="{not-json", call_id="invalid-json"), _heuristic(.2)],
+    )
+    legacy_trace = [json.loads(line) for line in (legacy_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert legacy_result.execution_status == "completed"
+    assert legacy_result.metrics["tool_executions"] == 0
+    assert any(
+        event["event_type"] == "tool_observation" and event["payload"].get("executed") is False
+        and event["payload"].get("observation", {}).get("error", {}).get("code") == "invalid_arguments"
+        for event in legacy_trace
+    )
+
+    diversified = _m3_config(
+        run_config, branch_factor=1, max_depth=1, candidate_method="diversified",
+    )
+    diversified_result, diversified_dir, _ = _run(
+        diversified,
+        [response(tool="get_network_status", arguments="{not-json", call_id="invalid-json")],
+    )
+    diversified_trace = [
+        json.loads(line) for line in (diversified_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert diversified_result.execution_status == "completed"
+    assert diversified_result.metrics["tool_executions"] == 0
+    assert any(
+        event["event_type"] == "candidate_rejected" and event["payload"]["reason"] == "invalid_arguments"
+        for event in diversified_trace
+    )
+
+
+def test_public_error_finish_recheck_is_single_budgeted_request_and_not_hidden_evaluation(run_config) -> None:
+    config = _m3_config(
+        run_config, planner_type="greedy", branch_factor=1, beam_width=1, max_depth=5,
+        candidate_method="diversified", finish_policy="public_error_recheck_once",
+    )
+    result, run_dir, model = _run(
+        config,
+        [
+            response(tool="lookup_contacts", arguments='{"query":"周宁"}', call_id="lookup"), _heuristic(.5),
+            response(tool="get_network_status", arguments="{}", call_id="status"), _heuristic(.6),
+            response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="send-failed"), _heuristic(.9),
+            response(tool="enable_network", arguments="{}", call_id="enable"), _heuristic(.7),
+            response(finish_reason="stop", content="完成"),
+            response(tool="send_simulated_message", arguments='{"contact_id":"contact-101","text":"我已到门口。"}', call_id="send-retry"), _heuristic(.9),
+        ],
+    )
+    trace = [json.loads(line) for line in (run_dir / "trajectory.jsonl").read_text(encoding="utf-8").splitlines()]
+    failed_send = next(
+        event for event in trace
+        if event["event_type"] == "tool_observation" and event["payload"].get("tool_name") == "send_simulated_message"
+        and event["payload"].get("executed") is True and event["payload"]["observation"].get("ok") is False
+    )
+    successful_send = [
+        event for event in trace
+        if event["event_type"] == "tool_observation" and event["payload"].get("tool_name") == "send_simulated_message"
+        and event["payload"].get("executed") is True and event["payload"]["observation"].get("ok") is True
+    ]
+    recovery = next(event for event in trace if event["event_type"] == "finish_recheck_triggered")
+    assert failed_send["payload"]["observation"]["ok"] is False
+    assert len(successful_send) == 1
+    assert recovery["payload"]["unresolved_tool_names"] == ["send_simulated_message"]
+    # Mini deliberately fails this task after any rejected send attempt; this
+    # test checks visible recovery behavior, not a hidden-answer shortcut.
+    assert result.task_success is False
+    assert result.evaluation["failure_reasons"]
+    assert result.search_metrics["finish_rechecks"] == 1
+    assert result.metrics["llm_requests"] == len(model.requests) == 11
+    assert result.search_metrics["all_exploration_cost"]["llm_requests"] == 11
+    assert result.search_metrics["all_exploration_cost"]["tokens"] == 11 * 12
+    assert result.search_metrics["selected_path_cost"]["llm_requests"] == 11
+    assert result.search_metrics["selected_path_cost"]["tokens"] == 11 * 12
+    assert sum(event["event_type"] == "model_usage" for event in trace) == 11
+    assert all(
+        "milestone" not in json.dumps(event["payload"], ensure_ascii=False).casefold()
+        for event in trace if event["event_type"] == "model_context"
+    )
 
 
 def test_beam_sorting_is_descending_and_ties_preserve_creation_order() -> None:

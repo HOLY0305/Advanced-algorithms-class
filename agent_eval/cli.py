@@ -88,6 +88,7 @@ def _make_environment(config):
             scenario_seed=config.scenario_seed,
             api_key_env=config.api_key_env,
             diagnostic_dir=config.results_root / "validation" / "M4" / "worker-logs",
+            subset_config=config.toolsandbox_subset_config,
         )
     raise ConfigError(f"unsupported environment type: {config.environment_type}")
 
@@ -192,6 +193,13 @@ def _execute_task(
                     "branch_factor": config.branch_factor,
                     "beam_width": config.beam_width,
                     "max_depth": config.max_depth,
+                    "candidate_method": config.candidate_method,
+                    "candidate_strategy_version": (
+                        "evidence-gated-sequential-v1"
+                        if config.candidate_method == "diversified"
+                        else "independent-v1"
+                    ),
+                    "finish_policy": config.finish_policy,
                 },
                 "evaluator_id": "toolsandbox.official" if task.environment_type == "toolsandbox" else "mini.v1",
             }

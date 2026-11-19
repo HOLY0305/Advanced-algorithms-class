@@ -80,6 +80,7 @@ class ToolSandboxEnvironmentAdapter:
         scenario_seed: int = 0,
         *,
         api_key_env: str | None = None,
+        subset_config: str | Path | None = None,
         diagnostic_dir: str | Path | None = None,
         worker_python: str | Path = WORKER_PYTHON,
         worker_script: str | Path = WORKER_SCRIPT,
@@ -89,6 +90,17 @@ class ToolSandboxEnvironmentAdapter:
             raise ValueError("the frozen ToolSandbox scenario seed must be 0")
         self.scenario_seed = scenario_seed
         self.api_key_env = api_key_env
+        self.subset_config_value = str(subset_config) if subset_config is not None else None
+        self.subset_config_path = (
+            PROJECT_ROOT / "src" / self.subset_config_value
+            if self.subset_config_value is not None
+            else SUBSET_CONFIG
+        )
+        self.supported_scenarios = (
+            _load_supported_scenarios(self.subset_config_path)
+            if self.subset_config_value is not None
+            else SUPPORTED_SCENARIOS
+        )
         self.worker_python = Path(worker_python)
         self.worker_script = Path(worker_script)
         self.upstream_dir = Path(upstream_dir)
@@ -214,7 +226,7 @@ class ToolSandboxEnvironmentAdapter:
     def load_task(self, task_id: str) -> TaskSpec:
         if self._loaded:
             raise ToolSandboxError("load", "a ToolSandbox adapter instance loads one task per Run")
-        if task_id not in SUPPORTED_SCENARIOS:
+        if task_id not in self.supported_scenarios:
             raise ValueError(f"unsupported ToolSandbox scenario: {task_id}")
         self._start_worker()
         result = self._rpc(
@@ -223,6 +235,7 @@ class ToolSandboxEnvironmentAdapter:
             protocol_version=PROTOCOL_VERSION,
             scenario_id=task_id,
             scenario_seed=self.scenario_seed,
+            subset_config=self.subset_config_value,
         )
         tools = result.get("tools")
         agent_messages = result.get("agent_messages")
