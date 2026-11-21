@@ -1,0 +1,17 @@
+schema_version: 1
+name: EXP-05-DEV-V2
+source:
+  repository: https://github.com/apple-aiml-research/ToolSandbox
+  commit: c8571d7854316d2e1c5f288e59fe1e34e53f6dd1
+scenario_seed: 0
+selection_policy:
+  user_turns: SINGLE_USER_TURN only
+  external_tool_apis: none
+  purpose: v2 development validation only; excluded from the formal matrix
+scenarios:
+  - id: send_message_with_contact_content_cellular_off
+    rationale: Frozen EXP-05 v2 development task.
+  - id: turn_on_wifi_low_battery_mode
+    rationale: Frozen EXP-05 v2 development task.
+  - id: remove_contact_by_phone
+    rationale: Frozen EXP-05 v2 development task.

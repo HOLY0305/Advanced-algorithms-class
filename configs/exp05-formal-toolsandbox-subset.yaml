@@ -1,0 +1,36 @@
+schema_version: 1
+name: EXP-05-FORMAL-12-v1
+source:
+  repository: https://github.com/apple-aiml-research/ToolSandbox
+  commit: c8571d7854316d2e1c5f288e59fe1e34e53f6dd1
+scenario_seed: 0
+selection_policy:
+  user_turns: SINGLE_USER_TURN only
+  external_tool_apis: none
+  selection_frozen_before_v2_and_formal_scores: true
+  substitutions: only for proven technical load-or-score impossibility; use the prelisted next scenario in the same stratum; never substitute by model score, candidate count, or algorithm outcome
+scenarios:
+  - id: send_message_with_contact_content_cellular_off_alt
+    rationale: Frozen state-dependency stratum; multi-tool, no-distraction, single-user-turn, offline eligible.
+  - id: turn_on_cellular_low_battery_mode
+    rationale: Frozen state-dependency stratum; multi-tool, no-distraction, single-user-turn, offline eligible.
+  - id: turn_on_location_low_battery_mode_implicit
+    rationale: Frozen state-dependency stratum; multi-tool, no-distraction, single-user-turn, offline eligible.
+  - id: turn_on_wifi_low_battery_mode_implicit
+    rationale: Frozen state-dependency stratum; multi-tool, no-distraction, single-user-turn, offline eligible.
+  - id: modify_contact_with_message_recency
+    rationale: Frozen contact and multi-step stratum; no-distraction, single-user-turn, offline eligible.
+  - id: remove_contact_by_phone_alt
+    rationale: Frozen contact and multi-step stratum; no-distraction, single-user-turn, offline eligible.
+  - id: remove_contact_by_phone_ambiguous
+    rationale: Frozen contact and multi-step stratum; no-distraction, single-user-turn, offline eligible.
+  - id: update_contact_relationship_with_relationship_alt
+    rationale: Frozen contact and multi-step stratum; no-distraction, single-user-turn, offline eligible.
+  - id: add_reminder_content_and_date_and_time_alt
+    rationale: Frozen canonicalization and parameter stratum; no-distraction, single-user-turn, offline eligible.
+  - id: add_reminder_content_and_week_delta_and_time
+    rationale: Frozen canonicalization and parameter stratum; no-distraction, single-user-turn, offline eligible.
+  - id: modify_reminder_with_recency_latest
+    rationale: Frozen canonicalization and parameter stratum; no-distraction, single-user-turn, offline eligible.
+  - id: find_days_till_holiday_alt
+    rationale: Frozen canonicalization and parameter stratum; no-distraction, single-user-turn, offline eligible.

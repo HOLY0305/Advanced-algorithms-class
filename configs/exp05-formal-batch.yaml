@@ -1,0 +1,32 @@
+base_config: exp05-formal-run-base.yaml
+
+batch:
+  schema_version: 1
+  tasks:
+    - send_message_with_contact_content_cellular_off_alt
+    - turn_on_cellular_low_battery_mode
+    - turn_on_location_low_battery_mode_implicit
+    - turn_on_wifi_low_battery_mode_implicit
+    - modify_contact_with_message_recency
+    - remove_contact_by_phone_alt
+    - remove_contact_by_phone_ambiguous
+    - update_contact_relationship_with_relationship_alt
+    - add_reminder_content_and_date_and_time_alt
+    - add_reminder_content_and_week_delta_and_time
+    - modify_reminder_with_recency_latest
+    - find_days_till_holiday_alt
+  algorithms:
+    - greedy
+    - beam
+  planner_parameter_sets:
+    - branch_factor: 2
+      beam_width: 2
+      max_depth: 4
+  budgets:
+    - max_total_tokens: 64000
+      max_llm_requests: 48
+      max_tool_executions: 32
+  seeds:
+    - 17
+    - 23
+  results_root: ../results
