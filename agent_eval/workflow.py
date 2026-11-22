@@ -14,6 +14,7 @@ from agent_eval.model import ModelError, TokenCountError
 from agent_eval.planning.greedy import GreedyPlanner
 from agent_eval.planning.beam import rank_nodes, retain_beam
 from agent_eval.planning.candidates import (
+    CandidateAssessment,
     CandidateProtocolError,
     HeuristicResponseError,
     assess_public_candidate,
@@ -59,6 +60,7 @@ _SYSTEM_PROMPT = (
     "每个工具调用必须通过标准 function tool_calls 发出；不得声称未执行的操作已经完成。"
     "根据每次工具返回的观察继续决策，完成任务后用普通文本结束。"
 )
+_DIRECT_AGENT_PROMPT = "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
 
 
 def _usage_json(usage: ModelUsage | None, known: bool, preflight: int | None = None) -> dict[str, Any]:
@@ -151,7 +153,7 @@ def run_workflow(
         "planner": planner,
         "budget": budget,
         "messages": [
-            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "system", "content": _DIRECT_AGENT_PROMPT if config.planner_type == "direct" else _SYSTEM_PROMPT},
             {"role": "user", "content": task.task_text},
         ],
         "seen_tool_ids": set(),
@@ -180,12 +182,13 @@ def run_workflow(
                 "terminal_reason": "environment_error",
                 "execution_error": _technical_error("environment_error", "reset", "environment initialization failed"),
             }
+        system_prompt = _DIRECT_AGENT_PROMPT if config.planner_type == "direct" else _SYSTEM_PROMPT
         recorder.append(
             "run_initialized",
             0,
-            {"task_id": task.task_id, "environment": task.environment_type, "planner": "greedy", "node_id": "main"},
+            {"task_id": task.task_id, "environment": task.environment_type, "planner": config.planner_type, "node_id": "main"},
         )
-        messages = _environment_messages(environment, handle)
+        messages = _environment_messages(environment, handle, system_prompt)
         return {"handle": handle, **({"messages": messages} if messages is not None else {})}
 
     def model_turn(state: _AgentState) -> dict[str, Any]:
@@ -677,6 +680,9 @@ def _run_search_workflow(
     branch_factor = config.branch_factor or 1
     beam_width = config.beam_width or 1
     effective_width = 1 if config.planner_type == "greedy" else beam_width
+    candidate_gate = config.candidate_gate
+    if candidate_gate == "legacy":
+        candidate_gate = "evidence_v2" if config.candidate_method == "diversified" else "none"
     system_messages = [
         {"role": "system", "content": _SEARCH_SYSTEM_PROMPT},
         {"role": "user", "content": task.task_text},
@@ -754,6 +760,7 @@ def _run_search_workflow(
             {
                 "phase": phase,
                 "candidate_method": config.candidate_method,
+                "candidate_gate": candidate_gate,
                 "finish_policy": config.finish_policy,
                 "model_alias": config.model_alias,
                 "messages": messages,
@@ -1147,17 +1154,27 @@ def _run_search_workflow(
                         reject_candidate(parent, candidate_id, "no_alternative_action")
                         continue
 
-                    if config.candidate_method == "diversified" and not candidate.finish:
+                    if candidate_gate in {"schema_only", "evidence_v2"}:
                         schema_error = environment.validate_action(candidate.action) if candidate.arguments_valid and candidate.action is not None else {
                             "code": "invalid_arguments",
                             "message": "arguments must be a JSON object matching the tool schema",
                             "retryable": False,
                         }
-                        assessment = assess_public_candidate(candidate, candidate_tools, parent.messages, schema_error=schema_error)
+                        exposed_names = {tool.name for tool in candidate_tools}
+                        if candidate.finish:
+                            assessment = assess_public_candidate(candidate, candidate_tools, parent.messages)
+                        elif candidate.action is not None and candidate.action.name not in exposed_names:
+                            assessment = assess_public_candidate(candidate, candidate_tools, parent.messages, schema_error={"code": "tool_not_exposed", "message": "tool is not in this request's allowlist", "retryable": False})
+                        elif schema_error is not None:
+                            assessment = assess_public_candidate(candidate, candidate_tools, parent.messages, schema_error=schema_error)
+                        elif candidate_gate == "evidence_v2":
+                            assessment = assess_public_candidate(candidate, candidate_tools, parent.messages)
+                        else:
+                            assessment = CandidateAssessment(True, "schema_valid", {})
                         recorder.append(
                             "candidate_assessment",
                             parent.depth,
-                            {"candidate_id": candidate_id, "accepted": assessment.accepted, "reason": assessment.reason, "evidence": assessment.evidence},
+                            {"candidate_id": candidate_id, "gate": candidate_gate, "accepted": assessment.accepted, "reason": assessment.reason, "evidence": assessment.evidence},
                             node_id=parent.node_id,
                             parent_node_id=parent.parent_id,
                         )
@@ -1169,12 +1186,12 @@ def _run_search_workflow(
                     if key is not None and key in seen_keys:
                         candidate_duplicates += 1
                         recorder.append("candidate_deduplicated", parent.depth, {"candidate_id": candidate_id, "duplicate_key": key}, node_id=parent.node_id, parent_node_id=parent.parent_id)
-                        if config.candidate_method == "diversified":
+                        if config.candidate_method == "diversified" or candidate_gate in {"schema_only", "evidence_v2"}:
                             reject_candidate(parent, candidate_id, "duplicate_action", {"duplicate_key": key})
                         continue
                     if key is not None:
                         seen_keys.add(key)
-                    if config.candidate_method == "diversified" and candidate.action is not None:
+                    if (config.candidate_method == "diversified" or candidate_gate in {"schema_only", "evidence_v2"}) and candidate.action is not None:
                         accepted_unique_actions += 1
                         seen_tool_names.add(candidate.action.name)
                     layer_had_candidate = True
@@ -1536,16 +1553,17 @@ def _run_search_workflow(
             "candidate_quality": {
                 "method": config.candidate_method,
                 "strategy_version": "evidence-gated-sequential-v2" if config.candidate_method == "diversified" else "independent-v1",
-                "validity_rate_applicable": config.candidate_method == "diversified",
+                "gate": candidate_gate,
+                "validity_rate_applicable": config.candidate_method == "diversified" or candidate_gate in {"schema_only", "evidence_v2"},
                 "model_responses": candidate_response_count,
-                "accepted_unique_tool_actions": accepted_unique_actions if config.candidate_method == "diversified" else None,
+                "accepted_unique_tool_actions": accepted_unique_actions if config.candidate_method == "diversified" or candidate_gate in {"schema_only", "evidence_v2"} else None,
                 "acceptance_rate": (
                     accepted_unique_actions / candidate_response_count
-                    if config.candidate_method == "diversified" and candidate_response_count
+                    if (config.candidate_method == "diversified" or candidate_gate in {"schema_only", "evidence_v2"}) and candidate_response_count
                     else None
                 ),
-                "rejected_responses": rejected_candidate_count if config.candidate_method == "diversified" else None,
-                "rejection_reasons": candidate_rejection_reasons if config.candidate_method == "diversified" else None,
+                "rejected_responses": rejected_candidate_count if config.candidate_method == "diversified" or candidate_gate in {"schema_only", "evidence_v2"} else None,
+                "rejection_reasons": candidate_rejection_reasons if config.candidate_method == "diversified" or candidate_gate in {"schema_only", "evidence_v2"} else None,
             },
             "finish_rechecks": finish_rechecks,
             "nodes_expanded": expanded_nodes,

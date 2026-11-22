@@ -1,0 +1,65 @@
+schema_version: 1
+name: exp08-core53-subset
+source:
+  repository: https://github.com/apple-aiml-research/ToolSandbox
+  commit: c8571d7854316d2e1c5f288e59fe1e34e53f6dd1
+scenario_seed: 0
+selection_policy:
+  purpose: 'CORE53: all eligible SINGLE_USER_TURN scenarios tagged NO_DISTRACTION_TOOLS'
+  eligibility: offline_subset_eligible_without_external_simulator_or_API=true and
+    SINGLE_USER_TURN
+  ordering: scenario_id ascending; no score-based selection
+scenarios:
+- id: add_contact_with_name_and_phone_number
+- id: add_reminder_content_and_date_and_time
+- id: add_reminder_content_and_date_and_time_alt
+- id: add_reminder_content_and_week_delta_and_time
+- id: add_reminder_content_and_week_delta_and_time_alt
+- id: add_reminder_content_and_weekday_delta_and_time
+- id: add_reminder_content_and_weekday_delta_and_time_alt
+- id: cellular_off
+- id: find_days_till_holiday
+- id: find_days_till_holiday_alt
+- id: find_days_till_holiday_wifi_off
+- id: find_days_till_holiday_wifi_off_alt
+- id: find_thanksgiving_timestamp
+- id: get_cellular
+- id: get_wifi
+- id: modify_contact_with_message_recency
+- id: modify_contact_with_message_recency_alt
+- id: modify_reminder_with_recency_latest
+- id: modify_reminder_with_recency_latest_alt
+- id: remove_contact_by_phone
+- id: remove_contact_by_phone_alt
+- id: remove_contact_by_phone_ambiguous
+- id: remove_contact_by_phone_ambiguous_alt
+- id: remove_contact_with_id
+- id: remove_reminder_with_recency_latest
+- id: remove_reminder_with_recency_latest_alt
+- id: search_message_with_recency_latest
+- id: search_message_with_recency_latest_alt
+- id: search_message_with_recency_oldest
+- id: search_message_with_recency_oldest_alt
+- id: search_name_with_relationship
+- id: search_phone_number_with_name
+- id: search_relationship_with_phone_number
+- id: search_reminder_with_creation_recency_yesterday
+- id: search_reminder_with_creation_recency_yesterday_implicit
+- id: search_reminder_with_recency_upcoming
+- id: search_reminder_with_recency_upcoming_implicit
+- id: search_reminder_with_recency_yesterday
+- id: search_reminder_with_recency_yesterday_implicit
+- id: search_sender_phone_number_with_content
+- id: send_message_with_contact_content_cellular_off
+- id: send_message_with_contact_content_cellular_off_alt
+- id: send_message_with_phone_number_and_content
+- id: turn_on_cellular_low_battery_mode
+- id: turn_on_cellular_low_battery_mode_implicit
+- id: turn_on_location_low_battery_mode
+- id: turn_on_location_low_battery_mode_implicit
+- id: turn_on_wifi_low_battery_mode
+- id: turn_on_wifi_low_battery_mode_implicit
+- id: update_contact_relationship_with_relationship
+- id: update_contact_relationship_with_relationship_alt
+- id: update_contact_with_id_and_phone_number
+- id: wifi_off

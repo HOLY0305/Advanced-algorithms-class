@@ -181,3 +181,33 @@ def test_run_cli_saves_four_files_without_leaking_environment_key(tmp_path, monk
         "result.json",
     }
     assert all(sentinel not in path.read_text(encoding="utf-8") for path in run_dir.iterdir())
+
+
+def test_exp08_candidate_gate_and_direct_config(tmp_path) -> None:
+    source = Path(__file__).resolve().parents[1] / "configs" / "m3-greedy.yaml"
+    data = yaml.safe_load(source.read_text(encoding="utf-8"))
+    data["planner"]["candidate_gate"] = "schema_only"
+    path = tmp_path / "exp08.yaml"
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    schema_only = load_config(path)
+    assert schema_only.candidate_gate == "schema_only"
+    assert schema_only.snapshot()["planner"]["candidate_gate"] == "schema_only"
+
+    data["planner"]["candidate_gate"] = "evidence_v2"
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    assert load_config(path).candidate_gate == "evidence_v2"
+
+    data["planner"]["candidate_gate"] = "unknown-gate"
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    try:
+        load_config(path)
+        assert False, "unknown candidate gate should fail"
+    except ConfigError as exc:
+        assert "candidate_gate" in str(exc)
+
+    data["planner"] = {"type": "direct", "max_paths": 1, "max_steps": 4}
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    direct = load_config(path)
+    assert direct.planner_type == "direct"
+    assert direct.branch_factor is None
+    assert direct.max_steps == 4

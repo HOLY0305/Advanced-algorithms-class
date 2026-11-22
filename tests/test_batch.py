@@ -60,6 +60,18 @@ def test_batch_expansion_is_ordered_cartesian_product(tmp_path) -> None:
     assert spec.combinations[0].combination_id == "combo-000001"
 
 
+def test_batch_supports_direct_single_path_baseline(tmp_path) -> None:
+    path = _write_batch_config(tmp_path, algorithms=["direct"])
+    spec = load_batch_spec(path, project_root=tmp_path)
+    direct = spec.combinations[0].config
+    assert direct.planner_type == "direct"
+    assert direct.branch_factor is None
+    assert direct.beam_width is None
+    assert direct.max_depth is None
+    assert direct.max_steps == 3
+    assert direct.candidate_gate == "none"
+
+
 @pytest.mark.parametrize(
     "mutation, message",
     [

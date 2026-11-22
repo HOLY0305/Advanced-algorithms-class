@@ -1,0 +1,23 @@
+base_config: exp08-core-base-search-schema.yaml
+batch:
+  schema_version: 1
+  tasks:
+  - add_reminder_content_and_date_and_time
+  - add_reminder_content_and_date_and_time_alt
+  - find_days_till_holiday_wifi_off
+  - add_contact_with_name_and_phone_number
+  algorithms:
+  - direct
+  - greedy
+  - beam
+  planner_parameter_sets:
+  - branch_factor: 2
+    beam_width: 2
+    max_depth: 4
+  budgets:
+  - max_total_tokens: 64000
+    max_llm_requests: 48
+    max_tool_executions: 32
+  seeds:
+  - 17
+  results_root: ../results

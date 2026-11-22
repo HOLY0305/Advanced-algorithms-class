@@ -178,17 +178,19 @@ def _execute_task(
         )
     recorder = RunRecorder(config.results_root)
     try:
-        metadata_extra = {}
+        metadata_extra = {
+            "algorithm": config.planner_type,
+            "model_alias": config.model_alias,
+            "task_instance_id": task.task_instance_id,
+            "task_template_id": task.template_id,
+            "evaluator_id": "toolsandbox.official" if task.environment_type == "toolsandbox" else "mini.v1",
+        }
         if source_run_id:
             metadata_extra["source_run_id"] = source_run_id
         if batch_id:
             metadata_extra["batch_id"] = batch_id
         if config.branch_factor is not None:
             search_metadata = {
-                "algorithm": config.planner_type,
-                "model_alias": config.model_alias,
-                "task_instance_id": task.task_instance_id,
-                "task_template_id": task.template_id,
                 "search_parameters": {
                     "branch_factor": config.branch_factor,
                     "beam_width": config.beam_width,
@@ -199,13 +201,19 @@ def _execute_task(
                         if config.candidate_method == "diversified"
                         else "independent-v1"
                     ),
+                    "candidate_gate": config.candidate_gate,
                     "finish_policy": config.finish_policy,
                 },
-                "evaluator_id": "toolsandbox.official" if task.environment_type == "toolsandbox" else "mini.v1",
             }
             metadata_extra.update(search_metadata)
-            if task.environment_type == "mini":
-                metadata_extra["task_dataset_version"] = "1" if task.task_id.startswith("m3.") else "m1"
+        else:
+            metadata_extra["search_parameters"] = {
+                "mode": "direct_agent",
+                "max_steps": config.max_steps,
+                "candidate_gate": "none",
+            }
+        if task.environment_type == "mini":
+            metadata_extra["task_dataset_version"] = "1" if task.task_id.startswith("m3.") else "m1"
         context = recorder.create(config, task, metadata_extra=metadata_extra)
     except Exception as exc:
         shutdown = getattr(environment, "shutdown", None)

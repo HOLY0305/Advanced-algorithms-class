@@ -121,8 +121,8 @@ def load_batch_spec(path: str | Path, *, project_root: str | Path | None = None)
     if not isinstance(algorithm_values, list) or not algorithm_values:
         raise BatchError("batch.algorithms must be a non-empty list")
     algorithms = [_string(item, "batch.algorithms[]") for item in algorithm_values]
-    if any(item not in {"greedy", "beam"} for item in algorithms):
-        raise BatchError("batch.algorithms values must be greedy or beam")
+    if any(item not in {"direct", "greedy", "beam"} for item in algorithms):
+        raise BatchError("batch.algorithms values must be direct, greedy, or beam")
     _unique(algorithms, "batch.algorithms")
 
     parameter_values = batch["planner_parameter_sets"]
@@ -165,8 +165,8 @@ def load_batch_spec(path: str | Path, *, project_root: str | Path | None = None)
         base = load_config(base_config_path, project_root=root)
     except ConfigError as exc:
         raise BatchError(f"base Run config is invalid: {exc}") from exc
-    if base.branch_factor is None:
-        raise BatchError("base_config must use M3 branch_factor/beam_width/max_depth planner fields")
+    if base.branch_factor is None and any(item != "direct" for item in algorithms):
+        raise BatchError("search algorithms require M3 branch_factor/beam_width/max_depth planner fields")
     results_root_value_path = Path(results_root_value).expanduser()
     results_root = (root / results_root_value_path).resolve() if not results_root_value_path.is_absolute() else results_root_value_path.resolve()
 
@@ -181,14 +181,16 @@ def load_batch_spec(path: str | Path, *, project_root: str | Path | None = None)
     for index, (task_id, algorithm, params, budget, seed) in enumerate(
         product(tasks, algorithms, planner_parameters, budgets, seeds), start=1
     ):
+        direct = algorithm == "direct"
         resolved = RunConfig(
             **{
                 **base.__dict__,
                 "task_id": task_id,
                 "planner_type": algorithm,
-                "branch_factor": params["branch_factor"],
-                "beam_width": params["beam_width"],
-                "max_depth": params["max_depth"],
+                "branch_factor": None if direct else params["branch_factor"],
+                "beam_width": None if direct else params["beam_width"],
+                "max_depth": None if direct else params["max_depth"],
+                "candidate_gate": "none" if direct else base.candidate_gate,
                 "max_steps": params["max_depth"],
                 "max_total_tokens": budget["max_total_tokens"],
                 "max_llm_requests": budget["max_llm_requests"],

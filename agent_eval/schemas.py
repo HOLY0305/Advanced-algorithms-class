@@ -33,6 +33,7 @@ class RunConfig:
     beam_width: int | None = None
     max_depth: int | None = None
     candidate_method: str = "independent"
+    candidate_gate: str = "legacy"
     finish_policy: str = "original"
     toolsandbox_subset_config: str | None = None
 
@@ -74,6 +75,8 @@ class RunConfig:
                 "candidate_method": self.candidate_method,
                 "finish_policy": self.finish_policy,
             }
+            if self.candidate_gate != "legacy":
+                snapshot["planner"]["candidate_gate"] = self.candidate_gate
         return snapshot
 
 

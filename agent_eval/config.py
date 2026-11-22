@@ -163,29 +163,35 @@ def load_config(
     planner_keys = set(planner)
     legacy_planner = planner_keys == {"type", "max_paths", "max_steps"}
     search_base_keys = {"type", "branch_factor", "beam_width", "max_depth"}
-    search_planner = search_base_keys <= planner_keys and planner_keys <= search_base_keys | {"candidate_method", "finish_policy"}
+    search_planner = search_base_keys <= planner_keys and planner_keys <= search_base_keys | {"candidate_method", "candidate_gate", "finish_policy"}
     if not (legacy_planner or search_planner):
         raise ConfigError("planner must use the M1 max_paths/max_steps fields or the M3 branch_factor/beam_width/max_depth fields")
     planner_type = _string(planner["type"], "planner.type")
     if legacy_planner:
-        if planner_type != "greedy":
-            raise ConfigError("planner.type must be 'greedy' in M1")
+        if planner_type not in {"greedy", "direct"}:
+            raise ConfigError("planner.type must be 'greedy' or 'direct' in single-path mode")
         max_paths = _positive_int(planner["max_paths"], "planner.max_paths")
         if max_paths != 1:
             raise ConfigError("planner.max_paths must be 1 in M1")
         max_steps = _positive_int(planner["max_steps"], "planner.max_steps")
         branch_factor = beam_width = max_depth = None
         candidate_method = "independent"
+        candidate_gate = "none" if planner_type == "direct" else "legacy"
         finish_policy = "original"
     else:
         if planner_type not in {"greedy", "beam"}:
-            raise ConfigError("planner.type must be 'greedy' or 'beam' in M3")
+            raise ConfigError("search planner.type must be 'greedy' or 'beam'")
         branch_factor = _positive_int(planner["branch_factor"], "planner.branch_factor")
         beam_width = _positive_int(planner["beam_width"], "planner.beam_width")
         max_depth = _positive_int(planner["max_depth"], "planner.max_depth")
         candidate_method = _string(planner.get("candidate_method", "independent"), "planner.candidate_method")
         if candidate_method not in {"independent", "diversified"}:
             raise ConfigError("planner.candidate_method must be 'independent' or 'diversified'")
+        candidate_gate = _string(planner.get("candidate_gate", "legacy"), "planner.candidate_gate")
+        if candidate_gate not in {"legacy", "none", "schema_only", "evidence_v2"}:
+            raise ConfigError("planner.candidate_gate must be legacy, none, schema_only, or evidence_v2")
+        if planner_type == "direct" and candidate_gate not in {"legacy", "none"}:
+            raise ConfigError("planner.candidate_gate must be none for the direct baseline")
         finish_policy = _string(planner.get("finish_policy", "original"), "planner.finish_policy")
         if finish_policy not in {"original", "public_error_recheck_once"}:
             raise ConfigError("planner.finish_policy must be 'original' or 'public_error_recheck_once'")
@@ -227,6 +233,7 @@ def load_config(
         beam_width=beam_width,
         max_depth=max_depth,
         candidate_method=candidate_method,
+        candidate_gate=candidate_gate,
         finish_policy=finish_policy,
         toolsandbox_subset_config=toolsandbox_subset_config,
     )
