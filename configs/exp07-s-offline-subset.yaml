@@ -1,0 +1,17 @@
+schema_version: 1
+name: EXP-07-S-unseen-offline-pair-v1
+source:
+  repository: https://github.com/apple-aiml-research/ToolSandbox
+  commit: c8571d7854316d2e1c5f288e59fe1e34e53f6dd1
+scenario_seed: 0
+selection_policy:
+  user_turns: SINGLE_USER_TURN only
+  external_tool_apis: none
+  prior_run_check: both scenario IDs absent from all 101 recorded results/runs metadata files at freeze time
+  prior_subset_check: absent from EXP-02, EXP-03, EXP-05 development, and EXP-05 formal subsets
+  purpose: small ToT-BFS width comparison; not Table 5 protocol parity
+scenarios:
+  - id: search_message_with_recency_latest
+    rationale: Unused multi-tool temporal task; allowed tools are local and deterministic.
+  - id: turn_on_cellular_low_battery_mode_implicit
+    rationale: Unused state-dependency task; allowed tools are local and deterministic.

@@ -1,0 +1,22 @@
+base_config: exp07-s-run-base.yaml
+
+batch:
+  schema_version: 1
+  tasks:
+    - search_message_with_recency_latest
+    - turn_on_cellular_low_battery_mode_implicit
+  algorithms:
+    - greedy
+    - beam
+  planner_parameter_sets:
+    - branch_factor: 2
+      beam_width: 2
+      max_depth: 3
+  budgets:
+    - max_total_tokens: 64000
+      max_llm_requests: 24
+      max_tool_executions: 16
+  seeds:
+    - 17
+    - 23
+  results_root: ../results
