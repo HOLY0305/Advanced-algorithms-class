@@ -420,6 +420,35 @@ def test_toolsandbox_initial_condition_uses_pinned_scenario_inputs(tmp_path):
     assert all(row["directly_comparable_algorithms"] for row in tables.groups)
 
 
+def test_toolsandbox_direct_baseline_and_scored_step_limit_are_kept(tmp_path):
+    root = tmp_path / "results"
+    run = _write_run(
+        root,
+        "c" * 32,
+        environment="toolsandbox",
+        task_id="scenario.direct",
+        algorithm="direct",
+        status="stopped",
+        success=None,
+        score=0.4,
+    )
+    metadata_path = run / "metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    metadata["search_parameters"] = {"mode": "direct_agent", "max_steps": 4, "candidate_gate": "none"}
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+    config_path = run / "config.yaml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config["planner"] = {"type": "direct", "max_paths": 1, "max_steps": 4}
+    config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+
+    record = _load(root, [run])[0]
+    row = Analyzer().summarize([record]).runs[0]
+    assert row["analysis_eligible"] is True
+    assert row["algorithm"] == "direct"
+    assert row["execution_status"] == "stopped"
+    assert row["toolsandbox_raw_score"] == 0.4
+
+
 def test_single_budget_level_is_reported_as_a_point_without_effect_claim(analysis_fixture):
     root, paths = analysis_fixture
     record = _load(root, [paths[0]])[0]

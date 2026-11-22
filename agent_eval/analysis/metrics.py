@@ -131,10 +131,16 @@ def _m3_m4_analysis_issues(record: RunRecord) -> list[str]:
     for key in ("temperature", "max_output_tokens_per_request"):
         if key not in model_parameters or model_parameters[key] is None:
             issues.append(f"model_parameters.{key}")
-    if not isinstance(record.metadata.get("algorithm"), str) or record.metadata.get("algorithm") not in {"greedy", "beam"}:
+    algorithm = record.metadata.get("algorithm")
+    if not isinstance(algorithm, str) or algorithm not in {"direct", "greedy", "beam"}:
         issues.append("algorithm")
     if not isinstance(parameters, dict):
         issues.append("search_parameters")
+    elif algorithm == "direct":
+        if parameters.get("mode") != "direct_agent":
+            issues.append("search_parameters.mode")
+        if type(parameters.get("max_steps")) is not int or parameters["max_steps"] <= 0:
+            issues.append("search_parameters.max_steps")
     else:
         for key in ("branch_factor", "beam_width", "max_depth"):
             if type(parameters.get(key)) is not int or parameters[key] <= 0:
@@ -335,7 +341,14 @@ class Analyzer:
         tokens_in, tokens_out, tokens_total, unknown = _token_fields(record)
         environment = metadata.get("environment") or _at(config, "environment", "type")
         evaluation = result.get("evaluation") or {}
-        official_score = evaluation.get("similarity") if environment == "toolsandbox" and result.get("execution_status") == "completed" and isinstance(evaluation, dict) else None
+        official_score = (
+            evaluation.get("similarity")
+            if environment == "toolsandbox"
+            and result.get("execution_status") in {"completed", "stopped"}
+            and result.get("error") is None
+            and isinstance(evaluation, dict)
+            else None
+        )
         mini_success = result.get("task_success") if environment == "mini" and result.get("execution_status") == "completed" else None
         budget = _at(config, "budget", default={}) or {}
         selected_steps = selected_cost.get("steps", metrics.get("steps"))
