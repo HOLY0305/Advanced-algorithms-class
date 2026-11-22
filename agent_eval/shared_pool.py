@@ -622,10 +622,20 @@ def build_shared_pool(
                     if invoked is False:
                         for policy in eligible_tool_policies:
                             policy.budget.cancel_unexecuted_tool()
+                        tool_budget_consumed_by: list[str] = []
                     elif invoked is None:
                         physical["unknown_tool_execution_attempts"] += 1
+                        tool_budget_consumed_by = sorted(policy.name for policy in eligible_tool_policies)
+                    else:
+                        tool_budget_consumed_by = sorted(policy.name for policy in eligible_tool_policies)
                     error = _error_json(exc, "tool_execution")
-                    record.update({"decision": "technical_error", "error": error, "tool_execution_invoked": invoked, "action": action_log})
+                    record.update({
+                        "decision": "technical_error",
+                        "error": error,
+                        "tool_execution_invoked": invoked,
+                        "tool_budget_consumed_by": tool_budget_consumed_by,
+                        "action": action_log,
+                    })
                     candidates.append(record)
                     environment.close(child_handle)
                     for policy in eligible_tool_policies:
@@ -637,7 +647,13 @@ def build_shared_pool(
                     child_messages = synced
                 else:
                     child_messages.append({"role": "tool", "tool_call_id": candidate.call.call_id, "name": candidate.call.name, "content": _model_tool_observation(task, observation)})
-                record.update({"action": action_log, "observation": observation, "executed": True, "available_by": sorted(policy.name for policy in eligible_tool_policies)})
+                record.update({
+                    "action": action_log,
+                    "observation": observation,
+                    "executed": True,
+                    "available_by": sorted(policy.name for policy in eligible_tool_policies),
+                    "tool_budget_consumed_by": sorted(policy.name for policy in eligible_tool_policies),
+                })
 
             try:
                 after_snapshot = _snapshot(environment, child_handle)
@@ -973,7 +989,11 @@ def replay_pool(pool: dict[str, Any]) -> dict[str, Any]:
         tool_executions = sum(
             1
             for candidate in pool.get("candidate_responses", [])
-            if candidate.get("executed") is True and name in candidate.get("available_by", [])
+            if (
+                name in candidate.get("tool_budget_consumed_by", [])
+                if "tool_budget_consumed_by" in candidate
+                else candidate.get("executed") is True and name in candidate.get("available_by", [])
+            )
         )
         result[name] = {
             "width": width,

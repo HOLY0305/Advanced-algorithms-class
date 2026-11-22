@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from agent_eval.model import ModelError
 from agent_eval.schemas import EvaluationResult, ModelResponse, ModelUsage, TaskSpec, ToolAction, ToolCall, ToolObservation, ToolSpec
 from agent_eval.shared_pool import build_shared_pool, replay_pool
 
@@ -172,7 +173,15 @@ def _task(environment: _ToyEnvironment) -> TaskSpec:
     return TaskSpec("toy-tree", "1", "toolsandbox", "Find a public path in the toy fixture", tuple(environment.tool_specs()), "test", metadata={})
 
 
-def _config(run_config, *, seed: int = 17, max_depth: int = 4, max_requests: int = 48):
+def _config(
+    run_config,
+    *,
+    seed: int = 17,
+    max_depth: int = 4,
+    max_requests: int = 48,
+    max_tokens: int = 64000,
+    max_tools: int = 32,
+):
     return replace(
         run_config,
         model_alias="toy-model",
@@ -185,9 +194,9 @@ def _config(run_config, *, seed: int = 17, max_depth: int = 4, max_requests: int
         candidate_method="independent",
         candidate_gate="schema_only",
         finish_policy="original",
-        max_total_tokens=64000,
+        max_total_tokens=max_tokens,
         max_llm_requests=max_requests,
-        max_tool_executions=32,
+        max_tool_executions=max_tools,
         seed=seed,
         scenario_seed=0,
     )
@@ -334,3 +343,101 @@ def test_invalid_response_and_budget_exhaustion_are_not_normal_task_failures(run
         assert replay[name]["selected_path_node_ids"] == result["selected_path_node_ids"]
         assert replay[name]["logical_policy_cost"]["llm_requests"] == result["logical_policy_cost"]["llm_requests"]
         assert replay[name]["logical_policy_cost"]["tool_executions"] == result["logical_policy_cost"]["tool_executions"]
+
+
+def test_token_and_tool_budget_stops_are_recorded_and_replayable(run_config):
+    token_env = _ToyEnvironment()
+    token_model = _TreeModel({(): ["x", "y"]}, {("x",): 0.9})
+    token_pool = build_shared_pool(
+        _config(run_config, max_depth=1, max_tokens=25),
+        _task(token_env),
+        token_env,
+        token_model,
+    )
+    token_replay = replay_pool(token_pool)
+    for name in ("greedy", "beam"):
+        policy = token_pool["policies"][name]
+        assert policy["execution_status"] == "stopped"
+        assert policy["termination_reason"] == "budget_token_limit"
+        assert policy["logical_policy_cost"]["tokens"] == 25
+        assert token_replay[name]["logical_policy_cost"]["tokens"] == 25
+
+    tool_env = _ToyEnvironment()
+    tool_model = _TreeModel({(): ["x", "y"]}, {("x",): 0.9})
+    tool_pool = build_shared_pool(
+        _config(run_config, max_depth=1, max_tools=1),
+        _task(tool_env),
+        tool_env,
+        tool_model,
+    )
+    tool_replay = replay_pool(tool_pool)
+    for name in ("greedy", "beam"):
+        policy = tool_pool["policies"][name]
+        assert policy["execution_status"] == "stopped"
+        assert policy["termination_reason"] == "budget_tool_execution_limit"
+        assert policy["logical_policy_cost"]["tool_executions"] == 1
+        assert tool_replay[name]["logical_policy_cost"]["tool_executions"] == 1
+
+
+def test_model_transport_error_is_technical_and_unknown_usage_is_not_zero(run_config):
+    class TimeoutModel(_TreeModel):
+        def complete(self, messages, tools, max_output_tokens, seed, **kwargs):
+            self.requests.append({"messages": copy.deepcopy(messages), "seed": seed, "tool_choice": kwargs.get("tool_choice")})
+            raise ModelError("model_timeout", "synthetic timeout")
+
+    environment = _ToyEnvironment()
+    pool = build_shared_pool(_config(run_config), _task(environment), environment, TimeoutModel())
+    replay = replay_pool(pool)
+    assert pool["status"] == "completed_with_errors"
+    assert pool["physical_build_cost"]["completion_requests"] == 1
+    assert pool["physical_build_cost"]["unknown_token_requests"] == 1
+    for name in ("greedy", "beam"):
+        policy = pool["policies"][name]
+        assert policy["execution_status"] == "error"
+        assert policy["termination_reason"] == "model_timeout"
+        assert policy["logical_policy_cost"]["tokens"] is None
+        assert policy["logical_policy_cost"]["unknown_token_requests"] == 1
+        assert policy["official_evaluation"] is None
+        assert replay[name]["logical_policy_cost"]["tokens"] is None
+
+
+def test_environment_execution_error_preserves_charged_and_unknown_tool_cost(run_config):
+    class UncertainToolEnvironment(_ToyEnvironment):
+        def execute(self, handle: _ToyHandle, action: ToolAction) -> ToolObservation:
+            raise RuntimeError("synthetic execution failure")
+
+    environment = UncertainToolEnvironment()
+    model = _TreeModel({(): ["x", "y"]})
+    pool = build_shared_pool(_config(run_config), _task(environment), environment, model)
+    replay = replay_pool(pool)
+    assert pool["status"] == "completed_with_errors"
+    assert pool["physical_build_cost"]["tool_adapter_attempts"] == 1
+    assert pool["physical_build_cost"]["tool_executions"] == 0
+    assert pool["physical_build_cost"]["unknown_tool_execution_attempts"] == 1
+    failed = next(row for row in pool["candidate_responses"] if row.get("tool_execution_invoked") is None)
+    assert failed["tool_budget_consumed_by"] == ["beam", "greedy"]
+    for name in ("greedy", "beam"):
+        policy = pool["policies"][name]
+        assert policy["execution_status"] == "error"
+        assert policy["termination_reason"] == "environment_error"
+        assert policy["logical_policy_cost"]["tool_executions"] == 1
+        assert policy["official_evaluation"] is None
+        assert replay[name]["logical_policy_cost"]["tool_executions"] == 1
+
+
+def test_confirmed_uninvoked_tool_failure_releases_budget_reservation(run_config):
+    class NotInvokedError(RuntimeError):
+        tool_execution_invoked = False
+
+    class NotInvokedEnvironment(_ToyEnvironment):
+        def execute(self, handle: _ToyHandle, action: ToolAction) -> ToolObservation:
+            raise NotInvokedError("tool adapter rejected before invocation")
+
+    environment = NotInvokedEnvironment()
+    pool = build_shared_pool(_config(run_config), _task(environment), environment, _TreeModel({(): ["x", "y"]}))
+    replay = replay_pool(pool)
+    failed = next(row for row in pool["candidate_responses"] if row.get("tool_execution_invoked") is False)
+    assert failed["tool_budget_consumed_by"] == []
+    for name in ("greedy", "beam"):
+        assert pool["policies"][name]["logical_policy_cost"]["tool_executions"] == 0
+        assert replay[name]["logical_policy_cost"]["tool_executions"] == 0
