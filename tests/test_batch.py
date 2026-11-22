@@ -8,6 +8,7 @@ import pytest
 import yaml
 
 import agent_eval.cli as cli
+import agent_eval.batch as batch_module
 from agent_eval.batch import BatchError, BatchRunner, RunExecution, load_batch_spec
 from agent_eval.analysis.reader import RunReader
 from tests._support import FakeModel, response
@@ -127,6 +128,27 @@ def test_batch_runner_is_serial_and_continues_after_task_and_technical_failures(
     assert manifest["items"][3]["run_id"] == "run-4"
     assert manifest["planned_item_count"] == 4
     assert not list(result.manifest_path.parent.glob(".manifest-*.tmp"))
+
+
+def test_batch_manifest_replace_retries_transient_permission_error(tmp_path, monkeypatch) -> None:
+    destination = tmp_path / "manifest.json"
+    manifest = {"status": "running", "items": [{"status": "completed"}]}
+    replace = batch_module.os.replace
+    calls = 0
+
+    def fail_once(source, target):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise PermissionError("temporary Windows sharing violation")
+        replace(source, target)
+
+    monkeypatch.setattr(batch_module.os, "replace", fail_once)
+    BatchRunner._write_manifest(destination, manifest)
+
+    assert calls == 2
+    assert json.loads(destination.read_text(encoding="utf-8")) == manifest
+    assert not list(tmp_path.glob(".manifest-*.tmp"))
 
 
 def test_batch_interrupt_marks_current_and_remaining_items(tmp_path) -> None:
