@@ -92,12 +92,7 @@ def run_row(slot: dict[str, str], attempt: int, source_sha: str, config, api_key
     all_cost = search.get("all_exploration_cost") or {}
     selected_cost = search.get("selected_path_cost") or {}
     metrics = result.get("metrics") or {}
-    if execution.native_score is not None:
-        status = "scored"
-    elif execution.execution_status == "error":
-        status = "technical_error"
-    else:
-        status = "unscored"
+    status = "scored" if execution.native_score is not None else "technical_error"
     return {
         "slot_id": slot["slot_id"],
         "attempt": attempt,
