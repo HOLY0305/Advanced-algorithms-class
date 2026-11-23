@@ -1,0 +1,21 @@
+schema_version: 1
+name: course12-official-10-subset
+source:
+  repository: https://github.com/apple-aiml-research/ToolSandbox
+  commit: c8571d7854316d2e1c5f288e59fe1e34e53f6dd1
+scenario_seed: 0
+selection_policy:
+  purpose: 'Course 12 stratified parameter sensitivity sample frozen by the course workorder'
+  eligibility: 'Each official scenario was verified in the frozen EXP-08 CORE53 or EXT233 list'
+  ordering: 'Course workorder order; no score-based selection or replacement'
+scenarios:
+  - id: get_wifi
+  - id: add_contact_with_name_and_phone_number
+  - id: send_message_with_contact_content_cellular_off
+  - id: turn_on_cellular_low_battery_mode
+  - id: add_reminder_content_and_date_and_time
+  - id: remove_contact_by_phone
+  - id: update_contact_relationship_with_relationship
+  - id: modify_contact_with_message_recency
+  - id: search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled
+  - id: remove_reminder_with_recency_latest_alt_3_distraction_tools
