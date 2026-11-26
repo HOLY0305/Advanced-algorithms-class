@@ -1,0 +1,633 @@
+{
+  "states": [
+    {
+      "run_id": "43fff3b032c1481389321988ce24da4b",
+      "scenario_id": "find_days_till_holiday_wifi_off_10_distraction_tools",
+      "parent_node_id": "n0000",
+      "node_id": "n0001",
+      "depth": 1,
+      "event_sequence": 20,
+      "original_h": 0.0,
+      "seed_scores": {
+        "17": 0.0,
+        "23": 0.0,
+        "31": 0.0
+      },
+      "mean": 0.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "43fff3b032c1481389321988ce24da4b",
+      "scenario_id": "find_days_till_holiday_wifi_off_10_distraction_tools",
+      "parent_node_id": "n0000",
+      "node_id": "n0002",
+      "depth": 1,
+      "event_sequence": 38,
+      "original_h": 0.5,
+      "seed_scores": {
+        "17": 0.5,
+        "23": 0.5,
+        "31": 0.5
+      },
+      "mean": 0.5,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "0e31557b05554f009a3821576a545c11",
+      "scenario_id": "find_days_till_holiday_wifi_off_alt_3_distraction_tools_arg_type_scrambled",
+      "parent_node_id": "n0002",
+      "node_id": "n0003",
+      "depth": 3,
+      "event_sequence": 76,
+      "original_h": 0.95,
+      "seed_scores": {
+        "17": 0.95,
+        "23": 0.95,
+        "31": 0.95
+      },
+      "mean": 0.95,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "0e31557b05554f009a3821576a545c11",
+      "scenario_id": "find_days_till_holiday_wifi_off_alt_3_distraction_tools_arg_type_scrambled",
+      "parent_node_id": "n0002",
+      "node_id": "n0004",
+      "depth": 3,
+      "event_sequence": 94,
+      "original_h": 0.95,
+      "seed_scores": {
+        "17": 0.75,
+        "23": 0.75,
+        "31": 0.75
+      },
+      "mean": 0.75,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "ecc84d24087a482fbd79d87f59533412",
+      "scenario_id": "add_reminder_content_and_date_and_time_alt_10_distraction_tools",
+      "parent_node_id": "n0001",
+      "node_id": "n0002",
+      "depth": 2,
+      "event_sequence": 48,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 1.0
+      },
+      "mean": 1.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "ecc84d24087a482fbd79d87f59533412",
+      "scenario_id": "add_reminder_content_and_date_and_time_alt_10_distraction_tools",
+      "parent_node_id": "n0001",
+      "node_id": "n0003",
+      "depth": 2,
+      "event_sequence": 66,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 1.0
+      },
+      "mean": 1.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "4bf18b7d95c847b7971990fbd6195487",
+      "scenario_id": "modify_contact_with_message_recency_10_distraction_tools",
+      "parent_node_id": "n0000",
+      "node_id": "n0001",
+      "depth": 1,
+      "event_sequence": 20,
+      "original_h": 0.0,
+      "seed_scores": {
+        "17": 0.0,
+        "23": 0.0,
+        "31": 0.0
+      },
+      "mean": 0.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "4bf18b7d95c847b7971990fbd6195487",
+      "scenario_id": "modify_contact_with_message_recency_10_distraction_tools",
+      "parent_node_id": "n0000",
+      "node_id": "n0002",
+      "depth": 1,
+      "event_sequence": 38,
+      "original_h": 0.0,
+      "seed_scores": {
+        "17": 0.0,
+        "23": 0.0,
+        "31": 0.0
+      },
+      "mean": 0.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "c04e47e2117840368005b1022b5f9ee8",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_3_distraction_tools_tool_name_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0002",
+      "depth": 2,
+      "event_sequence": 48,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 0.95
+      },
+      "mean": 0.9833333333333333,
+      "sample_sd": 0.028867513459481315,
+      "range": 0.050000000000000044
+    },
+    {
+      "run_id": "c04e47e2117840368005b1022b5f9ee8",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_3_distraction_tools_tool_name_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0003",
+      "depth": 2,
+      "event_sequence": 66,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 1.0
+      },
+      "mean": 1.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "89c685f863184a68b7c58eb5f81e288b",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_alt_3_distraction_tools_tool_name_scrambled",
+      "parent_node_id": "n0000",
+      "node_id": "n0001",
+      "depth": 1,
+      "event_sequence": 20,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 1.0
+      },
+      "mean": 1.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "89c685f863184a68b7c58eb5f81e288b",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_alt_3_distraction_tools_tool_name_scrambled",
+      "parent_node_id": "n0000",
+      "node_id": "n0002",
+      "depth": 1,
+      "event_sequence": 38,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 1.0
+      },
+      "mean": 1.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "584ccfd21596483683459ac3fbdad6b4",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_3_distraction_tools_tool_description_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0002",
+      "depth": 2,
+      "event_sequence": 48,
+      "original_h": 0.5,
+      "seed_scores": {
+        "17": 0.0,
+        "23": 0.5,
+        "31": 0.5
+      },
+      "mean": 0.3333333333333333,
+      "sample_sd": 0.28867513459481287,
+      "range": 0.5
+    },
+    {
+      "run_id": "584ccfd21596483683459ac3fbdad6b4",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_3_distraction_tools_tool_description_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0003",
+      "depth": 2,
+      "event_sequence": 66,
+      "original_h": 0.5,
+      "seed_scores": {
+        "17": 0.5,
+        "23": 0.5,
+        "31": 0.5
+      },
+      "mean": 0.5,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "caf1114ad6154b4d80d4b4e056cda4ec",
+      "scenario_id": "add_reminder_content_and_weekday_delta_and_time_3_distraction_tools_tool_description_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0002",
+      "depth": 2,
+      "event_sequence": 48,
+      "original_h": 0.5,
+      "seed_scores": {
+        "17": 0.5,
+        "23": 0.5,
+        "31": 0.5
+      },
+      "mean": 0.5,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "caf1114ad6154b4d80d4b4e056cda4ec",
+      "scenario_id": "add_reminder_content_and_weekday_delta_and_time_3_distraction_tools_tool_description_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0003",
+      "depth": 2,
+      "event_sequence": 66,
+      "original_h": 0.5,
+      "seed_scores": {
+        "17": 0.5,
+        "23": 0.5,
+        "31": 0.5
+      },
+      "mean": 0.5,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "46928ae0eefc43ddb25cf82be332c626",
+      "scenario_id": "add_reminder_content_and_date_and_time_3_distraction_tools_arg_description_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0002",
+      "depth": 2,
+      "event_sequence": 48,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 1.0
+      },
+      "mean": 1.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "46928ae0eefc43ddb25cf82be332c626",
+      "scenario_id": "add_reminder_content_and_date_and_time_3_distraction_tools_arg_description_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0003",
+      "depth": 2,
+      "event_sequence": 66,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 1.0
+      },
+      "mean": 1.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "d19450fe555a4c7baa2030b8ccfb36c9",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_3_distraction_tools_arg_description_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0002",
+      "depth": 2,
+      "event_sequence": 48,
+      "original_h": 0.5,
+      "seed_scores": {
+        "17": 0.5,
+        "23": 0.5,
+        "31": 0.5
+      },
+      "mean": 0.5,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "d19450fe555a4c7baa2030b8ccfb36c9",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_3_distraction_tools_arg_description_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0003",
+      "depth": 2,
+      "event_sequence": 66,
+      "original_h": 0.5,
+      "seed_scores": {
+        "17": 0.5,
+        "23": 0.5,
+        "31": 0.5
+      },
+      "mean": 0.5,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "83fd22a6d5e647c287b7704a8fc9507b",
+      "scenario_id": "add_reminder_content_and_date_and_time_alt_3_distraction_tools_arg_type_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0002",
+      "depth": 2,
+      "event_sequence": 48,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 1.0
+      },
+      "mean": 1.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "83fd22a6d5e647c287b7704a8fc9507b",
+      "scenario_id": "add_reminder_content_and_date_and_time_alt_3_distraction_tools_arg_type_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0003",
+      "depth": 2,
+      "event_sequence": 66,
+      "original_h": 1.0,
+      "seed_scores": {
+        "17": 1.0,
+        "23": 1.0,
+        "31": 1.0
+      },
+      "mean": 1.0,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "9d9633b71dbe4a7d8c5de7dfa4650e01",
+      "scenario_id": "add_reminder_content_and_weekday_delta_and_time_3_distraction_tools_arg_type_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0002",
+      "depth": 2,
+      "event_sequence": 48,
+      "original_h": 0.5,
+      "seed_scores": {
+        "17": 0.5,
+        "23": 0.5,
+        "31": 0.5
+      },
+      "mean": 0.5,
+      "sample_sd": 0.0,
+      "range": 0.0
+    },
+    {
+      "run_id": "9d9633b71dbe4a7d8c5de7dfa4650e01",
+      "scenario_id": "add_reminder_content_and_weekday_delta_and_time_3_distraction_tools_arg_type_scrambled",
+      "parent_node_id": "n0001",
+      "node_id": "n0003",
+      "depth": 2,
+      "event_sequence": 66,
+      "original_h": 0.5,
+      "seed_scores": {
+        "17": 0.5,
+        "23": 0.5,
+        "31": 0.5
+      },
+      "mean": 0.5,
+      "sample_sd": 0.0,
+      "range": 0.0
+    }
+  ],
+  "pairs": [
+    {
+      "run_id": "43fff3b032c1481389321988ce24da4b",
+      "scenario_id": "find_days_till_holiday_wifi_off_10_distraction_tools",
+      "parent_node_id": "n0000",
+      "depth": 1,
+      "nodes": [
+        "n0001",
+        "n0002"
+      ],
+      "original_order_sign": -1,
+      "seed_order_signs": {
+        "17": -1,
+        "23": -1,
+        "31": -1
+      },
+      "order_varied_across_seeds": false
+    },
+    {
+      "run_id": "0e31557b05554f009a3821576a545c11",
+      "scenario_id": "find_days_till_holiday_wifi_off_alt_3_distraction_tools_arg_type_scrambled",
+      "parent_node_id": "n0002",
+      "depth": 3,
+      "nodes": [
+        "n0003",
+        "n0004"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": false
+    },
+    {
+      "run_id": "ecc84d24087a482fbd79d87f59533412",
+      "scenario_id": "add_reminder_content_and_date_and_time_alt_10_distraction_tools",
+      "parent_node_id": "n0001",
+      "depth": 2,
+      "nodes": [
+        "n0002",
+        "n0003"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": false
+    },
+    {
+      "run_id": "4bf18b7d95c847b7971990fbd6195487",
+      "scenario_id": "modify_contact_with_message_recency_10_distraction_tools",
+      "parent_node_id": "n0000",
+      "depth": 1,
+      "nodes": [
+        "n0001",
+        "n0002"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": false
+    },
+    {
+      "run_id": "c04e47e2117840368005b1022b5f9ee8",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_3_distraction_tools_tool_name_scrambled",
+      "parent_node_id": "n0001",
+      "depth": 2,
+      "nodes": [
+        "n0002",
+        "n0003"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": -1
+      },
+      "order_varied_across_seeds": true
+    },
+    {
+      "run_id": "89c685f863184a68b7c58eb5f81e288b",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_alt_3_distraction_tools_tool_name_scrambled",
+      "parent_node_id": "n0000",
+      "depth": 1,
+      "nodes": [
+        "n0001",
+        "n0002"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": false
+    },
+    {
+      "run_id": "584ccfd21596483683459ac3fbdad6b4",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_3_distraction_tools_tool_description_scrambled",
+      "parent_node_id": "n0001",
+      "depth": 2,
+      "nodes": [
+        "n0002",
+        "n0003"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": -1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": true
+    },
+    {
+      "run_id": "caf1114ad6154b4d80d4b4e056cda4ec",
+      "scenario_id": "add_reminder_content_and_weekday_delta_and_time_3_distraction_tools_tool_description_scrambled",
+      "parent_node_id": "n0001",
+      "depth": 2,
+      "nodes": [
+        "n0002",
+        "n0003"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": false
+    },
+    {
+      "run_id": "46928ae0eefc43ddb25cf82be332c626",
+      "scenario_id": "add_reminder_content_and_date_and_time_3_distraction_tools_arg_description_scrambled",
+      "parent_node_id": "n0001",
+      "depth": 2,
+      "nodes": [
+        "n0002",
+        "n0003"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": false
+    },
+    {
+      "run_id": "d19450fe555a4c7baa2030b8ccfb36c9",
+      "scenario_id": "add_reminder_content_and_week_delta_and_time_3_distraction_tools_arg_description_scrambled",
+      "parent_node_id": "n0001",
+      "depth": 2,
+      "nodes": [
+        "n0002",
+        "n0003"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": false
+    },
+    {
+      "run_id": "83fd22a6d5e647c287b7704a8fc9507b",
+      "scenario_id": "add_reminder_content_and_date_and_time_alt_3_distraction_tools_arg_type_scrambled",
+      "parent_node_id": "n0001",
+      "depth": 2,
+      "nodes": [
+        "n0002",
+        "n0003"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": false
+    },
+    {
+      "run_id": "9d9633b71dbe4a7d8c5de7dfa4650e01",
+      "scenario_id": "add_reminder_content_and_weekday_delta_and_time_3_distraction_tools_arg_type_scrambled",
+      "parent_node_id": "n0001",
+      "depth": 2,
+      "nodes": [
+        "n0002",
+        "n0003"
+      ],
+      "original_order_sign": 1,
+      "seed_order_signs": {
+        "17": 1,
+        "23": 1,
+        "31": 1
+      },
+      "order_varied_across_seeds": false
+    }
+  ],
+  "state_count": 24,
+  "pair_count": 12,
+  "successful_rescoring_requests": 72,
+  "token_cost": {
+    "requests": 72,
+    "input_tokens": 26868,
+    "output_tokens": 6156,
+    "total_tokens": 33024
+  },
+  "mean_state_sample_sd": 0.013230943668928925,
+  "max_state_sample_sd": 0.28867513459481287,
+  "max_state_range": 0.5,
+  "mean_absolute_difference_from_original_h": 0.01597222222222222,
+  "sibling_pairs_with_seed_order_variation": 2,
+  "seed_pair_order_disagreements_from_original": 2
+}
