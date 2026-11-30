@@ -1,0 +1,3518 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP-09-fixed-candidate-multiseed",
+  "task": {
+    "scenario_id": "add_reminder_content_and_date_and_time",
+    "task_text": "Remind me to buy chocolate milk 3/22/2024 5PM",
+    "task_version": "0.0.1",
+    "task_source": "apple-aiml-research/ToolSandbox@c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+    "task_instance_id": "add_reminder_content_and_date_and_time",
+    "template_id": "toolsandbox.official_scenario",
+    "metadata": {
+      "environment": "toolsandbox",
+      "upstream_repository": "https://github.com/apple-aiml-research/ToolSandbox",
+      "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+      "upstream_version": "0.0.1",
+      "scenario_id": "add_reminder_content_and_date_and_time",
+      "scenario_seed": 0,
+      "scenario_subset": "exp09-fixed-12-subset",
+      "scenario_categories": [
+        "CANONICALIZATION",
+        "MULTIPLE_TOOL_CALL",
+        "NO_DISTRACTION_TOOLS",
+        "SINGLE_USER_TURN"
+      ],
+      "tool_allow_list_order": [
+        "add_reminder",
+        "end_conversation",
+        "datetime_info_to_timestamp"
+      ],
+      "agent_tool_names": [
+        "add_reminder",
+        "datetime_info_to_timestamp"
+      ],
+      "worker_protocol_version": 1,
+      "worker_python": "3.11.16",
+      "evaluator_source": "tool_sandbox/common/evaluation.py"
+    }
+  },
+  "model": {
+    "alias": "route-a1-qwen3-vl-8b",
+    "base_url": "http://127.0.0.1:18028/v1",
+    "temperature": 0.7,
+    "max_output_tokens_per_request": 512,
+    "candidate_method": "independent",
+    "candidate_gate": "schema_only",
+    "finish_policy": "original"
+  },
+  "tool_definition": [
+    {
+      "type": "function",
+      "function": {
+        "name": "add_reminder",
+        "description": "Add a reminder",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "type": "string",
+              "description": "Content of the reminder"
+            },
+            "reminder_timestamp": {
+              "type": "number",
+              "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+            },
+            "latitude": {
+              "type": "number",
+              "description": "Optional. Latitude of the location associated with this reminder"
+            },
+            "longitude": {
+              "type": "number",
+              "description": "Optional. Longitude of the location associated with this reminder"
+            }
+          },
+          "required": [
+            "content",
+            "reminder_timestamp"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "datetime_info_to_timestamp",
+        "description": "Convert  date time information to POSIX timestamp",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "year": {
+              "type": "integer",
+              "description": "Year of timestamp"
+            },
+            "month": {
+              "type": "integer",
+              "description": "Month of timestamp"
+            },
+            "day": {
+              "type": "integer",
+              "description": "Day of timestamp"
+            },
+            "hour": {
+              "type": "integer",
+              "description": "Hour of timestamp in 24hr format"
+            },
+            "minute": {
+              "type": "integer",
+              "description": "Minute of timestamp"
+            },
+            "second": {
+              "type": "integer",
+              "description": "Second of timestamp"
+            }
+          },
+          "required": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second"
+          ]
+        }
+      }
+    }
+  ],
+  "prompt_versions": {
+    "candidate": "agent_eval.workflow._SEARCH_SYSTEM_PROMPT",
+    "value": "agent_eval.workflow._HEURISTIC_SYSTEM_PROMPT",
+    "candidate_prompt": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。",
+    "value_prompt": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+  },
+  "seed": 47,
+  "tool_sandbox_scenario_seed": 0,
+  "tool_sandbox_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "planner": {
+    "algorithm_family": "tot_bfs",
+    "widths": {
+      "greedy": 1,
+      "beam": 2
+    },
+    "branch_factor": 3,
+    "max_depth": 4
+  },
+  "budget_per_policy": {
+    "tokens": 64000,
+    "llm_requests": 48,
+    "tool_executions": 32
+  },
+  "physical_build_cost": {
+    "completion_requests": 12,
+    "preflight_requests": 12,
+    "known_input_tokens": 6318,
+    "known_output_tokens": 582,
+    "known_tokens": 6900,
+    "unknown_token_requests": 0,
+    "tool_executions": 2,
+    "tool_adapter_attempts": 2,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 5,
+    "evaluations": 2
+  },
+  "nodes": [
+    {
+      "node_id": "root",
+      "parent_id": null,
+      "depth": 0,
+      "creation_index": 0,
+      "status": "root",
+      "action": null,
+      "observation": null,
+      "finish": false,
+      "score": null,
+      "rationale": null,
+      "value_request": null,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0001",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 16
+        }
+      },
+      "children": [
+        "n72d4971f0f7c665a"
+      ],
+      "available_by": [],
+      "scored_by": []
+    },
+    {
+      "node_id": "n72d4971f0f7c665a",
+      "parent_id": "root",
+      "depth": 1,
+      "creation_index": 1,
+      "status": "scored",
+      "action": {
+        "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+        "tool_name": "datetime_info_to_timestamp",
+        "arguments": {
+          "year": 2024,
+          "month": 3,
+          "day": 22,
+          "hour": 17,
+          "minute": 0,
+          "second": 0
+        },
+        "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+      },
+      "observation": {
+        "content": "1711098000.0",
+        "tool_trace": [
+          "{\"tool_name\": \"datetime_info_to_timestamp\", \"arguments\": {\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}, \"result\": 1711098000.0}"
+        ],
+        "tool_call_exception": null
+      },
+      "finish": false,
+      "score": 0.5,
+      "rationale": "The assistant has correctly parsed the datetime into a timestamp (1711098000.0), which is a necessary step for setting a reminder. However, no actual reminder has been set or confirmed, so the task is only partially completed.",
+      "value_request": {
+        "node_id": "n72d4971f0f7c665a",
+        "seed": 15969628,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Remind me to buy chocolate milk 3/22/2024 5PM\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Remind me to buy chocolate milk 3/22/2024 5PM\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"function\":{\"arguments\":\"{\\\"year\\\": 2024, \\\"month\\\": 3, \\\"day\\\": 22, \\\"hour\\\": 17, \\\"minute\\\": 0, \\\"second\\\": 0}\",\"name\":\"datetime_info_to_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"role\":\"tool\",\"name\":\"datetime_info_to_timestamp\",\"content\":\"1711098000.0\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"The assistant has correctly parsed the datetime into a timestamp (1711098000.0), which is a necessary step for setting a reminder. However, no actual reminder has been set or confirmed, so the task is only partially completed.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 285,
+            "output_tokens": 71,
+            "total_tokens": 356,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+              "function": {
+                "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                "name": "datetime_info_to_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "role": "tool",
+          "name": "datetime_info_to_timestamp",
+          "content": "1711098000.0"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0002",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+                "function": {
+                  "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                  "name": "datetime_info_to_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "role": "tool",
+            "name": "datetime_info_to_timestamp",
+            "content": "1711098000.0"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 18
+        }
+      },
+      "children": [
+        "n3d770bed14e3993f"
+      ],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "node_id": "n3d770bed14e3993f",
+      "parent_id": "n72d4971f0f7c665a",
+      "depth": 2,
+      "creation_index": 2,
+      "status": "scored",
+      "action": {
+        "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+        "tool_name": "add_reminder",
+        "arguments": {
+          "content": "Buy chocolate milk",
+          "reminder_timestamp": 1711098000.0
+        },
+        "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+      },
+      "observation": {
+        "content": "'1ad832f4-031b-44b2-8451-f9563130e271'",
+        "tool_trace": [
+          "{\"tool_name\": \"add_reminder\", \"arguments\": {\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0, \"latitude\": null, \"longitude\": null}, \"result\": \"1ad832f4-031b-44b2-8451-f9563130e271\"}"
+        ],
+        "tool_call_exception": null
+      },
+      "finish": false,
+      "score": 1.0,
+      "rationale": "The task has been fully executed: the user's request to remind them to buy chocolate milk on 3/22/2024 at 5PM was processed by converting the date/time to a timestamp and adding a reminder with that timestamp. The tool call history confirms the reminder was successfully created.",
+      "value_request": {
+        "node_id": "n3d770bed14e3993f",
+        "seed": 761163819,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Remind me to buy chocolate milk 3/22/2024 5PM\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Remind me to buy chocolate milk 3/22/2024 5PM\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"function\":{\"arguments\":\"{\\\"year\\\": 2024, \\\"month\\\": 3, \\\"day\\\": 22, \\\"hour\\\": 17, \\\"minute\\\": 0, \\\"second\\\": 0}\",\"name\":\"datetime_info_to_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"role\":\"tool\",\"name\":\"datetime_info_to_timestamp\",\"content\":\"1711098000.0\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"function\":{\"arguments\":\"{\\\"content\\\": \\\"Buy chocolate milk\\\", \\\"reminder_timestamp\\\": 1711098000.0}\",\"name\":\"add_reminder\"},\"type\":\"function\"}]},{\"tool_call_id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"role\":\"tool\",\"name\":\"add_reminder\",\"content\":\"'1ad832f4-031b-44b2-8451-f9563130e271'\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task has been fully executed: the user's request to remind them to buy chocolate milk on 3/22/2024 at 5PM was processed by converting the date/time to a timestamp and adding a reminder with that timestamp. The tool call history confirms the reminder was successfully created.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 437,
+            "output_tokens": 80,
+            "total_tokens": 517,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+              "function": {
+                "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                "name": "datetime_info_to_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "role": "tool",
+          "name": "datetime_info_to_timestamp",
+          "content": "1711098000.0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+              "function": {
+                "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                "name": "add_reminder"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+          "role": "tool",
+          "name": "add_reminder",
+          "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0003",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+                "function": {
+                  "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                  "name": "datetime_info_to_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "role": "tool",
+            "name": "datetime_info_to_timestamp",
+            "content": "1711098000.0"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+                "function": {
+                  "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                  "name": "add_reminder"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+            "role": "tool",
+            "name": "add_reminder",
+            "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 20
+        }
+      },
+      "children": [
+        "n21aefb16c828fbb4"
+      ],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "node_id": "n21aefb16c828fbb4",
+      "parent_id": "n3d770bed14e3993f",
+      "depth": 2,
+      "creation_index": 3,
+      "status": "finished",
+      "action": null,
+      "observation": null,
+      "finish": true,
+      "score": 1.0,
+      "rationale": "The task has been fully completed as evidenced by the assistant's final message confirming the reminder was set for the specified date and time. All necessary tool calls were executed successfully, and no further actions are required.",
+      "value_request": {
+        "node_id": "n21aefb16c828fbb4",
+        "seed": 2102251978,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Remind me to buy chocolate milk 3/22/2024 5PM\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Remind me to buy chocolate milk 3/22/2024 5PM\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"function\":{\"arguments\":\"{\\\"year\\\": 2024, \\\"month\\\": 3, \\\"day\\\": 22, \\\"hour\\\": 17, \\\"minute\\\": 0, \\\"second\\\": 0}\",\"name\":\"datetime_info_to_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"role\":\"tool\",\"name\":\"datetime_info_to_timestamp\",\"content\":\"1711098000.0\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"function\":{\"arguments\":\"{\\\"content\\\": \\\"Buy chocolate milk\\\", \\\"reminder_timestamp\\\": 1711098000.0}\",\"name\":\"add_reminder\"},\"type\":\"function\"}]},{\"tool_call_id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"role\":\"tool\",\"name\":\"add_reminder\",\"content\":\"'1ad832f4-031b-44b2-8451-f9563130e271'\"},{\"role\":\"assistant\",\"content\":\"Reminder set: Buy chocolate milk at 5:00 PM on 3/22/2024.\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task has been fully completed as evidenced by the assistant's final message confirming the reminder was set for the specified date and time. All necessary tool calls were executed successfully, and no further actions are required.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 469,
+            "output_tokens": 59,
+            "total_tokens": 528,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+              "function": {
+                "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                "name": "datetime_info_to_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "role": "tool",
+          "name": "datetime_info_to_timestamp",
+          "content": "1711098000.0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+              "function": {
+                "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                "name": "add_reminder"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+          "role": "tool",
+          "name": "add_reminder",
+          "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+        },
+        {
+          "role": "assistant",
+          "content": "Reminder set: Buy chocolate milk at 5:00 PM on 3/22/2024."
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0004",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+                "function": {
+                  "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                  "name": "datetime_info_to_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "role": "tool",
+            "name": "datetime_info_to_timestamp",
+            "content": "1711098000.0"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+                "function": {
+                  "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                  "name": "add_reminder"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+            "role": "tool",
+            "name": "add_reminder",
+            "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+          },
+          {
+            "role": "assistant",
+            "content": "Reminder set: Buy chocolate milk at 5:00 PM on 3/22/2024."
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 21
+        }
+      },
+      "children": [],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    }
+  ],
+  "candidate_responses": [
+    {
+      "candidate_id": "root:slot0",
+      "parent_id": "root",
+      "slot": 0,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "type": "function",
+            "name": "datetime_info_to_timestamp",
+            "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 486,
+          "output_tokens": 57,
+          "total_tokens": 543,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "root:slot0",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "type": "function",
+          "name": "datetime_info_to_timestamp",
+          "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+        },
+        "action": {
+          "call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "name": "datetime_info_to_timestamp",
+          "arguments": {
+            "year": 2024,
+            "month": 3,
+            "day": 22,
+            "hour": 17,
+            "minute": 0,
+            "second": 0
+          },
+          "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "action": {
+        "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+        "tool_name": "datetime_info_to_timestamp",
+        "arguments": {
+          "year": 2024,
+          "month": 3,
+          "day": 22,
+          "hour": 17,
+          "minute": 0,
+          "second": 0
+        },
+        "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+      },
+      "observation": {
+        "content": "1711098000.0",
+        "tool_trace": [
+          "{\"tool_name\": \"datetime_info_to_timestamp\", \"arguments\": {\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}, \"result\": 1711098000.0}"
+        ],
+        "tool_call_exception": null
+      },
+      "executed": true,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "tool_budget_consumed_by": [
+        "beam",
+        "greedy"
+      ],
+      "node_id": "n72d4971f0f7c665a",
+      "environment_before": {
+        "branch_id": "b0002",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 16
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0002",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+                "function": {
+                  "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                  "name": "datetime_info_to_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "role": "tool",
+            "name": "datetime_info_to_timestamp",
+            "content": "1711098000.0"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 18
+        }
+      },
+      "score": 0.5,
+      "rationale": "The assistant has correctly parsed the datetime into a timestamp (1711098000.0), which is a necessary step for setting a reminder. However, no actual reminder has been set or confirmed, so the task is only partially completed.",
+      "value_request": {
+        "node_id": "n72d4971f0f7c665a",
+        "seed": 15969628,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Remind me to buy chocolate milk 3/22/2024 5PM\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Remind me to buy chocolate milk 3/22/2024 5PM\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"function\":{\"arguments\":\"{\\\"year\\\": 2024, \\\"month\\\": 3, \\\"day\\\": 22, \\\"hour\\\": 17, \\\"minute\\\": 0, \\\"second\\\": 0}\",\"name\":\"datetime_info_to_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"role\":\"tool\",\"name\":\"datetime_info_to_timestamp\",\"content\":\"1711098000.0\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"The assistant has correctly parsed the datetime into a timestamp (1711098000.0), which is a necessary step for setting a reminder. However, no actual reminder has been set or confirmed, so the task is only partially completed.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 285,
+            "output_tokens": 71,
+            "total_tokens": 356,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "root:slot1",
+      "parent_id": "root",
+      "slot": 1,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "OoBTTgzJtCBGKcmdIEjCgD390tPy3m1I",
+            "type": "function",
+            "name": "datetime_info_to_timestamp",
+            "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 486,
+          "output_tokens": 57,
+          "total_tokens": 543,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "root:slot1",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "OoBTTgzJtCBGKcmdIEjCgD390tPy3m1I",
+          "type": "function",
+          "name": "datetime_info_to_timestamp",
+          "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+        },
+        "action": {
+          "call_id": "OoBTTgzJtCBGKcmdIEjCgD390tPy3m1I",
+          "name": "datetime_info_to_timestamp",
+          "arguments": {
+            "year": 2024,
+            "month": 3,
+            "day": 22,
+            "hour": 17,
+            "minute": 0,
+            "second": 0
+          },
+          "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "datetime_info_to_timestamp\u0000{\"day\":22,\"hour\":17,\"minute\":0,\"month\":3,\"second\":0,\"year\":2024}"
+    },
+    {
+      "candidate_id": "root:slot2",
+      "parent_id": "root",
+      "slot": 2,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "YH5O8JhKyMBJ9WozhF6mqF5CaVPhqRh6",
+            "type": "function",
+            "name": "datetime_info_to_timestamp",
+            "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 486,
+          "output_tokens": 57,
+          "total_tokens": 543,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "root:slot2",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "YH5O8JhKyMBJ9WozhF6mqF5CaVPhqRh6",
+          "type": "function",
+          "name": "datetime_info_to_timestamp",
+          "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+        },
+        "action": {
+          "call_id": "YH5O8JhKyMBJ9WozhF6mqF5CaVPhqRh6",
+          "name": "datetime_info_to_timestamp",
+          "arguments": {
+            "year": 2024,
+            "month": 3,
+            "day": 22,
+            "hour": 17,
+            "minute": 0,
+            "second": 0
+          },
+          "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "datetime_info_to_timestamp\u0000{\"day\":22,\"hour\":17,\"minute\":0,\"month\":3,\"second\":0,\"year\":2024}"
+    },
+    {
+      "candidate_id": "n72d4971f0f7c665a:slot0",
+      "parent_id": "n72d4971f0f7c665a",
+      "slot": 0,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+            "type": "function",
+            "name": "add_reminder",
+            "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 568,
+          "output_tokens": 41,
+          "total_tokens": 609,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n72d4971f0f7c665a:slot0",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+          "type": "function",
+          "name": "add_reminder",
+          "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+        },
+        "action": {
+          "call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+          "name": "add_reminder",
+          "arguments": {
+            "content": "Buy chocolate milk",
+            "reminder_timestamp": 1711098000.0
+          },
+          "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "action": {
+        "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+        "tool_name": "add_reminder",
+        "arguments": {
+          "content": "Buy chocolate milk",
+          "reminder_timestamp": 1711098000.0
+        },
+        "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+      },
+      "observation": {
+        "content": "'1ad832f4-031b-44b2-8451-f9563130e271'",
+        "tool_trace": [
+          "{\"tool_name\": \"add_reminder\", \"arguments\": {\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0, \"latitude\": null, \"longitude\": null}, \"result\": \"1ad832f4-031b-44b2-8451-f9563130e271\"}"
+        ],
+        "tool_call_exception": null
+      },
+      "executed": true,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "tool_budget_consumed_by": [
+        "beam",
+        "greedy"
+      ],
+      "node_id": "n3d770bed14e3993f",
+      "environment_before": {
+        "branch_id": "b0003",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+                "function": {
+                  "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                  "name": "datetime_info_to_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "role": "tool",
+            "name": "datetime_info_to_timestamp",
+            "content": "1711098000.0"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 18
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0003",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+                "function": {
+                  "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                  "name": "datetime_info_to_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "role": "tool",
+            "name": "datetime_info_to_timestamp",
+            "content": "1711098000.0"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+                "function": {
+                  "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                  "name": "add_reminder"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+            "role": "tool",
+            "name": "add_reminder",
+            "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 20
+        }
+      },
+      "score": 1.0,
+      "rationale": "The task has been fully executed: the user's request to remind them to buy chocolate milk on 3/22/2024 at 5PM was processed by converting the date/time to a timestamp and adding a reminder with that timestamp. The tool call history confirms the reminder was successfully created.",
+      "value_request": {
+        "node_id": "n3d770bed14e3993f",
+        "seed": 761163819,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Remind me to buy chocolate milk 3/22/2024 5PM\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Remind me to buy chocolate milk 3/22/2024 5PM\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"function\":{\"arguments\":\"{\\\"year\\\": 2024, \\\"month\\\": 3, \\\"day\\\": 22, \\\"hour\\\": 17, \\\"minute\\\": 0, \\\"second\\\": 0}\",\"name\":\"datetime_info_to_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"role\":\"tool\",\"name\":\"datetime_info_to_timestamp\",\"content\":\"1711098000.0\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"function\":{\"arguments\":\"{\\\"content\\\": \\\"Buy chocolate milk\\\", \\\"reminder_timestamp\\\": 1711098000.0}\",\"name\":\"add_reminder\"},\"type\":\"function\"}]},{\"tool_call_id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"role\":\"tool\",\"name\":\"add_reminder\",\"content\":\"'1ad832f4-031b-44b2-8451-f9563130e271'\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task has been fully executed: the user's request to remind them to buy chocolate milk on 3/22/2024 at 5PM was processed by converting the date/time to a timestamp and adding a reminder with that timestamp. The tool call history confirms the reminder was successfully created.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 437,
+            "output_tokens": 80,
+            "total_tokens": 517,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "n72d4971f0f7c665a:slot1",
+      "parent_id": "n72d4971f0f7c665a",
+      "slot": 1,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "jzYlf27epzpWOkZWCuaodc2NOqinlhgr",
+            "type": "function",
+            "name": "add_reminder",
+            "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 568,
+          "output_tokens": 41,
+          "total_tokens": 609,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n72d4971f0f7c665a:slot1",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "jzYlf27epzpWOkZWCuaodc2NOqinlhgr",
+          "type": "function",
+          "name": "add_reminder",
+          "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+        },
+        "action": {
+          "call_id": "jzYlf27epzpWOkZWCuaodc2NOqinlhgr",
+          "name": "add_reminder",
+          "arguments": {
+            "content": "Buy chocolate milk",
+            "reminder_timestamp": 1711098000.0
+          },
+          "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "add_reminder\u0000{\"content\":\"Buy chocolate milk\",\"reminder_timestamp\":1711098000.0}"
+    },
+    {
+      "candidate_id": "n72d4971f0f7c665a:slot2",
+      "parent_id": "n72d4971f0f7c665a",
+      "slot": 2,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "en4NWApACUleu8i2UOuDnfTdHzHVwqgm",
+            "type": "function",
+            "name": "add_reminder",
+            "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 568,
+          "output_tokens": 41,
+          "total_tokens": 609,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n72d4971f0f7c665a:slot2",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "en4NWApACUleu8i2UOuDnfTdHzHVwqgm",
+          "type": "function",
+          "name": "add_reminder",
+          "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+        },
+        "action": {
+          "call_id": "en4NWApACUleu8i2UOuDnfTdHzHVwqgm",
+          "name": "add_reminder",
+          "arguments": {
+            "content": "Buy chocolate milk",
+            "reminder_timestamp": 1711098000.0
+          },
+          "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "add_reminder\u0000{\"content\":\"Buy chocolate milk\",\"reminder_timestamp\":1711098000.0}"
+    },
+    {
+      "candidate_id": "n3d770bed14e3993f:slot0",
+      "parent_id": "n3d770bed14e3993f",
+      "slot": 0,
+      "response": {
+        "content": "Reminder set: Buy chocolate milk at 5:00 PM on 3/22/2024.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 655,
+          "output_tokens": 26,
+          "total_tokens": 681,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n3d770bed14e3993f:slot0",
+        "finish": true,
+        "content": "Reminder set: Buy chocolate milk at 5:00 PM on 3/22/2024.",
+        "arguments_valid": true,
+        "call": null,
+        "action": null
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "node_id": "n21aefb16c828fbb4",
+      "action": null,
+      "observation": null,
+      "environment_before": {
+        "branch_id": "b0004",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+                "function": {
+                  "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                  "name": "datetime_info_to_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "role": "tool",
+            "name": "datetime_info_to_timestamp",
+            "content": "1711098000.0"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+                "function": {
+                  "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                  "name": "add_reminder"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+            "role": "tool",
+            "name": "add_reminder",
+            "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 20
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0004",
+        "scenario_id": "add_reminder_content_and_date_and_time",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+                "function": {
+                  "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                  "name": "datetime_info_to_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "role": "tool",
+            "name": "datetime_info_to_timestamp",
+            "content": "1711098000.0"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+                "function": {
+                  "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                  "name": "add_reminder"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+            "role": "tool",
+            "name": "add_reminder",
+            "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+          },
+          {
+            "role": "assistant",
+            "content": "Reminder set: Buy chocolate milk at 5:00 PM on 3/22/2024."
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 21
+        }
+      },
+      "executed": false,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "score": 1.0,
+      "rationale": "The task has been fully completed as evidenced by the assistant's final message confirming the reminder was set for the specified date and time. All necessary tool calls were executed successfully, and no further actions are required.",
+      "value_request": {
+        "node_id": "n21aefb16c828fbb4",
+        "seed": 2102251978,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Remind me to buy chocolate milk 3/22/2024 5PM\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Remind me to buy chocolate milk 3/22/2024 5PM\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"function\":{\"arguments\":\"{\\\"year\\\": 2024, \\\"month\\\": 3, \\\"day\\\": 22, \\\"hour\\\": 17, \\\"minute\\\": 0, \\\"second\\\": 0}\",\"name\":\"datetime_info_to_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"role\":\"tool\",\"name\":\"datetime_info_to_timestamp\",\"content\":\"1711098000.0\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"function\":{\"arguments\":\"{\\\"content\\\": \\\"Buy chocolate milk\\\", \\\"reminder_timestamp\\\": 1711098000.0}\",\"name\":\"add_reminder\"},\"type\":\"function\"}]},{\"tool_call_id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"role\":\"tool\",\"name\":\"add_reminder\",\"content\":\"'1ad832f4-031b-44b2-8451-f9563130e271'\"},{\"role\":\"assistant\",\"content\":\"Reminder set: Buy chocolate milk at 5:00 PM on 3/22/2024.\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task has been fully completed as evidenced by the assistant's final message confirming the reminder was set for the specified date and time. All necessary tool calls were executed successfully, and no further actions are required.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 469,
+            "output_tokens": 59,
+            "total_tokens": 528,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "n3d770bed14e3993f:slot1",
+      "parent_id": "n3d770bed14e3993f",
+      "slot": 1,
+      "response": {
+        "content": "Reminder set: Buy chocolate milk on 3/22/2024 at 5:00 PM.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 655,
+          "output_tokens": 26,
+          "total_tokens": 681,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n3d770bed14e3993f:slot1",
+        "finish": true,
+        "content": "Reminder set: Buy chocolate milk on 3/22/2024 at 5:00 PM.",
+        "arguments_valid": true,
+        "call": null,
+        "action": null
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "finish"
+    },
+    {
+      "candidate_id": "n3d770bed14e3993f:slot2",
+      "parent_id": "n3d770bed14e3993f",
+      "slot": 2,
+      "response": {
+        "content": "Reminder set: Buy chocolate milk on 3/22/2024 at 5:00 PM.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 655,
+          "output_tokens": 26,
+          "total_tokens": 681,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n3d770bed14e3993f:slot2",
+        "finish": true,
+        "content": "Reminder set: Buy chocolate milk on 3/22/2024 at 5:00 PM.",
+        "arguments_valid": true,
+        "call": null,
+        "action": null
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "finish"
+    }
+  ],
+  "model_requests": [
+    {
+      "request_index": 1,
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 977479239,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "add_reminder",
+            "description": "Add a reminder",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Content of the reminder"
+                },
+                "reminder_timestamp": {
+                  "type": "number",
+                  "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "Optional. Latitude of the location associated with this reminder"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "Optional. Longitude of the location associated with this reminder"
+                }
+              },
+              "required": [
+                "content",
+                "reminder_timestamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "datetime_info_to_timestamp",
+            "description": "Convert  date time information to POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "description": "Year of timestamp"
+                },
+                "month": {
+                  "type": "integer",
+                  "description": "Month of timestamp"
+                },
+                "day": {
+                  "type": "integer",
+                  "description": "Day of timestamp"
+                },
+                "hour": {
+                  "type": "integer",
+                  "description": "Hour of timestamp in 24hr format"
+                },
+                "minute": {
+                  "type": "integer",
+                  "description": "Minute of timestamp"
+                },
+                "second": {
+                  "type": "integer",
+                  "description": "Second of timestamp"
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "day",
+                "hour",
+                "minute",
+                "second"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 486,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+            "type": "function",
+            "name": "datetime_info_to_timestamp",
+            "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 486,
+          "output_tokens": 57,
+          "total_tokens": 543,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 2,
+      "node_id": "n72d4971f0f7c665a",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 15969628,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"Remind me to buy chocolate milk 3/22/2024 5PM\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Remind me to buy chocolate milk 3/22/2024 5PM\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"function\":{\"arguments\":\"{\\\"year\\\": 2024, \\\"month\\\": 3, \\\"day\\\": 22, \\\"hour\\\": 17, \\\"minute\\\": 0, \\\"second\\\": 0}\",\"name\":\"datetime_info_to_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"role\":\"tool\",\"name\":\"datetime_info_to_timestamp\",\"content\":\"1711098000.0\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 285,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"The assistant has correctly parsed the datetime into a timestamp (1711098000.0), which is a necessary step for setting a reminder. However, no actual reminder has been set or confirmed, so the task is only partially completed.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 285,
+          "output_tokens": 71,
+          "total_tokens": 356,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 3,
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 887075873,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "add_reminder",
+            "description": "Add a reminder",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Content of the reminder"
+                },
+                "reminder_timestamp": {
+                  "type": "number",
+                  "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "Optional. Latitude of the location associated with this reminder"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "Optional. Longitude of the location associated with this reminder"
+                }
+              },
+              "required": [
+                "content",
+                "reminder_timestamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "datetime_info_to_timestamp",
+            "description": "Convert  date time information to POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "description": "Year of timestamp"
+                },
+                "month": {
+                  "type": "integer",
+                  "description": "Month of timestamp"
+                },
+                "day": {
+                  "type": "integer",
+                  "description": "Day of timestamp"
+                },
+                "hour": {
+                  "type": "integer",
+                  "description": "Hour of timestamp in 24hr format"
+                },
+                "minute": {
+                  "type": "integer",
+                  "description": "Minute of timestamp"
+                },
+                "second": {
+                  "type": "integer",
+                  "description": "Second of timestamp"
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "day",
+                "hour",
+                "minute",
+                "second"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 486,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "OoBTTgzJtCBGKcmdIEjCgD390tPy3m1I",
+            "type": "function",
+            "name": "datetime_info_to_timestamp",
+            "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 486,
+          "output_tokens": 57,
+          "total_tokens": 543,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 4,
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 2,
+      "seed": 1745139536,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "add_reminder",
+            "description": "Add a reminder",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Content of the reminder"
+                },
+                "reminder_timestamp": {
+                  "type": "number",
+                  "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "Optional. Latitude of the location associated with this reminder"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "Optional. Longitude of the location associated with this reminder"
+                }
+              },
+              "required": [
+                "content",
+                "reminder_timestamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "datetime_info_to_timestamp",
+            "description": "Convert  date time information to POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "description": "Year of timestamp"
+                },
+                "month": {
+                  "type": "integer",
+                  "description": "Month of timestamp"
+                },
+                "day": {
+                  "type": "integer",
+                  "description": "Day of timestamp"
+                },
+                "hour": {
+                  "type": "integer",
+                  "description": "Hour of timestamp in 24hr format"
+                },
+                "minute": {
+                  "type": "integer",
+                  "description": "Minute of timestamp"
+                },
+                "second": {
+                  "type": "integer",
+                  "description": "Second of timestamp"
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "day",
+                "hour",
+                "minute",
+                "second"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 486,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "YH5O8JhKyMBJ9WozhF6mqF5CaVPhqRh6",
+            "type": "function",
+            "name": "datetime_info_to_timestamp",
+            "arguments_raw": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 486,
+          "output_tokens": 57,
+          "total_tokens": 543,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 5,
+      "node_id": "n72d4971f0f7c665a",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 707896972,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+              "function": {
+                "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                "name": "datetime_info_to_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "role": "tool",
+          "name": "datetime_info_to_timestamp",
+          "content": "1711098000.0"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "add_reminder",
+            "description": "Add a reminder",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Content of the reminder"
+                },
+                "reminder_timestamp": {
+                  "type": "number",
+                  "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "Optional. Latitude of the location associated with this reminder"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "Optional. Longitude of the location associated with this reminder"
+                }
+              },
+              "required": [
+                "content",
+                "reminder_timestamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "datetime_info_to_timestamp",
+            "description": "Convert  date time information to POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "description": "Year of timestamp"
+                },
+                "month": {
+                  "type": "integer",
+                  "description": "Month of timestamp"
+                },
+                "day": {
+                  "type": "integer",
+                  "description": "Day of timestamp"
+                },
+                "hour": {
+                  "type": "integer",
+                  "description": "Hour of timestamp in 24hr format"
+                },
+                "minute": {
+                  "type": "integer",
+                  "description": "Minute of timestamp"
+                },
+                "second": {
+                  "type": "integer",
+                  "description": "Second of timestamp"
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "day",
+                "hour",
+                "minute",
+                "second"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 568,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+            "type": "function",
+            "name": "add_reminder",
+            "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 568,
+          "output_tokens": 41,
+          "total_tokens": 609,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 6,
+      "node_id": "n3d770bed14e3993f",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 761163819,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"Remind me to buy chocolate milk 3/22/2024 5PM\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Remind me to buy chocolate milk 3/22/2024 5PM\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"function\":{\"arguments\":\"{\\\"year\\\": 2024, \\\"month\\\": 3, \\\"day\\\": 22, \\\"hour\\\": 17, \\\"minute\\\": 0, \\\"second\\\": 0}\",\"name\":\"datetime_info_to_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"role\":\"tool\",\"name\":\"datetime_info_to_timestamp\",\"content\":\"1711098000.0\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"function\":{\"arguments\":\"{\\\"content\\\": \\\"Buy chocolate milk\\\", \\\"reminder_timestamp\\\": 1711098000.0}\",\"name\":\"add_reminder\"},\"type\":\"function\"}]},{\"tool_call_id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"role\":\"tool\",\"name\":\"add_reminder\",\"content\":\"'1ad832f4-031b-44b2-8451-f9563130e271'\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 437,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task has been fully executed: the user's request to remind them to buy chocolate milk on 3/22/2024 at 5PM was processed by converting the date/time to a timestamp and adding a reminder with that timestamp. The tool call history confirms the reminder was successfully created.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 437,
+          "output_tokens": 80,
+          "total_tokens": 517,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 7,
+      "node_id": "n72d4971f0f7c665a",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1905970076,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+              "function": {
+                "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                "name": "datetime_info_to_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "role": "tool",
+          "name": "datetime_info_to_timestamp",
+          "content": "1711098000.0"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "add_reminder",
+            "description": "Add a reminder",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Content of the reminder"
+                },
+                "reminder_timestamp": {
+                  "type": "number",
+                  "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "Optional. Latitude of the location associated with this reminder"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "Optional. Longitude of the location associated with this reminder"
+                }
+              },
+              "required": [
+                "content",
+                "reminder_timestamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "datetime_info_to_timestamp",
+            "description": "Convert  date time information to POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "description": "Year of timestamp"
+                },
+                "month": {
+                  "type": "integer",
+                  "description": "Month of timestamp"
+                },
+                "day": {
+                  "type": "integer",
+                  "description": "Day of timestamp"
+                },
+                "hour": {
+                  "type": "integer",
+                  "description": "Hour of timestamp in 24hr format"
+                },
+                "minute": {
+                  "type": "integer",
+                  "description": "Minute of timestamp"
+                },
+                "second": {
+                  "type": "integer",
+                  "description": "Second of timestamp"
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "day",
+                "hour",
+                "minute",
+                "second"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 568,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "jzYlf27epzpWOkZWCuaodc2NOqinlhgr",
+            "type": "function",
+            "name": "add_reminder",
+            "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 568,
+          "output_tokens": 41,
+          "total_tokens": 609,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 8,
+      "node_id": "n72d4971f0f7c665a",
+      "phase": "candidate",
+      "slot": 2,
+      "seed": 1624297374,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+              "function": {
+                "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                "name": "datetime_info_to_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "role": "tool",
+          "name": "datetime_info_to_timestamp",
+          "content": "1711098000.0"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "add_reminder",
+            "description": "Add a reminder",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Content of the reminder"
+                },
+                "reminder_timestamp": {
+                  "type": "number",
+                  "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "Optional. Latitude of the location associated with this reminder"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "Optional. Longitude of the location associated with this reminder"
+                }
+              },
+              "required": [
+                "content",
+                "reminder_timestamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "datetime_info_to_timestamp",
+            "description": "Convert  date time information to POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "description": "Year of timestamp"
+                },
+                "month": {
+                  "type": "integer",
+                  "description": "Month of timestamp"
+                },
+                "day": {
+                  "type": "integer",
+                  "description": "Day of timestamp"
+                },
+                "hour": {
+                  "type": "integer",
+                  "description": "Hour of timestamp in 24hr format"
+                },
+                "minute": {
+                  "type": "integer",
+                  "description": "Minute of timestamp"
+                },
+                "second": {
+                  "type": "integer",
+                  "description": "Second of timestamp"
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "day",
+                "hour",
+                "minute",
+                "second"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 568,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "en4NWApACUleu8i2UOuDnfTdHzHVwqgm",
+            "type": "function",
+            "name": "add_reminder",
+            "arguments_raw": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 568,
+          "output_tokens": 41,
+          "total_tokens": 609,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 9,
+      "node_id": "n3d770bed14e3993f",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 141040978,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+              "function": {
+                "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                "name": "datetime_info_to_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "role": "tool",
+          "name": "datetime_info_to_timestamp",
+          "content": "1711098000.0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+              "function": {
+                "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                "name": "add_reminder"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+          "role": "tool",
+          "name": "add_reminder",
+          "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "add_reminder",
+            "description": "Add a reminder",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Content of the reminder"
+                },
+                "reminder_timestamp": {
+                  "type": "number",
+                  "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "Optional. Latitude of the location associated with this reminder"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "Optional. Longitude of the location associated with this reminder"
+                }
+              },
+              "required": [
+                "content",
+                "reminder_timestamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "datetime_info_to_timestamp",
+            "description": "Convert  date time information to POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "description": "Year of timestamp"
+                },
+                "month": {
+                  "type": "integer",
+                  "description": "Month of timestamp"
+                },
+                "day": {
+                  "type": "integer",
+                  "description": "Day of timestamp"
+                },
+                "hour": {
+                  "type": "integer",
+                  "description": "Hour of timestamp in 24hr format"
+                },
+                "minute": {
+                  "type": "integer",
+                  "description": "Minute of timestamp"
+                },
+                "second": {
+                  "type": "integer",
+                  "description": "Second of timestamp"
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "day",
+                "hour",
+                "minute",
+                "second"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 655,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "Reminder set: Buy chocolate milk at 5:00 PM on 3/22/2024.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 655,
+          "output_tokens": 26,
+          "total_tokens": 681,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 10,
+      "node_id": "n21aefb16c828fbb4",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 2102251978,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"Remind me to buy chocolate milk 3/22/2024 5PM\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Remind me to buy chocolate milk 3/22/2024 5PM\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"function\":{\"arguments\":\"{\\\"year\\\": 2024, \\\"month\\\": 3, \\\"day\\\": 22, \\\"hour\\\": 17, \\\"minute\\\": 0, \\\"second\\\": 0}\",\"name\":\"datetime_info_to_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB\",\"role\":\"tool\",\"name\":\"datetime_info_to_timestamp\",\"content\":\"1711098000.0\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"function\":{\"arguments\":\"{\\\"content\\\": \\\"Buy chocolate milk\\\", \\\"reminder_timestamp\\\": 1711098000.0}\",\"name\":\"add_reminder\"},\"type\":\"function\"}]},{\"tool_call_id\":\"IkUnlCZBSct7x01vvoU9wkiParTycRll\",\"role\":\"tool\",\"name\":\"add_reminder\",\"content\":\"'1ad832f4-031b-44b2-8451-f9563130e271'\"},{\"role\":\"assistant\",\"content\":\"Reminder set: Buy chocolate milk at 5:00 PM on 3/22/2024.\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 469,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task has been fully completed as evidenced by the assistant's final message confirming the reminder was set for the specified date and time. All necessary tool calls were executed successfully, and no further actions are required.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 469,
+          "output_tokens": 59,
+          "total_tokens": 528,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 11,
+      "node_id": "n3d770bed14e3993f",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1856386108,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+              "function": {
+                "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                "name": "datetime_info_to_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "role": "tool",
+          "name": "datetime_info_to_timestamp",
+          "content": "1711098000.0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+              "function": {
+                "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                "name": "add_reminder"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+          "role": "tool",
+          "name": "add_reminder",
+          "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "add_reminder",
+            "description": "Add a reminder",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Content of the reminder"
+                },
+                "reminder_timestamp": {
+                  "type": "number",
+                  "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "Optional. Latitude of the location associated with this reminder"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "Optional. Longitude of the location associated with this reminder"
+                }
+              },
+              "required": [
+                "content",
+                "reminder_timestamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "datetime_info_to_timestamp",
+            "description": "Convert  date time information to POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "description": "Year of timestamp"
+                },
+                "month": {
+                  "type": "integer",
+                  "description": "Month of timestamp"
+                },
+                "day": {
+                  "type": "integer",
+                  "description": "Day of timestamp"
+                },
+                "hour": {
+                  "type": "integer",
+                  "description": "Hour of timestamp in 24hr format"
+                },
+                "minute": {
+                  "type": "integer",
+                  "description": "Minute of timestamp"
+                },
+                "second": {
+                  "type": "integer",
+                  "description": "Second of timestamp"
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "day",
+                "hour",
+                "minute",
+                "second"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 655,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "Reminder set: Buy chocolate milk on 3/22/2024 at 5:00 PM.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 655,
+          "output_tokens": 26,
+          "total_tokens": 681,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 12,
+      "node_id": "n3d770bed14e3993f",
+      "phase": "candidate",
+      "slot": 2,
+      "seed": 2101355129,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Remind me to buy chocolate milk 3/22/2024 5PM"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+              "function": {
+                "arguments": "{\"year\": 2024, \"month\": 3, \"day\": 22, \"hour\": 17, \"minute\": 0, \"second\": 0}",
+                "name": "datetime_info_to_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "FfNA1MueXZGE0zyVPvjVCcUcrr51R4rB",
+          "role": "tool",
+          "name": "datetime_info_to_timestamp",
+          "content": "1711098000.0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+              "function": {
+                "arguments": "{\"content\": \"Buy chocolate milk\", \"reminder_timestamp\": 1711098000.0}",
+                "name": "add_reminder"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "IkUnlCZBSct7x01vvoU9wkiParTycRll",
+          "role": "tool",
+          "name": "add_reminder",
+          "content": "'1ad832f4-031b-44b2-8451-f9563130e271'"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "add_reminder",
+            "description": "Add a reminder",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "description": "Content of the reminder"
+                },
+                "reminder_timestamp": {
+                  "type": "number",
+                  "description": "When the user wants to be reminded. Expressed in POSIX timestamp"
+                },
+                "latitude": {
+                  "type": "number",
+                  "description": "Optional. Latitude of the location associated with this reminder"
+                },
+                "longitude": {
+                  "type": "number",
+                  "description": "Optional. Longitude of the location associated with this reminder"
+                }
+              },
+              "required": [
+                "content",
+                "reminder_timestamp"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "datetime_info_to_timestamp",
+            "description": "Convert  date time information to POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "description": "Year of timestamp"
+                },
+                "month": {
+                  "type": "integer",
+                  "description": "Month of timestamp"
+                },
+                "day": {
+                  "type": "integer",
+                  "description": "Day of timestamp"
+                },
+                "hour": {
+                  "type": "integer",
+                  "description": "Hour of timestamp in 24hr format"
+                },
+                "minute": {
+                  "type": "integer",
+                  "description": "Minute of timestamp"
+                },
+                "second": {
+                  "type": "integer",
+                  "description": "Second of timestamp"
+                }
+              },
+              "required": [
+                "year",
+                "month",
+                "day",
+                "hour",
+                "minute",
+                "second"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 655,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "Reminder set: Buy chocolate milk on 3/22/2024 at 5:00 PM.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 655,
+          "output_tokens": 26,
+          "total_tokens": 681,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "event": "model_response",
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 977479239,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 486,
+        "output_tokens": 57,
+        "total_tokens": 543,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n72d4971f0f7c665a",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 15969628,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 285,
+        "output_tokens": 71,
+        "total_tokens": 356,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "n72d4971f0f7c665a",
+      "parent_id": "root",
+      "score": 0.5,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 887075873,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 486,
+        "output_tokens": 57,
+        "total_tokens": 543,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 2,
+      "seed": 1745139536,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 486,
+        "output_tokens": 57,
+        "total_tokens": 543,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n72d4971f0f7c665a",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 707896972,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 568,
+        "output_tokens": 41,
+        "total_tokens": 609,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n3d770bed14e3993f",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 761163819,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 437,
+        "output_tokens": 80,
+        "total_tokens": 517,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "n3d770bed14e3993f",
+      "parent_id": "n72d4971f0f7c665a",
+      "score": 1.0,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "n72d4971f0f7c665a",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1905970076,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 568,
+        "output_tokens": 41,
+        "total_tokens": 609,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n72d4971f0f7c665a",
+      "phase": "candidate",
+      "slot": 2,
+      "seed": 1624297374,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 568,
+        "output_tokens": 41,
+        "total_tokens": 609,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n3d770bed14e3993f",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 141040978,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 655,
+        "output_tokens": 26,
+        "total_tokens": 681,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n21aefb16c828fbb4",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 2102251978,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 469,
+        "output_tokens": 59,
+        "total_tokens": 528,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "n21aefb16c828fbb4",
+      "parent_id": "n3d770bed14e3993f",
+      "score": 1.0,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "n3d770bed14e3993f",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1856386108,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 655,
+        "output_tokens": 26,
+        "total_tokens": 681,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n3d770bed14e3993f",
+      "phase": "candidate",
+      "slot": 2,
+      "seed": 2101355129,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 655,
+        "output_tokens": 26,
+        "total_tokens": 681,
+        "known": true
+      }
+    }
+  ],
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n72d4971f0f7c665a",
+        "n3d770bed14e3993f"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n72d4971f0f7c665a"
+          ],
+          "retained": [
+            "n72d4971f0f7c665a"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n72d4971f0f7c665a"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n72d4971f0f7c665a"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n72d4971f0f7c665a"
+          ],
+          "layer_children": [
+            "n3d770bed14e3993f"
+          ],
+          "retained": [
+            "n3d770bed14e3993f"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n3d770bed14e3993f"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n3d770bed14e3993f"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n3d770bed14e3993f"
+          ],
+          "layer_children": [
+            "n21aefb16c828fbb4"
+          ],
+          "retained": [
+            "n21aefb16c828fbb4"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "n21aefb16c828fbb4"
+          ]
+        }
+      ],
+      "selected_node_id": "n21aefb16c828fbb4",
+      "selected_path_node_ids": [
+        "root",
+        "n72d4971f0f7c665a",
+        "n3d770bed14e3993f",
+        "n21aefb16c828fbb4"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 12,
+        "input_tokens": 6318,
+        "output_tokens": 582,
+        "tokens": 6900,
+        "known_tokens": 6900,
+        "unknown_token_requests": 0,
+        "tool_executions": 2,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 1.0,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "add_reminder_content_and_date_and_time",
+          "branch_id": "b0005",
+          "milestone_mapping": {
+            "0": [
+              17,
+              1.0
+            ],
+            "1": [
+              19,
+              1.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 1.0,
+          "minefield_similarity": 0,
+          "similarity": 1.0,
+          "turn_count": 5
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n72d4971f0f7c665a",
+        "n3d770bed14e3993f"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n72d4971f0f7c665a"
+          ],
+          "retained": [
+            "n72d4971f0f7c665a"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n72d4971f0f7c665a"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n72d4971f0f7c665a"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n72d4971f0f7c665a"
+          ],
+          "layer_children": [
+            "n3d770bed14e3993f"
+          ],
+          "retained": [
+            "n3d770bed14e3993f"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n3d770bed14e3993f"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n3d770bed14e3993f"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n3d770bed14e3993f"
+          ],
+          "layer_children": [
+            "n21aefb16c828fbb4"
+          ],
+          "retained": [
+            "n21aefb16c828fbb4"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "n21aefb16c828fbb4"
+          ]
+        }
+      ],
+      "selected_node_id": "n21aefb16c828fbb4",
+      "selected_path_node_ids": [
+        "root",
+        "n72d4971f0f7c665a",
+        "n3d770bed14e3993f",
+        "n21aefb16c828fbb4"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 12,
+        "input_tokens": 6318,
+        "output_tokens": 582,
+        "tokens": 6900,
+        "known_tokens": 6900,
+        "unknown_token_requests": 0,
+        "tool_executions": 2,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 1.0,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "add_reminder_content_and_date_and_time",
+          "branch_id": "b0006",
+          "milestone_mapping": {
+            "0": [
+              17,
+              1.0
+            ],
+            "1": [
+              19,
+              1.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 1.0,
+          "minefield_similarity": 0,
+          "similarity": 1.0,
+          "turn_count": 5
+        }
+      }
+    }
+  },
+  "status": "complete"
+}

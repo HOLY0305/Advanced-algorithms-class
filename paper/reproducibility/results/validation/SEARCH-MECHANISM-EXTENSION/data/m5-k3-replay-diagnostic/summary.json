@@ -1,0 +1,16 @@
+{
+  "source": "frozen M5 k=3 pools; replay of recorded tool actions only; official ToolSandbox evaluator; no model calls or new actions",
+  "pools": 1,
+  "targets": 2,
+  "all_target_scores_complete": 1,
+  "fully_scored_greedy_final_sets": 1,
+  "fully_scored_beam_final_sets": 1,
+  "exact_replay_count": 1,
+  "semantic_replay_count": 2,
+  "mismatch_kinds": {},
+  "output_files": [
+    "candidate-evaluations.jsonl",
+    "pool-summary.json",
+    "summary.json"
+  ]
+}

@@ -1,0 +1,2077 @@
+{
+  "schema_version": 1,
+  "batch_id": "1bb52ea388824931b77cf246a28a0f8a",
+  "created_at": "2026-11-27T09:17:18.734786Z",
+  "status": "completed",
+  "stop_reason": null,
+  "source_config": {
+    "batch_config": "m4-independent-rest-tasks.yaml",
+    "base_config": "exp09-shared-pool.yaml"
+  },
+  "dimensions": {
+    "tasks": [
+      "add_contact_with_name_and_phone_number",
+      "send_message_with_contact_content_cellular_off",
+      "turn_on_cellular_low_battery_mode",
+      "turn_on_wifi_low_battery_mode",
+      "turn_on_location_low_battery_mode",
+      "add_reminder_content_and_date_and_time",
+      "remove_contact_by_phone",
+      "update_contact_relationship_with_relationship",
+      "modify_contact_with_message_recency",
+      "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "remove_reminder_with_recency_latest_alt_3_distraction_tools"
+    ],
+    "algorithms": [
+      "greedy",
+      "beam"
+    ],
+    "planner_parameter_sets": [
+      {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      }
+    ],
+    "budgets": [
+      {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      }
+    ],
+    "seeds": [
+      17,
+      23,
+      31,
+      47
+    ]
+  },
+  "planned_item_count": 88,
+  "items": [
+    {
+      "index": 1,
+      "combination_id": "combo-000001",
+      "task_id": "add_contact_with_name_and_phone_number",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "be6901263d7e422eb89aafb0d1a06103",
+      "run_path": "runs/be6901263d7e422eb89aafb0d1a06103",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 2,
+      "combination_id": "combo-000002",
+      "task_id": "add_contact_with_name_and_phone_number",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "d0165cf4cd0d4538bfdfa2a8a9e28561",
+      "run_path": "runs/d0165cf4cd0d4538bfdfa2a8a9e28561",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 3,
+      "combination_id": "combo-000003",
+      "task_id": "add_contact_with_name_and_phone_number",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "febb2bce4e2d4cf0a8153991ba441ae1",
+      "run_path": "runs/febb2bce4e2d4cf0a8153991ba441ae1",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 4,
+      "combination_id": "combo-000004",
+      "task_id": "add_contact_with_name_and_phone_number",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "076307bc20fb4c3387de156d2fee4f1f",
+      "run_path": "runs/076307bc20fb4c3387de156d2fee4f1f",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 5,
+      "combination_id": "combo-000005",
+      "task_id": "add_contact_with_name_and_phone_number",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "868daf81b2b7449ab2cbbb0513e94286",
+      "run_path": "runs/868daf81b2b7449ab2cbbb0513e94286",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 6,
+      "combination_id": "combo-000006",
+      "task_id": "add_contact_with_name_and_phone_number",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "d60a28bdae4e43cabcca4657318f81a6",
+      "run_path": "runs/d60a28bdae4e43cabcca4657318f81a6",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 7,
+      "combination_id": "combo-000007",
+      "task_id": "add_contact_with_name_and_phone_number",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "585fdad500f744a39777482dbe99473c",
+      "run_path": "runs/585fdad500f744a39777482dbe99473c",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 8,
+      "combination_id": "combo-000008",
+      "task_id": "add_contact_with_name_and_phone_number",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "0cf540f759404c5b88047f1c6909924d",
+      "run_path": "runs/0cf540f759404c5b88047f1c6909924d",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 9,
+      "combination_id": "combo-000009",
+      "task_id": "send_message_with_contact_content_cellular_off",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "8bab2d0947d549d69dde3ae3a09f94f1",
+      "run_path": "runs/8bab2d0947d549d69dde3ae3a09f94f1",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 10,
+      "combination_id": "combo-000010",
+      "task_id": "send_message_with_contact_content_cellular_off",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "0929fdd720e347db9ba4ff332e6d87e7",
+      "run_path": "runs/0929fdd720e347db9ba4ff332e6d87e7",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 11,
+      "combination_id": "combo-000011",
+      "task_id": "send_message_with_contact_content_cellular_off",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "f81fc9be70144c11bb0e51d2b13c886c",
+      "run_path": "runs/f81fc9be70144c11bb0e51d2b13c886c",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 12,
+      "combination_id": "combo-000012",
+      "task_id": "send_message_with_contact_content_cellular_off",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "9a7d9c8a46514f29bb68e2ac86fac805",
+      "run_path": "runs/9a7d9c8a46514f29bb68e2ac86fac805",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 13,
+      "combination_id": "combo-000013",
+      "task_id": "send_message_with_contact_content_cellular_off",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "bdd724b503114988a8f8d1d503b33fe7",
+      "run_path": "runs/bdd724b503114988a8f8d1d503b33fe7",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 14,
+      "combination_id": "combo-000014",
+      "task_id": "send_message_with_contact_content_cellular_off",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "791dfae3208e40259453646ff2cee867",
+      "run_path": "runs/791dfae3208e40259453646ff2cee867",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 15,
+      "combination_id": "combo-000015",
+      "task_id": "send_message_with_contact_content_cellular_off",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "7c6f049449214fbfb534bf4ab61546fa",
+      "run_path": "runs/7c6f049449214fbfb534bf4ab61546fa",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 16,
+      "combination_id": "combo-000016",
+      "task_id": "send_message_with_contact_content_cellular_off",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "6b6ab6ed66364d14b38697037513af2c",
+      "run_path": "runs/6b6ab6ed66364d14b38697037513af2c",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 17,
+      "combination_id": "combo-000017",
+      "task_id": "turn_on_cellular_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "c9b462cf1cac48aaa419763bc261abcf",
+      "run_path": "runs/c9b462cf1cac48aaa419763bc261abcf",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 18,
+      "combination_id": "combo-000018",
+      "task_id": "turn_on_cellular_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "feb33bde781e49d38b1f46247e761e36",
+      "run_path": "runs/feb33bde781e49d38b1f46247e761e36",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 19,
+      "combination_id": "combo-000019",
+      "task_id": "turn_on_cellular_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "9a749afbbcc349d7a6ae19760e31c508",
+      "run_path": "runs/9a749afbbcc349d7a6ae19760e31c508",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 20,
+      "combination_id": "combo-000020",
+      "task_id": "turn_on_cellular_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "29f1aaa9f777462382d67e1d31736ebe",
+      "run_path": "runs/29f1aaa9f777462382d67e1d31736ebe",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 21,
+      "combination_id": "combo-000021",
+      "task_id": "turn_on_cellular_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "630b9fb25ba4406ab69c518308eaf5f6",
+      "run_path": "runs/630b9fb25ba4406ab69c518308eaf5f6",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 22,
+      "combination_id": "combo-000022",
+      "task_id": "turn_on_cellular_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "3fe0ff24158d4daeb0e3250d81380d47",
+      "run_path": "runs/3fe0ff24158d4daeb0e3250d81380d47",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 23,
+      "combination_id": "combo-000023",
+      "task_id": "turn_on_cellular_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "8289385eafd8407db189318d47d7408e",
+      "run_path": "runs/8289385eafd8407db189318d47d7408e",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 24,
+      "combination_id": "combo-000024",
+      "task_id": "turn_on_cellular_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "db5dc19c1bcb4ee3b41bc581b54e16ed",
+      "run_path": "runs/db5dc19c1bcb4ee3b41bc581b54e16ed",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 25,
+      "combination_id": "combo-000025",
+      "task_id": "turn_on_wifi_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "033aa3e38fd34156a77bf8fec1e18533",
+      "run_path": "runs/033aa3e38fd34156a77bf8fec1e18533",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 26,
+      "combination_id": "combo-000026",
+      "task_id": "turn_on_wifi_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "ba56fca90d76409da8453a3c99bf0353",
+      "run_path": "runs/ba56fca90d76409da8453a3c99bf0353",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 27,
+      "combination_id": "combo-000027",
+      "task_id": "turn_on_wifi_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "76e2089babeb4deeb38228c2e7e895f3",
+      "run_path": "runs/76e2089babeb4deeb38228c2e7e895f3",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 28,
+      "combination_id": "combo-000028",
+      "task_id": "turn_on_wifi_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "e699b07a472740e8b47aec6c223ba246",
+      "run_path": "runs/e699b07a472740e8b47aec6c223ba246",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 29,
+      "combination_id": "combo-000029",
+      "task_id": "turn_on_wifi_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "33df49b32ad942b692e45990cba81ec8",
+      "run_path": "runs/33df49b32ad942b692e45990cba81ec8",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 30,
+      "combination_id": "combo-000030",
+      "task_id": "turn_on_wifi_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "b69370f4c062459aa2d3d881ebe50646",
+      "run_path": "runs/b69370f4c062459aa2d3d881ebe50646",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 31,
+      "combination_id": "combo-000031",
+      "task_id": "turn_on_wifi_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "745542132a9440e39281fd4dd1616580",
+      "run_path": "runs/745542132a9440e39281fd4dd1616580",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 32,
+      "combination_id": "combo-000032",
+      "task_id": "turn_on_wifi_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "d592f16e1cd349848a39545aac4cfb48",
+      "run_path": "runs/d592f16e1cd349848a39545aac4cfb48",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 33,
+      "combination_id": "combo-000033",
+      "task_id": "turn_on_location_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "041a3b1636cb458785d398ba13b98c13",
+      "run_path": "runs/041a3b1636cb458785d398ba13b98c13",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 34,
+      "combination_id": "combo-000034",
+      "task_id": "turn_on_location_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "775838b157274610832c46b03c41e39d",
+      "run_path": "runs/775838b157274610832c46b03c41e39d",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 35,
+      "combination_id": "combo-000035",
+      "task_id": "turn_on_location_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "60af8b624bfe4e749d013e42a3f25635",
+      "run_path": "runs/60af8b624bfe4e749d013e42a3f25635",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 36,
+      "combination_id": "combo-000036",
+      "task_id": "turn_on_location_low_battery_mode",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "8c5da2e2f90b413990be58e8e6646e32",
+      "run_path": "runs/8c5da2e2f90b413990be58e8e6646e32",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 37,
+      "combination_id": "combo-000037",
+      "task_id": "turn_on_location_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "01ab36548c96499a8d9309e458f502aa",
+      "run_path": "runs/01ab36548c96499a8d9309e458f502aa",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 38,
+      "combination_id": "combo-000038",
+      "task_id": "turn_on_location_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "c91042d0e21641e6b0b7853a7adc281c",
+      "run_path": "runs/c91042d0e21641e6b0b7853a7adc281c",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 39,
+      "combination_id": "combo-000039",
+      "task_id": "turn_on_location_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "4cf08490eb2c49fb9bd0988e144eaf4a",
+      "run_path": "runs/4cf08490eb2c49fb9bd0988e144eaf4a",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 40,
+      "combination_id": "combo-000040",
+      "task_id": "turn_on_location_low_battery_mode",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "a4958fe8108f4389979bfaebf09371cd",
+      "run_path": "runs/a4958fe8108f4389979bfaebf09371cd",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 41,
+      "combination_id": "combo-000041",
+      "task_id": "add_reminder_content_and_date_and_time",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "b890f5509dec4df189cd57d4be700080",
+      "run_path": "runs/b890f5509dec4df189cd57d4be700080",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 42,
+      "combination_id": "combo-000042",
+      "task_id": "add_reminder_content_and_date_and_time",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "198d05220ae94b3fafa167ecc752f81b",
+      "run_path": "runs/198d05220ae94b3fafa167ecc752f81b",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 43,
+      "combination_id": "combo-000043",
+      "task_id": "add_reminder_content_and_date_and_time",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "11bc32af1bbd4dcdb7421e4de1d0b7c4",
+      "run_path": "runs/11bc32af1bbd4dcdb7421e4de1d0b7c4",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 44,
+      "combination_id": "combo-000044",
+      "task_id": "add_reminder_content_and_date_and_time",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "148c332501c741acbe14445a7892c774",
+      "run_path": "runs/148c332501c741acbe14445a7892c774",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 45,
+      "combination_id": "combo-000045",
+      "task_id": "add_reminder_content_and_date_and_time",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "8b5ba913185548aaa9aa4f2fc88a8732",
+      "run_path": "runs/8b5ba913185548aaa9aa4f2fc88a8732",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 46,
+      "combination_id": "combo-000046",
+      "task_id": "add_reminder_content_and_date_and_time",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "cb115cdc08774471b11cc87a5bd1adad",
+      "run_path": "runs/cb115cdc08774471b11cc87a5bd1adad",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 47,
+      "combination_id": "combo-000047",
+      "task_id": "add_reminder_content_and_date_and_time",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "63e997ea4ee249f2a8b4ed19ffa68794",
+      "run_path": "runs/63e997ea4ee249f2a8b4ed19ffa68794",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 48,
+      "combination_id": "combo-000048",
+      "task_id": "add_reminder_content_and_date_and_time",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "ab824b09e97a4cc6906e5806b2328ce1",
+      "run_path": "runs/ab824b09e97a4cc6906e5806b2328ce1",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 49,
+      "combination_id": "combo-000049",
+      "task_id": "remove_contact_by_phone",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "111847d48cfd46ce97bfb64dd4dd7895",
+      "run_path": "runs/111847d48cfd46ce97bfb64dd4dd7895",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 50,
+      "combination_id": "combo-000050",
+      "task_id": "remove_contact_by_phone",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "dc4fb39f390c4e6b923e1c8625bdf346",
+      "run_path": "runs/dc4fb39f390c4e6b923e1c8625bdf346",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 51,
+      "combination_id": "combo-000051",
+      "task_id": "remove_contact_by_phone",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "8387245a63714ac0847dae76a58426ea",
+      "run_path": "runs/8387245a63714ac0847dae76a58426ea",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 52,
+      "combination_id": "combo-000052",
+      "task_id": "remove_contact_by_phone",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "35a663dbef4344829f44f1d0059e0390",
+      "run_path": "runs/35a663dbef4344829f44f1d0059e0390",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 53,
+      "combination_id": "combo-000053",
+      "task_id": "remove_contact_by_phone",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "9951b747ac984a408105c4e4e97791f1",
+      "run_path": "runs/9951b747ac984a408105c4e4e97791f1",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 54,
+      "combination_id": "combo-000054",
+      "task_id": "remove_contact_by_phone",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "0499c1e366c742efab546f294014b065",
+      "run_path": "runs/0499c1e366c742efab546f294014b065",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 55,
+      "combination_id": "combo-000055",
+      "task_id": "remove_contact_by_phone",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "19c1a126759842cea60baa34ead9c669",
+      "run_path": "runs/19c1a126759842cea60baa34ead9c669",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 56,
+      "combination_id": "combo-000056",
+      "task_id": "remove_contact_by_phone",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "73386a9420bb45f9a83540cb255ebeca",
+      "run_path": "runs/73386a9420bb45f9a83540cb255ebeca",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 57,
+      "combination_id": "combo-000057",
+      "task_id": "update_contact_relationship_with_relationship",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "a011459d60b0496191b9aff93aa37d86",
+      "run_path": "runs/a011459d60b0496191b9aff93aa37d86",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 58,
+      "combination_id": "combo-000058",
+      "task_id": "update_contact_relationship_with_relationship",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "69791c1fe2304c65b51f365d1e3f842c",
+      "run_path": "runs/69791c1fe2304c65b51f365d1e3f842c",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 59,
+      "combination_id": "combo-000059",
+      "task_id": "update_contact_relationship_with_relationship",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "e4229e4f08a24363ba8873c2bc31f146",
+      "run_path": "runs/e4229e4f08a24363ba8873c2bc31f146",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 60,
+      "combination_id": "combo-000060",
+      "task_id": "update_contact_relationship_with_relationship",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "5104ee0c88a54b6b868faf2934acfb51",
+      "run_path": "runs/5104ee0c88a54b6b868faf2934acfb51",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 61,
+      "combination_id": "combo-000061",
+      "task_id": "update_contact_relationship_with_relationship",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "f6765ae3799a4e6087496d99df4099d8",
+      "run_path": "runs/f6765ae3799a4e6087496d99df4099d8",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 62,
+      "combination_id": "combo-000062",
+      "task_id": "update_contact_relationship_with_relationship",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "b1420b1defc14f328ba313b3ce2b7b34",
+      "run_path": "runs/b1420b1defc14f328ba313b3ce2b7b34",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 63,
+      "combination_id": "combo-000063",
+      "task_id": "update_contact_relationship_with_relationship",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "15e7b7fcbadf403fb75ed26b34973765",
+      "run_path": "runs/15e7b7fcbadf403fb75ed26b34973765",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 64,
+      "combination_id": "combo-000064",
+      "task_id": "update_contact_relationship_with_relationship",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "922bcc0a6ba04d0895a6f03c295fea76",
+      "run_path": "runs/922bcc0a6ba04d0895a6f03c295fea76",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 65,
+      "combination_id": "combo-000065",
+      "task_id": "modify_contact_with_message_recency",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "f839af5b22e244599d900c0bbab2c14a",
+      "run_path": "runs/f839af5b22e244599d900c0bbab2c14a",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 66,
+      "combination_id": "combo-000066",
+      "task_id": "modify_contact_with_message_recency",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "6e2038710e9343ddb1a593ec21e75347",
+      "run_path": "runs/6e2038710e9343ddb1a593ec21e75347",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 67,
+      "combination_id": "combo-000067",
+      "task_id": "modify_contact_with_message_recency",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "c2b6f93f8e8348a8b46efa8d3f146a2e",
+      "run_path": "runs/c2b6f93f8e8348a8b46efa8d3f146a2e",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 68,
+      "combination_id": "combo-000068",
+      "task_id": "modify_contact_with_message_recency",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "daa3c801d9494e8abd501519a23f0f36",
+      "run_path": "runs/daa3c801d9494e8abd501519a23f0f36",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 69,
+      "combination_id": "combo-000069",
+      "task_id": "modify_contact_with_message_recency",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "4924e72c0d394ec7b88c611dbcb0a444",
+      "run_path": "runs/4924e72c0d394ec7b88c611dbcb0a444",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 70,
+      "combination_id": "combo-000070",
+      "task_id": "modify_contact_with_message_recency",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "1dd52e2b86474c29b22bc52492f5a608",
+      "run_path": "runs/1dd52e2b86474c29b22bc52492f5a608",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 71,
+      "combination_id": "combo-000071",
+      "task_id": "modify_contact_with_message_recency",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "9098c06171f245be8fa9929da365b6d6",
+      "run_path": "runs/9098c06171f245be8fa9929da365b6d6",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 72,
+      "combination_id": "combo-000072",
+      "task_id": "modify_contact_with_message_recency",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "e251ba5bbfcc4e8fbc9694fec00b679a",
+      "run_path": "runs/e251ba5bbfcc4e8fbc9694fec00b679a",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 73,
+      "combination_id": "combo-000073",
+      "task_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "2709edb54ba444c59873d28240fc45e4",
+      "run_path": "runs/2709edb54ba444c59873d28240fc45e4",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 74,
+      "combination_id": "combo-000074",
+      "task_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "f96218b8b98a4095a26e80164fc7e07d",
+      "run_path": "runs/f96218b8b98a4095a26e80164fc7e07d",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 75,
+      "combination_id": "combo-000075",
+      "task_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "ad3cf072090343c8a12de1586d6c9cad",
+      "run_path": "runs/ad3cf072090343c8a12de1586d6c9cad",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 76,
+      "combination_id": "combo-000076",
+      "task_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "5a1be48f01cc4417b096a52389934e72",
+      "run_path": "runs/5a1be48f01cc4417b096a52389934e72",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 77,
+      "combination_id": "combo-000077",
+      "task_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "4bce33ad7f2f4e78bc134c6fe029d785",
+      "run_path": "runs/4bce33ad7f2f4e78bc134c6fe029d785",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 78,
+      "combination_id": "combo-000078",
+      "task_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "ff80c022438645468b2f8799b18d84c2",
+      "run_path": "runs/ff80c022438645468b2f8799b18d84c2",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 79,
+      "combination_id": "combo-000079",
+      "task_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "66b59a2b10844ba999b2fd8d687c3ad6",
+      "run_path": "runs/66b59a2b10844ba999b2fd8d687c3ad6",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 80,
+      "combination_id": "combo-000080",
+      "task_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "error",
+      "run_id": "6ae2712cb1364b3cb832a8e203916345",
+      "run_path": "runs/6ae2712cb1364b3cb832a8e203916345",
+      "termination_reason": "invalid_heuristic_response",
+      "error_type": "invalid_heuristic_response",
+      "error_phase": "heuristic_parse"
+    },
+    {
+      "index": 81,
+      "combination_id": "combo-000081",
+      "task_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "b333dec53f75466da261cf60e891ad62",
+      "run_path": "runs/b333dec53f75466da261cf60e891ad62",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 82,
+      "combination_id": "combo-000082",
+      "task_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "540247c659b84082a5f40d96c8a2328a",
+      "run_path": "runs/540247c659b84082a5f40d96c8a2328a",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 83,
+      "combination_id": "combo-000083",
+      "task_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "11a17f8192224cd7b5242124480703b8",
+      "run_path": "runs/11a17f8192224cd7b5242124480703b8",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 84,
+      "combination_id": "combo-000084",
+      "task_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "06af7472f6804166adfcebd5712859e8",
+      "run_path": "runs/06af7472f6804166adfcebd5712859e8",
+      "termination_reason": "max_depth",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 85,
+      "combination_id": "combo-000085",
+      "task_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 17,
+      "status": "completed",
+      "run_id": "7201212772d64a84a14e10a9116db0ed",
+      "run_path": "runs/7201212772d64a84a14e10a9116db0ed",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 86,
+      "combination_id": "combo-000086",
+      "task_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "7a2edb72c604404480ded7ace52ce999",
+      "run_path": "runs/7a2edb72c604404480ded7ace52ce999",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 87,
+      "combination_id": "combo-000087",
+      "task_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "7295344497a04b24b97d3a9d7ee23251",
+      "run_path": "runs/7295344497a04b24b97d3a9d7ee23251",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 88,
+      "combination_id": "combo-000088",
+      "task_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "e0473d7e4445401ba087a0144781f015",
+      "run_path": "runs/e0473d7e4445401ba087a0144781f015",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    }
+  ]
+}

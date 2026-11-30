@@ -1,0 +1,52 @@
+[
+  {
+    "pool_id": "remove_contact_by_phone__seed17",
+    "scenario_id": "remove_contact_by_phone",
+    "seed": 17,
+    "target_count": 2,
+    "scored_target_count": 2,
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9884964575648231,
+    "finish_candidate_count": 2,
+    "exact_replay_count": 1,
+    "semantic_replay_count": 2,
+    "mismatch_kinds": {},
+    "policy_results": {
+      "greedy": {
+        "selected_node_id": "n433b46d439ac41cb",
+        "actual_similarity": 0.9884964575648231,
+        "final_set_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9884964575648231,
+        "highest_h_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "highest_h_tie_size": 1,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "selection_regret": 0.0
+      },
+      "beam": {
+        "selected_node_id": "n433b46d439ac41cb",
+        "actual_similarity": 0.9884964575648231,
+        "final_set_node_ids": [
+          "n433b46d439ac41cb",
+          "nfd6d62cd0cd28279"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9884964575648231,
+        "highest_h_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "highest_h_tie_size": 1,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "selection_regret": 0.0
+      }
+    }
+  }
+]

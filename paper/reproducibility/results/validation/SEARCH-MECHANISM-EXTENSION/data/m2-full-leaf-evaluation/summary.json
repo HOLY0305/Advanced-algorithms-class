@@ -1,0 +1,56 @@
+{
+  "source": "48 frozen EXP-09 shared pools; no model calls; official ToolSandbox environment/evaluator replay only",
+  "pools": 48,
+  "candidate_nodes_evaluated_or_replay_checked": 65,
+  "exact_replay_candidate_count": 43,
+  "candidate_replay_mismatches": 22,
+  "replay_official_score_vs_original_selected_score_mismatches": 0,
+  "official_policy_evaluations_original": 96,
+  "finished_candidate_nodes": 49,
+  "pools_with_complete_pool_oracle": 44,
+  "pools_with_complete_greedy_final_set": 48,
+  "pools_with_complete_beam_final_set": 44,
+  "actual_beam_greedy_win_tie_loss": {
+    "beam_better": 2,
+    "tie": 42,
+    "greedy_better": 4
+  },
+  "policy_oracle_beam_greedy_win_tie_loss_on_complete": {
+    "beam_better": 4,
+    "tie": 40,
+    "greedy_better": 0,
+    "n": 44
+  },
+  "policy_totals": {
+    "greedy": {
+      "analyzable_pools": 48,
+      "actual_mean_recorded_similarity": 0.6449585708267666,
+      "mean_policy_oracle_similarity": 0.6449585708267666,
+      "mean_selection_regret": 0.0,
+      "positive_selection_regret_pools": 0,
+      "mean_ranking_regret": 0.0,
+      "positive_ranking_regret_pools": 0,
+      "mean_tie_regret": 0.0,
+      "positive_tie_regret_pools": 0
+    },
+    "beam": {
+      "analyzable_pools": 44,
+      "actual_mean_recorded_similarity": 0.6377846045021628,
+      "mean_policy_oracle_similarity": 0.6949406666462319,
+      "mean_selection_regret": 0.05715606214406916,
+      "positive_selection_regret_pools": 6,
+      "mean_ranking_regret": 0.0,
+      "positive_ranking_regret_pools": 0,
+      "mean_tie_regret": 0.05715606214406916,
+      "positive_tie_regret_pools": 6
+    }
+  },
+  "all_mismatch_kinds": {
+    "observation": 22
+  },
+  "output_files": [
+    "candidate-evaluations.jsonl",
+    "policy-regret.csv",
+    "pool-summary.json"
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "batch_id": "74486cbc0f384d89a86785778b541e1b",
+  "created_at": "2026-11-27T09:57:31.426078Z",
+  "status": "completed",
+  "stop_reason": null,
+  "source_config": {
+    "batch_config": "m4-independent-rest-seeds.yaml",
+    "base_config": "exp09-shared-pool.yaml"
+  },
+  "dimensions": {
+    "tasks": [
+      "get_wifi"
+    ],
+    "algorithms": [
+      "greedy",
+      "beam"
+    ],
+    "planner_parameter_sets": [
+      {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      }
+    ],
+    "budgets": [
+      {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      }
+    ],
+    "seeds": [
+      23,
+      31,
+      47
+    ]
+  },
+  "planned_item_count": 6,
+  "items": [
+    {
+      "index": 1,
+      "combination_id": "combo-000001",
+      "task_id": "get_wifi",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "6938a44bcd4044e0ab0d59c5ca8d79dd",
+      "run_path": "runs/6938a44bcd4044e0ab0d59c5ca8d79dd",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 2,
+      "combination_id": "combo-000002",
+      "task_id": "get_wifi",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "c500219bc27640d3ab20b90d86562e8a",
+      "run_path": "runs/c500219bc27640d3ab20b90d86562e8a",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 3,
+      "combination_id": "combo-000003",
+      "task_id": "get_wifi",
+      "algorithm": "greedy",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "9ee8b3c51dbb4b509dd43fc2c7d1ef84",
+      "run_path": "runs/9ee8b3c51dbb4b509dd43fc2c7d1ef84",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 4,
+      "combination_id": "combo-000004",
+      "task_id": "get_wifi",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 23,
+      "status": "completed",
+      "run_id": "655d32d8ba294510a15e6bb4253889d6",
+      "run_path": "runs/655d32d8ba294510a15e6bb4253889d6",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 5,
+      "combination_id": "combo-000005",
+      "task_id": "get_wifi",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 31,
+      "status": "completed",
+      "run_id": "eafa13343edb48cd8b1d566dffc5aa22",
+      "run_path": "runs/eafa13343edb48cd8b1d566dffc5aa22",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    },
+    {
+      "index": 6,
+      "combination_id": "combo-000006",
+      "task_id": "get_wifi",
+      "algorithm": "beam",
+      "planner_parameters": {
+        "beam_width": 2,
+        "branch_factor": 2,
+        "max_depth": 4
+      },
+      "budget": {
+        "max_llm_requests": 48,
+        "max_tool_executions": 32,
+        "max_total_tokens": 64000
+      },
+      "seed": 47,
+      "status": "completed",
+      "run_id": "f2bf1521b20d4d38ba7c1662ccb332a5",
+      "run_path": "runs/f2bf1521b20d4d38ba7c1662ccb332a5",
+      "termination_reason": "agent_finished",
+      "error_type": null,
+      "error_phase": null
+    }
+  ]
+}

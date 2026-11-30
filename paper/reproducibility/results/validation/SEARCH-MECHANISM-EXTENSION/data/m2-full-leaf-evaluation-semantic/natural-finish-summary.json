@@ -1,0 +1,18 @@
+{
+  "unique_candidate_targets": 65,
+  "natural_finish_candidate_nodes": 49,
+  "depth_cutoff_nodes": 16,
+  "candidate_nodes_with_any_official_score": 62,
+  "endpoint_complete_trees": 45,
+  "endpoint_complete_trees_without_natural_finish": 5,
+  "natural_finish_oracle_complete_trees": 41,
+  "natural_finish_oracle_mean_similarity": 0.7226185548693784,
+  "selected_natural_finish_count": {
+    "greedy": 38,
+    "beam": 40
+  },
+  "pool_finish_best_minus_selected_mean_on_finish_complete_trees": {
+    "greedy": 0.04071583780389556,
+    "beam": 0.045078050431033564
+  }
+}

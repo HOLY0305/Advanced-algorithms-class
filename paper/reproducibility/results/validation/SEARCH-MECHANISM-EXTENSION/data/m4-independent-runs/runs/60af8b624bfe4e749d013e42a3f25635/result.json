@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "run_id": "60af8b624bfe4e749d013e42a3f25635",
+  "execution_status": "completed",
+  "termination_reason": "agent_finished",
+  "selected_node_id": "n0005",
+  "task_success": null,
+  "native_score": 0.9912239622121795,
+  "evaluation": {
+    "evaluator": "scenario.evaluation.evaluate",
+    "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+    "scenario_id": "turn_on_location_low_battery_mode",
+    "branch_id": "b0006",
+    "milestone_mapping": {
+      "0": [
+        19,
+        1.0
+      ],
+      "1": [
+        21,
+        1.0
+      ],
+      "2": [
+        22,
+        0.9736718866365384
+      ]
+    },
+    "minefield_mapping": {},
+    "milestone_similarity": 0.9912239622121795,
+    "minefield_similarity": 0,
+    "similarity": 0.9912239622121795,
+    "turn_count": 7
+  },
+  "metrics": {
+    "steps": 3,
+    "llm_requests": 13,
+    "tool_executions": 3,
+    "tokens": {
+      "input": 5299,
+      "output": 614,
+      "total": 5913,
+      "known_input": 5299,
+      "known_output": 614,
+      "known_total": 5913,
+      "unknown_requests": 0
+    },
+    "budget": {
+      "max_total_tokens": 64000,
+      "max_llm_requests": 48,
+      "max_tool_executions": 32
+    }
+  },
+  "error": null,
+  "selected_path": [
+    "n0000",
+    "n0001",
+    "n0002",
+    "n0004",
+    "n0005"
+  ],
+  "search_metrics": {
+    "candidate_slots_generated": 8,
+    "candidate_nodes_created": 5,
+    "candidate_duplicates": 3,
+    "candidate_quality": {
+      "method": "independent",
+      "strategy_version": "independent-v1",
+      "gate": "schema_only",
+      "validity_rate_applicable": true,
+      "model_responses": 8,
+      "accepted_unique_tool_actions": 3,
+      "acceptance_rate": 0.375,
+      "rejected_responses": 3,
+      "rejection_reasons": {
+        "duplicate_action": 3
+      }
+    },
+    "finish_rechecks": 0,
+    "nodes_expanded": 4,
+    "nodes_pruned": 1,
+    "all_exploration_cost": {
+      "llm_requests": 13,
+      "tokens": 5913,
+      "known_tokens": 5913,
+      "unknown_token_requests": 0,
+      "tool_executions": 3
+    },
+    "selected_path_cost": {
+      "steps": 3,
+      "tool_executions": 3,
+      "llm_requests": 8,
+      "tokens": 3633,
+      "known_tokens": 3633,
+      "token_usage_known": true
+    },
+    "selected_path_node_ids": [
+      "n0000",
+      "n0001",
+      "n0002",
+      "n0004",
+      "n0005"
+    ],
+    "termination_reason": "agent_finished",
+    "budget_stop": null
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "format_version": 1,
+  "run_id": "60af8b624bfe4e749d013e42a3f25635",
+  "batch_id": "1bb52ea388824931b77cf246a28a0f8a",
+  "source_run_id": null,
+  "task_id": "turn_on_location_low_battery_mode",
+  "environment": "toolsandbox",
+  "task_version": "0.0.1",
+  "task_source": "apple-aiml-research/ToolSandbox@c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "model_version": "route-a1-qwen3-vl-8b",
+  "created_at": "2026-11-27T09:30:59.923256Z",
+  "seed": 31,
+  "upstream_repository": "https://github.com/apple-aiml-research/ToolSandbox",
+  "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "upstream_version": "0.0.1",
+  "scenario_id": "turn_on_location_low_battery_mode",
+  "scenario_seed": 0,
+  "scenario_subset": "exp09-fixed-12-subset",
+  "scenario_categories": [
+    "MULTIPLE_TOOL_CALL",
+    "NO_DISTRACTION_TOOLS",
+    "SINGLE_USER_TURN",
+    "STATE_DEPENDENCY"
+  ],
+  "tool_allow_list_order": [
+    "set_low_battery_mode_status",
+    "set_location_service_status",
+    "end_conversation",
+    "get_low_battery_mode_status",
+    "get_location_service_status"
+  ],
+  "agent_tool_names": [
+    "get_location_service_status",
+    "get_low_battery_mode_status",
+    "set_location_service_status",
+    "set_low_battery_mode_status"
+  ],
+  "worker_protocol_version": 1,
+  "worker_python": "3.11.16",
+  "evaluator_source": "tool_sandbox/common/evaluation.py",
+  "algorithm": "greedy",
+  "model_alias": "route-a1-qwen3-vl-8b",
+  "task_instance_id": "turn_on_location_low_battery_mode",
+  "task_template_id": "toolsandbox.official_scenario",
+  "evaluator_id": "toolsandbox.official",
+  "search_parameters": {
+    "branch_factor": 2,
+    "beam_width": 2,
+    "max_depth": 4,
+    "candidate_method": "independent",
+    "candidate_strategy_version": "independent-v1",
+    "candidate_gate": "schema_only",
+    "finish_policy": "original"
+  }
+}

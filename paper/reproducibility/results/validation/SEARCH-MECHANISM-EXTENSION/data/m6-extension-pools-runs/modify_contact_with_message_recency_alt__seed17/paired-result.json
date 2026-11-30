@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "scenario_id": "modify_contact_with_message_recency_alt",
+  "seed": 17,
+  "pool_status": "complete",
+  "shared_candidate_pool": true,
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n6c66ea5e1c72237e",
+        "nc490e57f3ffcc4da",
+        "n280c3f867679fa2b"
+      ],
+      "pruned_node_ids": [
+        "n42d9c7fbe7503a59"
+      ],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n6c66ea5e1c72237e",
+            "n42d9c7fbe7503a59"
+          ],
+          "retained": [
+            "n6c66ea5e1c72237e"
+          ],
+          "pruned": [
+            "n42d9c7fbe7503a59"
+          ],
+          "next_frontier": [
+            "n6c66ea5e1c72237e"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n6c66ea5e1c72237e"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n6c66ea5e1c72237e"
+          ],
+          "layer_children": [
+            "nc490e57f3ffcc4da"
+          ],
+          "retained": [
+            "nc490e57f3ffcc4da"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "nc490e57f3ffcc4da"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "nc490e57f3ffcc4da"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nc490e57f3ffcc4da"
+          ],
+          "layer_children": [
+            "n280c3f867679fa2b"
+          ],
+          "retained": [
+            "n280c3f867679fa2b"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n280c3f867679fa2b"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n280c3f867679fa2b"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n280c3f867679fa2b"
+          ],
+          "layer_children": [
+            "nd74f14e4f585855d"
+          ],
+          "retained": [
+            "nd74f14e4f585855d"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "nd74f14e4f585855d"
+          ]
+        }
+      ],
+      "selected_node_id": "nd74f14e4f585855d",
+      "selected_path_node_ids": [
+        "root",
+        "n6c66ea5e1c72237e",
+        "nc490e57f3ffcc4da",
+        "n280c3f867679fa2b",
+        "nd74f14e4f585855d"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 13,
+        "input_tokens": 15956,
+        "output_tokens": 828,
+        "tokens": 16784,
+        "known_tokens": 16784,
+        "unknown_token_requests": 0,
+        "tool_executions": 5,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.4,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "modify_contact_with_message_recency_alt",
+          "branch_id": "b0011",
+          "milestone_mapping": {
+            "0": [
+              15,
+              0.0
+            ],
+            "1": [
+              21,
+              1.0
+            ],
+            "2": [
+              17,
+              1.0
+            ],
+            "3": [
+              21,
+              0.0
+            ],
+            "4": [
+              21,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.4,
+          "minefield_similarity": 0,
+          "similarity": 0.4,
+          "turn_count": 8
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n6c66ea5e1c72237e",
+        "n42d9c7fbe7503a59",
+        "nc490e57f3ffcc4da",
+        "nfe16e94576ae3702",
+        "n280c3f867679fa2b",
+        "n1d04a24add0fede6"
+      ],
+      "pruned_node_ids": [
+        "n67d91eaffb8a1d6d"
+      ],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n6c66ea5e1c72237e",
+            "n42d9c7fbe7503a59"
+          ],
+          "retained": [
+            "n6c66ea5e1c72237e",
+            "n42d9c7fbe7503a59"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n6c66ea5e1c72237e",
+            "n42d9c7fbe7503a59"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n6c66ea5e1c72237e"
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n42d9c7fbe7503a59"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n6c66ea5e1c72237e",
+            "n42d9c7fbe7503a59"
+          ],
+          "layer_children": [
+            "nc490e57f3ffcc4da",
+            "nfe16e94576ae3702",
+            "n67d91eaffb8a1d6d"
+          ],
+          "retained": [
+            "nc490e57f3ffcc4da",
+            "nfe16e94576ae3702"
+          ],
+          "pruned": [
+            "n67d91eaffb8a1d6d"
+          ],
+          "next_frontier": [
+            "nc490e57f3ffcc4da",
+            "nfe16e94576ae3702"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "nc490e57f3ffcc4da"
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "nfe16e94576ae3702"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nc490e57f3ffcc4da",
+            "nfe16e94576ae3702"
+          ],
+          "layer_children": [
+            "n280c3f867679fa2b",
+            "n1d04a24add0fede6"
+          ],
+          "retained": [
+            "n280c3f867679fa2b",
+            "n1d04a24add0fede6"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n280c3f867679fa2b",
+            "n1d04a24add0fede6"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n280c3f867679fa2b"
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n1d04a24add0fede6"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n280c3f867679fa2b",
+            "n1d04a24add0fede6"
+          ],
+          "layer_children": [
+            "nd74f14e4f585855d",
+            "ndd74cbf258caaf33"
+          ],
+          "retained": [
+            "nd74f14e4f585855d",
+            "ndd74cbf258caaf33"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "nd74f14e4f585855d",
+            "ndd74cbf258caaf33"
+          ]
+        }
+      ],
+      "selected_node_id": "nd74f14e4f585855d",
+      "selected_path_node_ids": [
+        "root",
+        "n6c66ea5e1c72237e",
+        "nc490e57f3ffcc4da",
+        "n280c3f867679fa2b",
+        "nd74f14e4f585855d"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 23,
+        "input_tokens": 29966,
+        "output_tokens": 1497,
+        "tokens": 31463,
+        "known_tokens": 31463,
+        "unknown_token_requests": 0,
+        "tool_executions": 9,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.4,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "modify_contact_with_message_recency_alt",
+          "branch_id": "b0012",
+          "milestone_mapping": {
+            "0": [
+              15,
+              0.0
+            ],
+            "1": [
+              21,
+              1.0
+            ],
+            "2": [
+              17,
+              1.0
+            ],
+            "3": [
+              21,
+              0.0
+            ],
+            "4": [
+              21,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.4,
+          "minefield_similarity": 0,
+          "similarity": 0.4,
+          "turn_count": 8
+        }
+      }
+    }
+  },
+  "physical_build_cost": {
+    "completion_requests": 23,
+    "preflight_requests": 23,
+    "known_input_tokens": 29966,
+    "known_output_tokens": 1497,
+    "known_tokens": 31463,
+    "unknown_token_requests": 0,
+    "tool_executions": 9,
+    "tool_adapter_attempts": 9,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 11,
+    "evaluations": 2
+  }
+}

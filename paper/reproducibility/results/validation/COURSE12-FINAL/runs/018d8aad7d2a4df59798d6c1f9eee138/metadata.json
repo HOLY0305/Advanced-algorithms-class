@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "run_id": "018d8aad7d2a4df59798d6c1f9eee138",
+  "batch_id": null,
+  "source_run_id": null,
+  "task_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+  "environment": "toolsandbox",
+  "task_version": "0.0.1",
+  "task_source": "apple-aiml-research/ToolSandbox@c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "model_version": "route-a1-qwen3-vl-8b",
+  "created_at": "2026-11-23T04:37:13.368231Z",
+  "seed": 23,
+  "upstream_repository": "https://github.com/apple-aiml-research/ToolSandbox",
+  "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "upstream_version": "0.0.1",
+  "scenario_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+  "scenario_seed": 0,
+  "scenario_subset": "course12-official-10-subset",
+  "scenario_categories": [
+    "CANONICALIZATION",
+    "MULTIPLE_TOOL_CALL",
+    "SINGLE_USER_TURN",
+    "THREE_DISTRACTION_TOOLS"
+  ],
+  "tool_allow_list_order": [
+    "search_reminder",
+    "remove_reminder",
+    "timestamp_to_datetime_info",
+    "unit_conversion",
+    "timestamp_diff",
+    "end_conversation",
+    "datetime_info_to_timestamp",
+    "get_current_timestamp",
+    "shift_timestamp"
+  ],
+  "agent_tool_names": [
+    "remove_reminder",
+    "search_reminder",
+    "datetime_info_to_timestamp",
+    "get_current_timestamp",
+    "shift_timestamp",
+    "timestamp_diff",
+    "timestamp_to_datetime_info",
+    "unit_conversion"
+  ],
+  "worker_protocol_version": 1,
+  "worker_python": "3.11.16",
+  "evaluator_source": "tool_sandbox/common/evaluation.py",
+  "algorithm": "beam",
+  "model_alias": "route-a1-qwen3-vl-8b",
+  "task_instance_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+  "task_template_id": "toolsandbox.official_scenario",
+  "evaluator_id": "toolsandbox.official",
+  "search_parameters": {
+    "branch_factor": 2,
+    "beam_width": 2,
+    "max_depth": 4,
+    "candidate_method": "independent",
+    "candidate_strategy_version": "independent-v1",
+    "candidate_gate": "schema_only",
+    "finish_policy": "original"
+  }
+}

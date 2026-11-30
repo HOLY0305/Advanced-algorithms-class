@@ -1,0 +1,67 @@
+{
+  "target_node_count": 65,
+  "target_kind_counts": {
+    "finish_response": 49,
+    "depth_cutoff_state": 16
+  },
+  "official_score_available_count": 62,
+  "high_h_scored_unique_nodes": 45,
+  "high_h_by_source": {
+    "original_pool_selected_node_only": {
+      "n": 14,
+      "score_eq_1_n": 6,
+      "score_eq_1_fraction": 0.42857142857142855,
+      "score_lt_0_5_n": 0,
+      "score_lt_0_5_fraction": 0.0,
+      "mean_similarity": 0.883923935411745,
+      "spearman_h_similarity_average_ranks": null
+    },
+    "exact_replay_official_evaluator": {
+      "n": 27,
+      "score_eq_1_n": 0,
+      "score_eq_1_fraction": 0.0,
+      "score_lt_0_5_n": 1,
+      "score_lt_0_5_fraction": 0.037037037037037035,
+      "mean_similarity": 0.7785875027057888,
+      "spearman_h_similarity_average_ranks": null
+    },
+    "semantic_replay_runtime_address_normalized_official_evaluator": {
+      "n": 4,
+      "score_eq_1_n": 0,
+      "score_eq_1_fraction": 0.0,
+      "score_lt_0_5_n": 4,
+      "score_lt_0_5_fraction": 1.0,
+      "mean_similarity": 0.20612749122057367,
+      "spearman_h_similarity_average_ranks": 0.9486832980505138
+    }
+  },
+  "high_h_all_descriptive": {
+    "n": 45,
+    "score_eq_1_n": 6,
+    "score_eq_1_fraction": 0.13333333333333333,
+    "score_lt_0_5_n": 5,
+    "score_lt_0_5_fraction": 0.1111111111111111,
+    "mean_similarity": 0.7604735029711782,
+    "spearman_h_similarity_average_ranks": 0.35841125701536136,
+    "non_independent": true
+  },
+  "finish_candidate_score_counts": {
+    "finish_scored_nodes": 49,
+    "finish_trees_with_at_least_one_scored": 46,
+    "finish_only_oracle_trees": 40
+  },
+  "finish_only_pool_oracle_complete": 40,
+  "finish_only_pool_oracle_mean_complete": 0.7323506854077795,
+  "endpoint_score_pool_complete": 45,
+  "final_policy_evaluations": {
+    "n": 96,
+    "highest_h_ties": 9,
+    "tie_policy_counts": {
+      "beam": 9
+    },
+    "highest_h_ties_in_seven_path_divergence_trees": 4,
+    "divergence_tie_policy_counts": {
+      "beam": 4
+    }
+  }
+}

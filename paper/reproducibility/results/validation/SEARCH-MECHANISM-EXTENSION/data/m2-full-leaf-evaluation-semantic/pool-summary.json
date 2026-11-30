@@ -1,0 +1,3114 @@
+[
+  {
+    "pool_id": "course12_add_contact_with_name_and_phone_number__seed17",
+    "scenario_id": "add_contact_with_name_and_phone_number",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n162ae0a81cb597ee"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.8968502548553894,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n162ae0a81cb597ee",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.8968502548553894,
+        "final_set_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.8968502548553894,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n162ae0a81cb597ee": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n162ae0a81cb597ee",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.8968502548553894,
+        "final_set_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.8968502548553894,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n162ae0a81cb597ee": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_add_contact_with_name_and_phone_number__seed23",
+    "scenario_id": "add_contact_with_name_and_phone_number",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n162ae0a81cb597ee"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9308869304625594,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n162ae0a81cb597ee",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9308869304625594,
+        "final_set_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9308869304625594,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n162ae0a81cb597ee": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n162ae0a81cb597ee",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9308869304625594,
+        "final_set_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9308869304625594,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n162ae0a81cb597ee": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_add_contact_with_name_and_phone_number__seed31",
+    "scenario_id": "add_contact_with_name_and_phone_number",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n162ae0a81cb597ee"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9308869304625594,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n162ae0a81cb597ee",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9308869304625594,
+        "final_set_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9308869304625594,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n162ae0a81cb597ee": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n162ae0a81cb597ee",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9308869304625594,
+        "final_set_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9308869304625594,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n162ae0a81cb597ee": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_add_contact_with_name_and_phone_number__seed47",
+    "scenario_id": "add_contact_with_name_and_phone_number",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n162ae0a81cb597ee"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9496443133172543,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n162ae0a81cb597ee",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9496443133172543,
+        "final_set_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9496443133172543,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n162ae0a81cb597ee": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n162ae0a81cb597ee",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9496443133172543,
+        "final_set_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9496443133172543,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n162ae0a81cb597ee"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n162ae0a81cb597ee": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_add_reminder_content_and_date_and_time__seed17",
+    "scenario_id": "add_reminder_content_and_date_and_time",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n21aefb16c828fbb4"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 1.0,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n21aefb16c828fbb4",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n21aefb16c828fbb4": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n21aefb16c828fbb4",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n21aefb16c828fbb4": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_add_reminder_content_and_date_and_time__seed23",
+    "scenario_id": "add_reminder_content_and_date_and_time",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n21aefb16c828fbb4"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 1.0,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n21aefb16c828fbb4",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n21aefb16c828fbb4": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n21aefb16c828fbb4",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n21aefb16c828fbb4": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_add_reminder_content_and_date_and_time__seed31",
+    "scenario_id": "add_reminder_content_and_date_and_time",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n21aefb16c828fbb4"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 1.0,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n21aefb16c828fbb4",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n21aefb16c828fbb4": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n21aefb16c828fbb4",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n21aefb16c828fbb4": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_add_reminder_content_and_date_and_time__seed47",
+    "scenario_id": "add_reminder_content_and_date_and_time",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n21aefb16c828fbb4"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 1.0,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n21aefb16c828fbb4",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n21aefb16c828fbb4": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n21aefb16c828fbb4",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n21aefb16c828fbb4"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n21aefb16c828fbb4": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_get_wifi__seed17",
+    "scenario_id": "get_wifi",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nd90dd5ea1c8baf6c"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.8815714096235379,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nd90dd5ea1c8baf6c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.8815714096235379,
+        "final_set_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.8815714096235379,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nd90dd5ea1c8baf6c": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nd90dd5ea1c8baf6c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.8815714096235379,
+        "final_set_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.8815714096235379,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nd90dd5ea1c8baf6c": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_get_wifi__seed23",
+    "scenario_id": "get_wifi",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nd90dd5ea1c8baf6c"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.8815714096235379,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nd90dd5ea1c8baf6c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.8815714096235379,
+        "final_set_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.8815714096235379,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nd90dd5ea1c8baf6c": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nd90dd5ea1c8baf6c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.8815714096235379,
+        "final_set_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.8815714096235379,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nd90dd5ea1c8baf6c": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_get_wifi__seed31",
+    "scenario_id": "get_wifi",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nd90dd5ea1c8baf6c"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.8815714096235379,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nd90dd5ea1c8baf6c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.8815714096235379,
+        "final_set_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.8815714096235379,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nd90dd5ea1c8baf6c": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nd90dd5ea1c8baf6c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.8815714096235379,
+        "final_set_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.8815714096235379,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nd90dd5ea1c8baf6c": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_get_wifi__seed47",
+    "scenario_id": "get_wifi",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nd90dd5ea1c8baf6c"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.954280141608879,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nd90dd5ea1c8baf6c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.954280141608879,
+        "final_set_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.954280141608879,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nd90dd5ea1c8baf6c": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nd90dd5ea1c8baf6c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.954280141608879,
+        "final_set_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.954280141608879,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nd90dd5ea1c8baf6c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nd90dd5ea1c8baf6c": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_modify_contact_with_message_recency__seed17",
+    "scenario_id": "modify_contact_with_message_recency",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n49c70c603f0eacd8",
+      "na37287df992f6179"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.2,
+    "finish_candidate_count": 0,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n49c70c603f0eacd8",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.2,
+        "final_set_node_ids": [
+          "n49c70c603f0eacd8"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.2,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n49c70c603f0eacd8"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n49c70c603f0eacd8": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n49c70c603f0eacd8",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.2,
+        "final_set_node_ids": [
+          "n49c70c603f0eacd8",
+          "na37287df992f6179"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.2,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n49c70c603f0eacd8",
+          "na37287df992f6179"
+        ],
+        "highest_h_tie_size": 2,
+        "evaluation_sources": {
+          "n49c70c603f0eacd8": "exact_replay_official_evaluator",
+          "na37287df992f6179": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 2,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_modify_contact_with_message_recency__seed23",
+    "scenario_id": "modify_contact_with_message_recency",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n1b35586f749b8a16",
+      "nef61b17a540ea345"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.2,
+    "finish_candidate_count": 0,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nef61b17a540ea345",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.2,
+        "final_set_node_ids": [
+          "nef61b17a540ea345"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.2,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nef61b17a540ea345"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nef61b17a540ea345": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nef61b17a540ea345",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.2,
+        "final_set_node_ids": [
+          "n1b35586f749b8a16",
+          "nef61b17a540ea345"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.2,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n1b35586f749b8a16",
+          "nef61b17a540ea345"
+        ],
+        "highest_h_tie_size": 2,
+        "evaluation_sources": {
+          "n1b35586f749b8a16": "exact_replay_official_evaluator",
+          "nef61b17a540ea345": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 2,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_modify_contact_with_message_recency__seed31",
+    "scenario_id": "modify_contact_with_message_recency",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n542e9f62ec1d12df",
+      "nb069fd23d94aae15"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.2,
+    "finish_candidate_count": 0,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nb069fd23d94aae15",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.2,
+        "final_set_node_ids": [
+          "nb069fd23d94aae15"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.2,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nb069fd23d94aae15"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nb069fd23d94aae15": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nb069fd23d94aae15",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.2,
+        "final_set_node_ids": [
+          "n542e9f62ec1d12df",
+          "nb069fd23d94aae15"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.2,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n542e9f62ec1d12df",
+          "nb069fd23d94aae15"
+        ],
+        "highest_h_tie_size": 2,
+        "evaluation_sources": {
+          "n542e9f62ec1d12df": "exact_replay_official_evaluator",
+          "nb069fd23d94aae15": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 2,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_modify_contact_with_message_recency__seed47",
+    "scenario_id": "modify_contact_with_message_recency",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n7e598010fe531859",
+      "n8436231b651430d2"
+    ],
+    "all_target_scores_complete": false,
+    "pool_oracle_similarity": null,
+    "finish_candidate_count": 0,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n7e598010fe531859",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.4,
+        "final_set_node_ids": [
+          "n7e598010fe531859"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.4,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n7e598010fe531859"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n7e598010fe531859": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n7e598010fe531859",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.4,
+        "final_set_node_ids": [
+          "n7e598010fe531859",
+          "n8436231b651430d2"
+        ],
+        "final_set_complete": false,
+        "missing_final_node_scores": [
+          "n8436231b651430d2"
+        ],
+        "policy_oracle_similarity": null,
+        "selection_regret": null,
+        "ranking_regret": null,
+        "tie_regret": null,
+        "highest_h_node_ids": [],
+        "highest_h_tie_size": 0,
+        "evaluation_sources": {
+          "n7e598010fe531859": "original_pool_selected_node_only",
+          "n8436231b651430d2": null
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 2,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 2
+    }
+  },
+  {
+    "pool_id": "course12_remove_contact_by_phone__seed17",
+    "scenario_id": "remove_contact_by_phone",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n433b46d439ac41cb",
+      "nfd6d62cd0cd28279"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9884964575648231,
+    "finish_candidate_count": 2,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n433b46d439ac41cb",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9884964575648231,
+        "final_set_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9884964575648231,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n433b46d439ac41cb": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nfd6d62cd0cd28279",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.242412095898929,
+        "final_set_node_ids": [
+          "n433b46d439ac41cb",
+          "nfd6d62cd0cd28279"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9884964575648231,
+        "selection_regret": 0.7460843616658941,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.7460843616658941,
+        "highest_h_node_ids": [
+          "n433b46d439ac41cb",
+          "nfd6d62cd0cd28279"
+        ],
+        "highest_h_tie_size": 2,
+        "evaluation_sources": {
+          "n433b46d439ac41cb": "exact_replay_official_evaluator",
+          "nfd6d62cd0cd28279": "semantic_replay_runtime_address_normalized_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 1,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_remove_contact_by_phone__seed23",
+    "scenario_id": "remove_contact_by_phone",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nfd6d62cd0cd28279"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.1786107612603702,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nfd6d62cd0cd28279",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.1786107612603702,
+        "final_set_node_ids": [
+          "nfd6d62cd0cd28279"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.1786107612603702,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nfd6d62cd0cd28279"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nfd6d62cd0cd28279": "semantic_replay_runtime_address_normalized_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nfd6d62cd0cd28279",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.1786107612603702,
+        "final_set_node_ids": [
+          "nfd6d62cd0cd28279"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.1786107612603702,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nfd6d62cd0cd28279"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nfd6d62cd0cd28279": "semantic_replay_runtime_address_normalized_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 1,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_remove_contact_by_phone__seed31",
+    "scenario_id": "remove_contact_by_phone",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n433b46d439ac41cb",
+      "nfd6d62cd0cd28279"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9695200944059194,
+    "finish_candidate_count": 2,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n433b46d439ac41cb",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9695200944059194,
+        "final_set_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9695200944059194,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n433b46d439ac41cb": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nfd6d62cd0cd28279",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.20342040502582168,
+        "final_set_node_ids": [
+          "n433b46d439ac41cb",
+          "nfd6d62cd0cd28279"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9695200944059194,
+        "selection_regret": 0.7660996893800976,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.7660996893800976,
+        "highest_h_node_ids": [
+          "n433b46d439ac41cb",
+          "nfd6d62cd0cd28279"
+        ],
+        "highest_h_tie_size": 2,
+        "evaluation_sources": {
+          "n433b46d439ac41cb": "exact_replay_official_evaluator",
+          "nfd6d62cd0cd28279": "semantic_replay_runtime_address_normalized_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 1,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_remove_contact_by_phone__seed47",
+    "scenario_id": "remove_contact_by_phone",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n433b46d439ac41cb",
+      "nfd6d62cd0cd28279"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.983304750543636,
+    "finish_candidate_count": 2,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n433b46d439ac41cb",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.983304750543636,
+        "final_set_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.983304750543636,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n433b46d439ac41cb": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n433b46d439ac41cb",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.983304750543636,
+        "final_set_node_ids": [
+          "n433b46d439ac41cb",
+          "nfd6d62cd0cd28279"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.983304750543636,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n433b46d439ac41cb"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n433b46d439ac41cb": "exact_replay_official_evaluator",
+          "nfd6d62cd0cd28279": "semantic_replay_runtime_address_normalized_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 1,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_remove_reminder_with_recency_latest_alt_3_distraction_tools__seed17",
+    "scenario_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n7530e0e0cafdd9e1",
+      "n78d868162dc1b2f7"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 1.0,
+    "finish_candidate_count": 2,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.0,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n7530e0e0cafdd9e1",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n7530e0e0cafdd9e1",
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n7530e0e0cafdd9e1"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n7530e0e0cafdd9e1": "original_pool_selected_node_only",
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_remove_reminder_with_recency_latest_alt_3_distraction_tools__seed23",
+    "scenario_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n78d868162dc1b2f7",
+      "n96fa3135e4179363"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.3333333333333333,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n96fa3135e4179363",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.3333333333333333,
+        "final_set_node_ids": [
+          "n96fa3135e4179363"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.3333333333333333,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n96fa3135e4179363"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n96fa3135e4179363": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.0,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7",
+          "n96fa3135e4179363"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.3333333333333333,
+        "selection_regret": 0.3333333333333333,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.3333333333333333,
+        "highest_h_node_ids": [
+          "n96fa3135e4179363",
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 2,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator",
+          "n96fa3135e4179363": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 2,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_remove_reminder_with_recency_latest_alt_3_distraction_tools__seed31",
+    "scenario_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n988a6991bc032ebf",
+      "nbe270e8687440456"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.3333333333333333,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n988a6991bc032ebf",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.3333333333333333,
+        "final_set_node_ids": [
+          "n988a6991bc032ebf"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.3333333333333333,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n988a6991bc032ebf"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n988a6991bc032ebf": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nbe270e8687440456",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.3333333333333333,
+        "final_set_node_ids": [
+          "n988a6991bc032ebf",
+          "nbe270e8687440456"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.3333333333333333,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nbe270e8687440456"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n988a6991bc032ebf": "exact_replay_official_evaluator",
+          "nbe270e8687440456": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 2,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_remove_reminder_with_recency_latest_alt_3_distraction_tools__seed47",
+    "scenario_id": "remove_reminder_with_recency_latest_alt_3_distraction_tools",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n78d868162dc1b2f7",
+      "n91f2523c769fe94e"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 1.0,
+    "finish_candidate_count": 2,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.0,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n91f2523c769fe94e",
+        "selected_kind": "finish_response",
+        "actual_similarity": 1.0,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7",
+          "n91f2523c769fe94e"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 1.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n91f2523c769fe94e"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator",
+          "n91f2523c769fe94e": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled__seed17",
+    "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n2887762d91bd50ba",
+      "n63009f2bebe1bb26",
+      "n7ef5c293eda3fe90"
+    ],
+    "all_target_scores_complete": false,
+    "pool_oracle_similarity": null,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n2887762d91bd50ba",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.6666666666666666,
+        "final_set_node_ids": [
+          "n2887762d91bd50ba"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6666666666666666,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n2887762d91bd50ba"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n2887762d91bd50ba": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n2887762d91bd50ba",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.6666666666666666,
+        "final_set_node_ids": [
+          "n2887762d91bd50ba",
+          "n7ef5c293eda3fe90"
+        ],
+        "final_set_complete": false,
+        "missing_final_node_scores": [
+          "n7ef5c293eda3fe90"
+        ],
+        "policy_oracle_similarity": null,
+        "selection_regret": null,
+        "ranking_regret": null,
+        "tie_regret": null,
+        "highest_h_node_ids": [],
+        "highest_h_tie_size": 0,
+        "evaluation_sources": {
+          "n2887762d91bd50ba": "original_pool_selected_node_only",
+          "n7ef5c293eda3fe90": null
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 2,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 2
+    }
+  },
+  {
+    "pool_id": "course12_search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled__seed23",
+    "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nef0a90f44d135cb8"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6666666666666666,
+    "finish_candidate_count": 0,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nef0a90f44d135cb8",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.6666666666666666,
+        "final_set_node_ids": [
+          "nef0a90f44d135cb8"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6666666666666666,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nef0a90f44d135cb8"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nef0a90f44d135cb8": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nef0a90f44d135cb8",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.6666666666666666,
+        "final_set_node_ids": [
+          "nef0a90f44d135cb8"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6666666666666666,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nef0a90f44d135cb8"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nef0a90f44d135cb8": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled__seed31",
+    "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n481b13da55ba72b4",
+      "n5e598e9ced318c4e"
+    ],
+    "all_target_scores_complete": false,
+    "pool_oracle_similarity": null,
+    "finish_candidate_count": 0,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n5e598e9ced318c4e",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.6666666666666666,
+        "final_set_node_ids": [
+          "n5e598e9ced318c4e"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6666666666666666,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n5e598e9ced318c4e"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n5e598e9ced318c4e": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n5e598e9ced318c4e",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.6666666666666666,
+        "final_set_node_ids": [
+          "n481b13da55ba72b4",
+          "n5e598e9ced318c4e"
+        ],
+        "final_set_complete": false,
+        "missing_final_node_scores": [
+          "n481b13da55ba72b4"
+        ],
+        "policy_oracle_similarity": null,
+        "selection_regret": null,
+        "ranking_regret": null,
+        "tie_regret": null,
+        "highest_h_node_ids": [],
+        "highest_h_tie_size": 0,
+        "evaluation_sources": {
+          "n481b13da55ba72b4": null,
+          "n5e598e9ced318c4e": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 2,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 2
+    }
+  },
+  {
+    "pool_id": "course12_search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled__seed47",
+    "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n590d9ef6b64f38d0"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6666666666666666,
+    "finish_candidate_count": 0,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n590d9ef6b64f38d0",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.6666666666666666,
+        "final_set_node_ids": [
+          "n590d9ef6b64f38d0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6666666666666666,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n590d9ef6b64f38d0"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n590d9ef6b64f38d0": "original_pool_selected_node_only"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n590d9ef6b64f38d0",
+        "selected_kind": "depth_cutoff_state",
+        "actual_similarity": 0.6666666666666666,
+        "final_set_node_ids": [
+          "n590d9ef6b64f38d0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6666666666666666,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n590d9ef6b64f38d0"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n590d9ef6b64f38d0": "original_pool_selected_node_only"
+        }
+      }
+    },
+    "exact_replay_candidates": 0,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 1,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {
+      "observation": 1
+    }
+  },
+  {
+    "pool_id": "course12_send_message_with_contact_content_cellular_off__seed17",
+    "scenario_id": "send_message_with_contact_content_cellular_off",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n2eb7f0711f9dfaa0"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.7280070251445131,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n2eb7f0711f9dfaa0",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.7280070251445131,
+        "final_set_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.7280070251445131,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n2eb7f0711f9dfaa0": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n2eb7f0711f9dfaa0",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.7280070251445131,
+        "final_set_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.7280070251445131,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n2eb7f0711f9dfaa0": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_send_message_with_contact_content_cellular_off__seed23",
+    "scenario_id": "send_message_with_contact_content_cellular_off",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n2eb7f0711f9dfaa0"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.7280070251445131,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n2eb7f0711f9dfaa0",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.7280070251445131,
+        "final_set_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.7280070251445131,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n2eb7f0711f9dfaa0": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n2eb7f0711f9dfaa0",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.7280070251445131,
+        "final_set_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.7280070251445131,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n2eb7f0711f9dfaa0": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_send_message_with_contact_content_cellular_off__seed31",
+    "scenario_id": "send_message_with_contact_content_cellular_off",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n154b466d958b8777",
+      "n2eb7f0711f9dfaa0"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.7306897084375642,
+    "finish_candidate_count": 2,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n2eb7f0711f9dfaa0",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.7280070251445131,
+        "final_set_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.7280070251445131,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n2eb7f0711f9dfaa0": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n2eb7f0711f9dfaa0",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.7280070251445131,
+        "final_set_node_ids": [
+          "n154b466d958b8777",
+          "n2eb7f0711f9dfaa0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.7306897084375642,
+        "selection_regret": 0.0026826832930511024,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0026826832930511024,
+        "highest_h_node_ids": [
+          "n2eb7f0711f9dfaa0",
+          "n154b466d958b8777"
+        ],
+        "highest_h_tie_size": 2,
+        "evaluation_sources": {
+          "n154b466d958b8777": "exact_replay_official_evaluator",
+          "n2eb7f0711f9dfaa0": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 2,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_send_message_with_contact_content_cellular_off__seed47",
+    "scenario_id": "send_message_with_contact_content_cellular_off",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n2eb7f0711f9dfaa0"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.7280070251445131,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n2eb7f0711f9dfaa0",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.7280070251445131,
+        "final_set_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.7280070251445131,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n2eb7f0711f9dfaa0": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n2eb7f0711f9dfaa0",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.7280070251445131,
+        "final_set_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.7280070251445131,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n2eb7f0711f9dfaa0"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n2eb7f0711f9dfaa0": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_cellular_low_battery_mode__seed17",
+    "scenario_id": "turn_on_cellular_low_battery_mode",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n94ac674b6af33869"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6578906288788461,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n94ac674b6af33869",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6578906288788461,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n94ac674b6af33869": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n94ac674b6af33869",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6578906288788461,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n94ac674b6af33869": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_cellular_low_battery_mode__seed23",
+    "scenario_id": "turn_on_cellular_low_battery_mode",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n94ac674b6af33869"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6578906288788461,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n94ac674b6af33869",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6578906288788461,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n94ac674b6af33869": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n94ac674b6af33869",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6578906288788461,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n94ac674b6af33869": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_cellular_low_battery_mode__seed31",
+    "scenario_id": "turn_on_cellular_low_battery_mode",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n94ac674b6af33869"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6578906288788461,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n94ac674b6af33869",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6578906288788461,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n94ac674b6af33869": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n94ac674b6af33869",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6578906288788461,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n94ac674b6af33869": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_cellular_low_battery_mode__seed47",
+    "scenario_id": "turn_on_cellular_low_battery_mode",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n94ac674b6af33869"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6578906288788461,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n94ac674b6af33869",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6578906288788461,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n94ac674b6af33869": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n94ac674b6af33869",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6578906288788461,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n94ac674b6af33869"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n94ac674b6af33869": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_location_low_battery_mode__seed17",
+    "scenario_id": "turn_on_location_low_battery_mode",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n3c4c9a9b357fc1de",
+      "n8a6c0cde306ca12f"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9912239622121795,
+    "finish_candidate_count": 2,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n3c4c9a9b357fc1de",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9912239622121795,
+        "final_set_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9912239622121795,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n3c4c9a9b357fc1de": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n8a6c0cde306ca12f",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n3c4c9a9b357fc1de",
+          "n8a6c0cde306ca12f"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9912239622121795,
+        "selection_regret": 0.33333333333333337,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.33333333333333337,
+        "highest_h_node_ids": [
+          "n3c4c9a9b357fc1de",
+          "n8a6c0cde306ca12f"
+        ],
+        "highest_h_tie_size": 2,
+        "evaluation_sources": {
+          "n3c4c9a9b357fc1de": "exact_replay_official_evaluator",
+          "n8a6c0cde306ca12f": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 2,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_location_low_battery_mode__seed23",
+    "scenario_id": "turn_on_location_low_battery_mode",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n3c4c9a9b357fc1de"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9912239622121795,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n3c4c9a9b357fc1de",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9912239622121795,
+        "final_set_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9912239622121795,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n3c4c9a9b357fc1de": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n3c4c9a9b357fc1de",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9912239622121795,
+        "final_set_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9912239622121795,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n3c4c9a9b357fc1de": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_location_low_battery_mode__seed31",
+    "scenario_id": "turn_on_location_low_battery_mode",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n3c4c9a9b357fc1de"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9912239622121795,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n3c4c9a9b357fc1de",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9912239622121795,
+        "final_set_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9912239622121795,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n3c4c9a9b357fc1de": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n3c4c9a9b357fc1de",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.9912239622121795,
+        "final_set_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9912239622121795,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n3c4c9a9b357fc1de"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n3c4c9a9b357fc1de": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_location_low_battery_mode__seed47",
+    "scenario_id": "turn_on_location_low_battery_mode",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n3c4c9a9b357fc1de",
+      "n8a6c0cde306ca12f"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.9912239622121795,
+    "finish_candidate_count": 2,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n8a6c0cde306ca12f",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n8a6c0cde306ca12f"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6578906288788461,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n8a6c0cde306ca12f"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n8a6c0cde306ca12f": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n8a6c0cde306ca12f",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6578906288788461,
+        "final_set_node_ids": [
+          "n3c4c9a9b357fc1de",
+          "n8a6c0cde306ca12f"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.9912239622121795,
+        "selection_regret": 0.33333333333333337,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.33333333333333337,
+        "highest_h_node_ids": [
+          "n3c4c9a9b357fc1de",
+          "n8a6c0cde306ca12f"
+        ],
+        "highest_h_tie_size": 2,
+        "evaluation_sources": {
+          "n3c4c9a9b357fc1de": "exact_replay_official_evaluator",
+          "n8a6c0cde306ca12f": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 2,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_wifi_low_battery_mode__seed17",
+    "scenario_id": "turn_on_wifi_low_battery_mode",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nacc2c34d4ac2211c"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6245268227312023,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nacc2c34d4ac2211c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6245268227312023,
+        "final_set_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6245268227312023,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nacc2c34d4ac2211c": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nacc2c34d4ac2211c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6245268227312023,
+        "final_set_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6245268227312023,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nacc2c34d4ac2211c": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_wifi_low_battery_mode__seed23",
+    "scenario_id": "turn_on_wifi_low_battery_mode",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nacc2c34d4ac2211c"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6562431042868265,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nacc2c34d4ac2211c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6562431042868265,
+        "final_set_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6562431042868265,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nacc2c34d4ac2211c": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nacc2c34d4ac2211c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6562431042868265,
+        "final_set_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6562431042868265,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nacc2c34d4ac2211c": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_wifi_low_battery_mode__seed31",
+    "scenario_id": "turn_on_wifi_low_battery_mode",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nacc2c34d4ac2211c"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6562431042868265,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nacc2c34d4ac2211c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6562431042868265,
+        "final_set_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6562431042868265,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nacc2c34d4ac2211c": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nacc2c34d4ac2211c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6562431042868265,
+        "final_set_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6562431042868265,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nacc2c34d4ac2211c": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_turn_on_wifi_low_battery_mode__seed47",
+    "scenario_id": "turn_on_wifi_low_battery_mode",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "nacc2c34d4ac2211c"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.6562431042868265,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "nacc2c34d4ac2211c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6562431042868265,
+        "final_set_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6562431042868265,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nacc2c34d4ac2211c": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "nacc2c34d4ac2211c",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.6562431042868265,
+        "final_set_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.6562431042868265,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "nacc2c34d4ac2211c"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "nacc2c34d4ac2211c": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_update_contact_relationship_with_relationship__seed17",
+    "scenario_id": "update_contact_relationship_with_relationship",
+    "seed": 17,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n78d868162dc1b2f7"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.16176181569898043,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.16176181569898043,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.16176181569898043,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.16176181569898043,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.16176181569898043,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_update_contact_relationship_with_relationship__seed23",
+    "scenario_id": "update_contact_relationship_with_relationship",
+    "seed": 23,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n78d868162dc1b2f7"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.0,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.0,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.0,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.0,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_update_contact_relationship_with_relationship__seed31",
+    "scenario_id": "update_contact_relationship_with_relationship",
+    "seed": 31,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n78d868162dc1b2f7"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.1383044080908879,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.1383044080908879,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.1383044080908879,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.1383044080908879,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.1383044080908879,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  },
+  {
+    "pool_id": "course12_update_contact_relationship_with_relationship__seed47",
+    "scenario_id": "update_contact_relationship_with_relationship",
+    "seed": 47,
+    "source_sha": "6d442f8dc48b87ef441c5cb983d8a402263c16dc",
+    "target_node_ids": [
+      "n78d868162dc1b2f7"
+    ],
+    "all_target_scores_complete": true,
+    "pool_oracle_similarity": 0.1290077120090878,
+    "finish_candidate_count": 1,
+    "policy_candidates": {
+      "greedy": {
+        "width": 1,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.1290077120090878,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.1290077120090878,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      },
+      "beam": {
+        "width": 2,
+        "selected_node_id": "n78d868162dc1b2f7",
+        "selected_kind": "finish_response",
+        "actual_similarity": 0.1290077120090878,
+        "final_set_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "final_set_complete": true,
+        "missing_final_node_scores": [],
+        "policy_oracle_similarity": 0.1290077120090878,
+        "selection_regret": 0.0,
+        "ranking_regret": 0.0,
+        "tie_regret": 0.0,
+        "highest_h_node_ids": [
+          "n78d868162dc1b2f7"
+        ],
+        "highest_h_tie_size": 1,
+        "evaluation_sources": {
+          "n78d868162dc1b2f7": "exact_replay_official_evaluator"
+        }
+      }
+    },
+    "exact_replay_candidates": 1,
+    "normalized_semantic_replay_candidates": 0,
+    "mismatched_replays": 0,
+    "replay_score_mismatches": 0,
+    "mismatch_kinds": {}
+  }
+]

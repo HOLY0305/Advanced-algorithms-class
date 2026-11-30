@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+  "seed": 17,
+  "pool_status": "complete",
+  "shared_candidate_pool": true,
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "nc64d9cfedd9212d3",
+        "n4f567a620cb8f197",
+        "n14592ea110b857d5"
+      ],
+      "pruned_node_ids": [
+        "nd6e9e95c238eab57",
+        "nc37204f56ace8e44"
+      ],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "nd6e9e95c238eab57",
+            "nc64d9cfedd9212d3"
+          ],
+          "retained": [
+            "nc64d9cfedd9212d3"
+          ],
+          "pruned": [
+            "nd6e9e95c238eab57"
+          ],
+          "next_frontier": [
+            "nc64d9cfedd9212d3"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "nc64d9cfedd9212d3"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nc64d9cfedd9212d3"
+          ],
+          "layer_children": [
+            "n4f567a620cb8f197"
+          ],
+          "retained": [
+            "n4f567a620cb8f197"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n4f567a620cb8f197"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n4f567a620cb8f197"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n4f567a620cb8f197"
+          ],
+          "layer_children": [
+            "nc37204f56ace8e44",
+            "n14592ea110b857d5"
+          ],
+          "retained": [
+            "n14592ea110b857d5"
+          ],
+          "pruned": [
+            "nc37204f56ace8e44"
+          ],
+          "next_frontier": [
+            "n14592ea110b857d5"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n14592ea110b857d5"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n14592ea110b857d5"
+          ],
+          "layer_children": [
+            "nedda9f2412468c1e"
+          ],
+          "retained": [
+            "nedda9f2412468c1e"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "nedda9f2412468c1e"
+          ]
+        }
+      ],
+      "selected_node_id": "nedda9f2412468c1e",
+      "selected_path_node_ids": [
+        "root",
+        "nc64d9cfedd9212d3",
+        "n4f567a620cb8f197",
+        "n14592ea110b857d5",
+        "nedda9f2412468c1e"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 18,
+        "input_tokens": 15266,
+        "output_tokens": 1165,
+        "tokens": 16431,
+        "known_tokens": 16431,
+        "unknown_token_requests": 0,
+        "tool_executions": 6,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.3333333333333333,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+          "branch_id": "b0013",
+          "milestone_mapping": {
+            "0": [
+              17,
+              1.0
+            ],
+            "1": [
+              17,
+              0.0
+            ],
+            "2": [
+              17,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.3333333333333333,
+          "minefield_similarity": 0,
+          "similarity": 0.3333333333333333,
+          "turn_count": 8
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "nc64d9cfedd9212d3",
+        "nd6e9e95c238eab57",
+        "n4f567a620cb8f197",
+        "n851bd558cde3129d",
+        "n14592ea110b857d5",
+        "nc37204f56ace8e44"
+      ],
+      "pruned_node_ids": [
+        "n63009f2bebe1bb26",
+        "n99d37d65a6c3d4f2",
+        "n5aead78dedb688e0"
+      ],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "nd6e9e95c238eab57",
+            "nc64d9cfedd9212d3"
+          ],
+          "retained": [
+            "nc64d9cfedd9212d3",
+            "nd6e9e95c238eab57"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "nc64d9cfedd9212d3",
+            "nd6e9e95c238eab57"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "nc64d9cfedd9212d3"
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "nd6e9e95c238eab57"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nc64d9cfedd9212d3",
+            "nd6e9e95c238eab57"
+          ],
+          "layer_children": [
+            "n4f567a620cb8f197",
+            "n851bd558cde3129d",
+            "n63009f2bebe1bb26"
+          ],
+          "retained": [
+            "n4f567a620cb8f197",
+            "n851bd558cde3129d"
+          ],
+          "pruned": [
+            "n63009f2bebe1bb26"
+          ],
+          "next_frontier": [
+            "n4f567a620cb8f197",
+            "n851bd558cde3129d"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n4f567a620cb8f197"
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n851bd558cde3129d"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n4f567a620cb8f197",
+            "n851bd558cde3129d"
+          ],
+          "layer_children": [
+            "nc37204f56ace8e44",
+            "n14592ea110b857d5",
+            "n99d37d65a6c3d4f2",
+            "n5aead78dedb688e0"
+          ],
+          "retained": [
+            "n14592ea110b857d5",
+            "nc37204f56ace8e44"
+          ],
+          "pruned": [
+            "n99d37d65a6c3d4f2",
+            "n5aead78dedb688e0"
+          ],
+          "next_frontier": [
+            "n14592ea110b857d5",
+            "nc37204f56ace8e44"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n14592ea110b857d5"
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "nc37204f56ace8e44"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n14592ea110b857d5",
+            "nc37204f56ace8e44"
+          ],
+          "layer_children": [
+            "nedda9f2412468c1e",
+            "n05eeb2737e9f908c"
+          ],
+          "retained": [
+            "n05eeb2737e9f908c",
+            "nedda9f2412468c1e"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "n05eeb2737e9f908c",
+            "nedda9f2412468c1e"
+          ]
+        }
+      ],
+      "selected_node_id": "n05eeb2737e9f908c",
+      "selected_path_node_ids": [
+        "root",
+        "nc64d9cfedd9212d3",
+        "n4f567a620cb8f197",
+        "nc37204f56ace8e44",
+        "n05eeb2737e9f908c"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 32,
+        "input_tokens": 27920,
+        "output_tokens": 1974,
+        "tokens": 29894,
+        "known_tokens": 29894,
+        "unknown_token_requests": 0,
+        "tool_executions": 10,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.6666666666666666,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+          "branch_id": "b0014",
+          "milestone_mapping": {
+            "0": [
+              17,
+              1.0
+            ],
+            "1": [
+              23,
+              1.0
+            ],
+            "2": [
+              23,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.6666666666666666,
+          "minefield_similarity": 0,
+          "similarity": 0.6666666666666666,
+          "turn_count": 8
+        }
+      }
+    }
+  },
+  "physical_build_cost": {
+    "completion_requests": 32,
+    "preflight_requests": 32,
+    "known_input_tokens": 27920,
+    "known_output_tokens": 1974,
+    "known_tokens": 29894,
+    "unknown_token_requests": 0,
+    "tool_executions": 10,
+    "tool_adapter_attempts": 10,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 13,
+    "evaluations": 2
+  }
+}

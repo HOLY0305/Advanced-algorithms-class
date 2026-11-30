@@ -1,0 +1,29 @@
+schema_version: 1
+model:
+  base_url: http://127.0.0.1:18028/v1
+  alias: route-a1-qwen3-vl-8b
+  api_key_env: AGENT_EVAL_MODEL_API_KEY
+  timeout_seconds: 120.0
+  max_output_tokens_per_request: 512
+  temperature: 0.7
+environment:
+  type: toolsandbox
+  scenario_seed: 0
+  subset_config: configs/course12-official-10-subset.yaml
+task:
+  task_id: send_message_with_contact_content_cellular_off
+planner:
+  type: beam
+  branch_factor: 2
+  beam_width: 2
+  max_depth: 2
+  candidate_method: independent
+  finish_policy: original
+  candidate_gate: schema_only
+budget:
+  max_total_tokens: 64000
+  max_llm_requests: 48
+  max_tool_executions: 32
+run:
+  seed: 17
+  results_root: ../results/validation/COURSE12-FINAL

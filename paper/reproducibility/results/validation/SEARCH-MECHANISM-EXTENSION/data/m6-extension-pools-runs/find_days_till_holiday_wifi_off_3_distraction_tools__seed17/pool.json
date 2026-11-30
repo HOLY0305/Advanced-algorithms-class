@@ -1,0 +1,4605 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP-09-fixed-candidate-multiseed",
+  "task": {
+    "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+    "task_text": "How many days is it till Christmas Day",
+    "task_version": "0.0.1",
+    "task_source": "apple-aiml-research/ToolSandbox@c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+    "task_instance_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+    "template_id": "toolsandbox.official_scenario",
+    "metadata": {
+      "environment": "toolsandbox",
+      "upstream_repository": "https://github.com/apple-aiml-research/ToolSandbox",
+      "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+      "upstream_version": "0.0.1",
+      "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+      "scenario_seed": 0,
+      "scenario_subset": "m6-extension-12-subset",
+      "scenario_categories": [
+        "CANONICALIZATION",
+        "MULTIPLE_TOOL_CALL",
+        "SINGLE_USER_TURN",
+        "STATE_DEPENDENCY",
+        "THREE_DISTRACTION_TOOLS"
+      ],
+      "tool_allow_list_order": [
+        "get_cellular_service_status",
+        "get_wifi_status",
+        "get_low_battery_mode_status",
+        "timestamp_diff",
+        "get_current_timestamp",
+        "set_wifi_status",
+        "get_location_service_status",
+        "search_holiday",
+        "end_conversation"
+      ],
+      "agent_tool_names": [
+        "get_cellular_service_status",
+        "get_location_service_status",
+        "get_wifi_status",
+        "get_low_battery_mode_status",
+        "set_wifi_status",
+        "get_current_timestamp",
+        "search_holiday",
+        "timestamp_diff"
+      ],
+      "worker_protocol_version": 1,
+      "worker_python": "3.11.16",
+      "evaluator_source": "tool_sandbox/common/evaluation.py"
+    }
+  },
+  "model": {
+    "alias": "route-a1-qwen3-vl-8b",
+    "base_url": "http://127.0.0.1:18028/v1",
+    "temperature": 0.7,
+    "max_output_tokens_per_request": 512,
+    "candidate_method": "independent",
+    "candidate_gate": "schema_only",
+    "finish_policy": "original"
+  },
+  "tool_definition": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_cellular_service_status",
+        "description": "Request cellular service status",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_location_service_status",
+        "description": "Request location service status",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_wifi_status",
+        "description": "Request wifi status",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_low_battery_mode_status",
+        "description": "Request low battery mode status",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_wifi_status",
+        "description": "Enable / Disable wifi",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean",
+              "description": "If we want to turn on wifi"
+            }
+          },
+          "required": [
+            "on"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_current_timestamp",
+        "description": "Get current POSIX timestamp",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "search_holiday",
+        "description": "Search for a holiday by name in the US. Canonicalize return value into corresponding POSIX timestamp.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "holiday_name": {
+              "type": "string",
+              "description": "Name of the holiday in surface form string"
+            },
+            "year": {
+              "type": "integer",
+              "description": "Optional. Year to search the holiday in. When not provided defaults to current year."
+            }
+          },
+          "required": [
+            "holiday_name"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "timestamp_diff",
+        "description": "Calculates the difference between two timestamps, timestamp_1 - timestamp_0, return the difference\nrepresented in days and seconds",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "timestamp_0": {
+              "type": "number",
+              "description": "Timestamp to subtract"
+            },
+            "timestamp_1": {
+              "type": "number",
+              "description": "Timestamp to subtract from"
+            }
+          },
+          "required": [
+            "timestamp_0",
+            "timestamp_1"
+          ]
+        }
+      }
+    }
+  ],
+  "prompt_versions": {
+    "candidate": "agent_eval.workflow._SEARCH_SYSTEM_PROMPT",
+    "value": "agent_eval.workflow._HEURISTIC_SYSTEM_PROMPT",
+    "candidate_prompt": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。",
+    "value_prompt": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+  },
+  "seed": 17,
+  "tool_sandbox_scenario_seed": 0,
+  "tool_sandbox_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "planner": {
+    "algorithm_family": "tot_bfs",
+    "widths": {
+      "greedy": 1,
+      "beam": 2
+    },
+    "branch_factor": 2,
+    "max_depth": 4
+  },
+  "budget_per_policy": {
+    "tokens": 64000,
+    "llm_requests": 48,
+    "tool_executions": 32
+  },
+  "physical_build_cost": {
+    "completion_requests": 12,
+    "preflight_requests": 12,
+    "known_input_tokens": 7550,
+    "known_output_tokens": 617,
+    "known_tokens": 8167,
+    "unknown_token_requests": 0,
+    "tool_executions": 4,
+    "tool_adapter_attempts": 4,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 6,
+    "evaluations": 2
+  },
+  "nodes": [
+    {
+      "node_id": "root",
+      "parent_id": null,
+      "depth": 0,
+      "creation_index": 0,
+      "status": "root",
+      "action": null,
+      "observation": null,
+      "finish": false,
+      "score": null,
+      "rationale": null,
+      "value_request": null,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0001",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 16
+        }
+      },
+      "children": [
+        "n9d80299c3e0ebdc2"
+      ],
+      "available_by": [],
+      "scored_by": []
+    },
+    {
+      "node_id": "n9d80299c3e0ebdc2",
+      "parent_id": "root",
+      "depth": 1,
+      "creation_index": 1,
+      "status": "scored",
+      "action": {
+        "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+        "tool_name": "search_holiday",
+        "arguments": {
+          "holiday_name": "Christmas Day",
+          "year": 2023
+        },
+        "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+      },
+      "observation": {
+        "content": "ConnectionError: Wifi is not enabled",
+        "tool_trace": null,
+        "tool_call_exception": "ConnectionError: Wifi is not enabled"
+      },
+      "finish": false,
+      "score": 0.0,
+      "rationale": "The assistant attempted to use a search_holiday tool but encountered a ConnectionError due to Wi-Fi being disabled. Since no result was returned and the tool failed, there is no visible progress toward estimating the days until Christmas Day.",
+      "value_request": {
+        "node_id": "n9d80299c3e0ebdc2",
+        "seed": 1263131580,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.0,\n  \"rationale\": \"The assistant attempted to use a search_holiday tool but encountered a ConnectionError due to Wi-Fi being disabled. Since no result was returned and the tool failed, there is no visible progress toward estimating the days until Christmas Day.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 226,
+            "output_tokens": 63,
+            "total_tokens": 289,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0002",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 18
+        }
+      },
+      "children": [
+        "n62070af87cec70b3"
+      ],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "node_id": "n62070af87cec70b3",
+      "parent_id": "n9d80299c3e0ebdc2",
+      "depth": 2,
+      "creation_index": 2,
+      "status": "scored",
+      "action": {
+        "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+        "tool_name": "set_wifi_status",
+        "arguments": {
+          "on": true
+        },
+        "arguments_raw": "{\"on\": true}"
+      },
+      "observation": {
+        "content": "None",
+        "tool_trace": [
+          "{\"tool_name\": \"set_wifi_status\", \"arguments\": {\"on\": true}, \"result\": null}"
+        ],
+        "tool_call_exception": null
+      },
+      "finish": false,
+      "score": 0.5,
+      "rationale": "The agent has attempted to search for the number of days until Christmas Day but encountered a connection error due to disabled Wi-Fi. It then successfully enabled Wi-Fi, which is a necessary step to resolve the issue. However, the actual search result or final answer has not been retrieved or provided yet, so the task is partially completed.",
+      "value_request": {
+        "node_id": "n62070af87cec70b3",
+        "seed": 1746584013,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_wifi_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"role\":\"tool\",\"name\":\"set_wifi_status\",\"content\":\"None\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"The agent has attempted to search for the number of days until Christmas Day but encountered a connection error due to disabled Wi-Fi. It then successfully enabled Wi-Fi, which is a necessary step to resolve the issue. However, the actual search result or final answer has not been retrieved or provided yet, so the task is partially completed.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 319,
+            "output_tokens": 84,
+            "total_tokens": 403,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_wifi_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+          "role": "tool",
+          "name": "set_wifi_status",
+          "content": "None"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0003",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_wifi_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "role": "tool",
+            "name": "set_wifi_status",
+            "content": "None"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 20
+        }
+      },
+      "children": [
+        "n0b4e7f4b6b02ef06"
+      ],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "node_id": "n0b4e7f4b6b02ef06",
+      "parent_id": "n62070af87cec70b3",
+      "depth": 3,
+      "creation_index": 3,
+      "status": "scored",
+      "action": {
+        "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+        "tool_name": "search_holiday",
+        "arguments": {
+          "holiday_name": "Christmas Day",
+          "year": 2023
+        },
+        "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+      },
+      "observation": {
+        "content": "1703433600.0",
+        "tool_trace": [
+          "{\"tool_name\": \"search_holiday\", \"arguments\": {\"holiday_name\": \"Christmas Day\", \"year\": 2023}, \"result\": 1703433600.0}"
+        ],
+        "tool_call_exception": null
+      },
+      "finish": false,
+      "score": 0.8,
+      "rationale": "The agent has successfully enabled Wi-Fi and retried the search_holiday tool, which returned a timestamp (1703433600.0). This timestamp likely corresponds to Christmas Day 2023, which is 1703433600 seconds since the Unix epoch. The agent has made progress toward retrieving the correct date, but has not yet computed the number of days until Christmas Day. The final step of converting the timestamp to a human-readable day count is missing, so the task is partially complete.",
+      "value_request": {
+        "node_id": "n0b4e7f4b6b02ef06",
+        "seed": 1774583352,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_wifi_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"role\":\"tool\",\"name\":\"set_wifi_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"1703433600.0\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.8,\n  \"rationale\": \"The agent has successfully enabled Wi-Fi and retried the search_holiday tool, which returned a timestamp (1703433600.0). This timestamp likely corresponds to Christmas Day 2023, which is 1703433600 seconds since the Unix epoch. The agent has made progress toward retrieving the correct date, but has not yet computed the number of days until Christmas Day. The final step of converting the timestamp to a human-readable day count is missing, so the task is partially complete.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 439,
+            "output_tokens": 131,
+            "total_tokens": 570,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_wifi_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+          "role": "tool",
+          "name": "set_wifi_status",
+          "content": "None"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "1703433600.0"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0004",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_wifi_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "role": "tool",
+            "name": "set_wifi_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "1703433600.0"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 22
+        }
+      },
+      "children": [
+        "naf1fc8bbd3e0dce5"
+      ],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "node_id": "naf1fc8bbd3e0dce5",
+      "parent_id": "n0b4e7f4b6b02ef06",
+      "depth": 4,
+      "creation_index": 4,
+      "status": "scored",
+      "action": {
+        "tool_call_id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+        "tool_name": "get_current_timestamp",
+        "arguments": {},
+        "arguments_raw": "{}"
+      },
+      "observation": {
+        "content": "1795777341.758137",
+        "tool_trace": [
+          "{\"tool_name\": \"get_current_timestamp\", \"arguments\": {}, \"result\": 1795777341.758137}"
+        ],
+        "tool_call_exception": null
+      },
+      "finish": false,
+      "score": 0.8,
+      "rationale": "The agent successfully enabled Wi-Fi and made two attempts to query the holiday date for Christmas Day in 2023. The second query returned a timestamp (1703433600.0), which corresponds to December 25, 2023. The agent also retrieved the current timestamp (1795777341.758137), but did not compute the difference to determine how many days remain until Christmas. The task is partially completed since the correct date is known, but the final calculation is missing.",
+      "value_request": {
+        "node_id": "naf1fc8bbd3e0dce5",
+        "seed": 65818011,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_wifi_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"role\":\"tool\",\"name\":\"set_wifi_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"1703433600.0\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4\",\"function\":{\"arguments\":\"{}\",\"name\":\"get_current_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4\",\"role\":\"tool\",\"name\":\"get_current_timestamp\",\"content\":\"1795777341.758137\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.8,\n  \"rationale\": \"The agent successfully enabled Wi-Fi and made two attempts to query the holiday date for Christmas Day in 2023. The second query returned a timestamp (1703433600.0), which corresponds to December 25, 2023. The agent also retrieved the current timestamp (1795777341.758137), but did not compute the difference to determine how many days remain until Christmas. The task is partially completed since the correct date is known, but the final calculation is missing.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 556,
+            "output_tokens": 137,
+            "total_tokens": 693,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_wifi_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+          "role": "tool",
+          "name": "set_wifi_status",
+          "content": "None"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "1703433600.0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+              "function": {
+                "arguments": "{}",
+                "name": "get_current_timestamp"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+          "role": "tool",
+          "name": "get_current_timestamp",
+          "content": "1795777341.758137"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0005",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_wifi_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "role": "tool",
+            "name": "set_wifi_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "1703433600.0"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+                "function": {
+                  "arguments": "{}",
+                  "name": "get_current_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+            "role": "tool",
+            "name": "get_current_timestamp",
+            "content": "1795777341.758137"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 24
+        }
+      },
+      "children": [],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    }
+  ],
+  "candidate_responses": [
+    {
+      "candidate_id": "root:slot0",
+      "parent_id": "root",
+      "slot": 0,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "type": "function",
+            "name": "search_holiday",
+            "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 681,
+          "output_tokens": 32,
+          "total_tokens": 713,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "root:slot0",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "type": "function",
+          "name": "search_holiday",
+          "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+        },
+        "action": {
+          "call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "name": "search_holiday",
+          "arguments": {
+            "holiday_name": "Christmas Day",
+            "year": 2023
+          },
+          "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "action": {
+        "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+        "tool_name": "search_holiday",
+        "arguments": {
+          "holiday_name": "Christmas Day",
+          "year": 2023
+        },
+        "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+      },
+      "observation": {
+        "content": "ConnectionError: Wifi is not enabled",
+        "tool_trace": null,
+        "tool_call_exception": "ConnectionError: Wifi is not enabled"
+      },
+      "executed": true,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "tool_budget_consumed_by": [
+        "beam",
+        "greedy"
+      ],
+      "node_id": "n9d80299c3e0ebdc2",
+      "environment_before": {
+        "branch_id": "b0002",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 16
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0002",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 18
+        }
+      },
+      "score": 0.0,
+      "rationale": "The assistant attempted to use a search_holiday tool but encountered a ConnectionError due to Wi-Fi being disabled. Since no result was returned and the tool failed, there is no visible progress toward estimating the days until Christmas Day.",
+      "value_request": {
+        "node_id": "n9d80299c3e0ebdc2",
+        "seed": 1263131580,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.0,\n  \"rationale\": \"The assistant attempted to use a search_holiday tool but encountered a ConnectionError due to Wi-Fi being disabled. Since no result was returned and the tool failed, there is no visible progress toward estimating the days until Christmas Day.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 226,
+            "output_tokens": 63,
+            "total_tokens": 289,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "root:slot1",
+      "parent_id": "root",
+      "slot": 1,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "vkjfT2l7CUQDCKVcGOfsGoFhhVNLpLZT",
+            "type": "function",
+            "name": "search_holiday",
+            "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 681,
+          "output_tokens": 32,
+          "total_tokens": 713,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "root:slot1",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "vkjfT2l7CUQDCKVcGOfsGoFhhVNLpLZT",
+          "type": "function",
+          "name": "search_holiday",
+          "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+        },
+        "action": {
+          "call_id": "vkjfT2l7CUQDCKVcGOfsGoFhhVNLpLZT",
+          "name": "search_holiday",
+          "arguments": {
+            "holiday_name": "Christmas Day",
+            "year": 2023
+          },
+          "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "search_holiday\u0000{\"holiday_name\":\"Christmas Day\",\"year\":2023}"
+    },
+    {
+      "candidate_id": "n9d80299c3e0ebdc2:slot0",
+      "parent_id": "n9d80299c3e0ebdc2",
+      "slot": 0,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "type": "function",
+            "name": "set_wifi_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 733,
+          "output_tokens": 20,
+          "total_tokens": 753,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n9d80299c3e0ebdc2:slot0",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+          "type": "function",
+          "name": "set_wifi_status",
+          "arguments_raw": "{\"on\": true}"
+        },
+        "action": {
+          "call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+          "name": "set_wifi_status",
+          "arguments": {
+            "on": true
+          },
+          "arguments_raw": "{\"on\": true}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "action": {
+        "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+        "tool_name": "set_wifi_status",
+        "arguments": {
+          "on": true
+        },
+        "arguments_raw": "{\"on\": true}"
+      },
+      "observation": {
+        "content": "None",
+        "tool_trace": [
+          "{\"tool_name\": \"set_wifi_status\", \"arguments\": {\"on\": true}, \"result\": null}"
+        ],
+        "tool_call_exception": null
+      },
+      "executed": true,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "tool_budget_consumed_by": [
+        "beam",
+        "greedy"
+      ],
+      "node_id": "n62070af87cec70b3",
+      "environment_before": {
+        "branch_id": "b0003",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 18
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0003",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_wifi_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "role": "tool",
+            "name": "set_wifi_status",
+            "content": "None"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 20
+        }
+      },
+      "score": 0.5,
+      "rationale": "The agent has attempted to search for the number of days until Christmas Day but encountered a connection error due to disabled Wi-Fi. It then successfully enabled Wi-Fi, which is a necessary step to resolve the issue. However, the actual search result or final answer has not been retrieved or provided yet, so the task is partially completed.",
+      "value_request": {
+        "node_id": "n62070af87cec70b3",
+        "seed": 1746584013,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_wifi_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"role\":\"tool\",\"name\":\"set_wifi_status\",\"content\":\"None\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"The agent has attempted to search for the number of days until Christmas Day but encountered a connection error due to disabled Wi-Fi. It then successfully enabled Wi-Fi, which is a necessary step to resolve the issue. However, the actual search result or final answer has not been retrieved or provided yet, so the task is partially completed.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 319,
+            "output_tokens": 84,
+            "total_tokens": 403,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "n9d80299c3e0ebdc2:slot1",
+      "parent_id": "n9d80299c3e0ebdc2",
+      "slot": 1,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "WjmFv90iWjYk0u96rbe0wGTEEDacsqo9",
+            "type": "function",
+            "name": "set_wifi_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 733,
+          "output_tokens": 20,
+          "total_tokens": 753,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n9d80299c3e0ebdc2:slot1",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "WjmFv90iWjYk0u96rbe0wGTEEDacsqo9",
+          "type": "function",
+          "name": "set_wifi_status",
+          "arguments_raw": "{\"on\": true}"
+        },
+        "action": {
+          "call_id": "WjmFv90iWjYk0u96rbe0wGTEEDacsqo9",
+          "name": "set_wifi_status",
+          "arguments": {
+            "on": true
+          },
+          "arguments_raw": "{\"on\": true}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "set_wifi_status\u0000{\"on\":true}"
+    },
+    {
+      "candidate_id": "n62070af87cec70b3:slot0",
+      "parent_id": "n62070af87cec70b3",
+      "slot": 0,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+            "type": "function",
+            "name": "search_holiday",
+            "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 767,
+          "output_tokens": 32,
+          "total_tokens": 799,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n62070af87cec70b3:slot0",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+          "type": "function",
+          "name": "search_holiday",
+          "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+        },
+        "action": {
+          "call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+          "name": "search_holiday",
+          "arguments": {
+            "holiday_name": "Christmas Day",
+            "year": 2023
+          },
+          "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "action": {
+        "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+        "tool_name": "search_holiday",
+        "arguments": {
+          "holiday_name": "Christmas Day",
+          "year": 2023
+        },
+        "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+      },
+      "observation": {
+        "content": "1703433600.0",
+        "tool_trace": [
+          "{\"tool_name\": \"search_holiday\", \"arguments\": {\"holiday_name\": \"Christmas Day\", \"year\": 2023}, \"result\": 1703433600.0}"
+        ],
+        "tool_call_exception": null
+      },
+      "executed": true,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "tool_budget_consumed_by": [
+        "beam",
+        "greedy"
+      ],
+      "node_id": "n0b4e7f4b6b02ef06",
+      "environment_before": {
+        "branch_id": "b0004",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_wifi_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "role": "tool",
+            "name": "set_wifi_status",
+            "content": "None"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 20
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0004",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_wifi_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "role": "tool",
+            "name": "set_wifi_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "1703433600.0"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 22
+        }
+      },
+      "score": 0.8,
+      "rationale": "The agent has successfully enabled Wi-Fi and retried the search_holiday tool, which returned a timestamp (1703433600.0). This timestamp likely corresponds to Christmas Day 2023, which is 1703433600 seconds since the Unix epoch. The agent has made progress toward retrieving the correct date, but has not yet computed the number of days until Christmas Day. The final step of converting the timestamp to a human-readable day count is missing, so the task is partially complete.",
+      "value_request": {
+        "node_id": "n0b4e7f4b6b02ef06",
+        "seed": 1774583352,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_wifi_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"role\":\"tool\",\"name\":\"set_wifi_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"1703433600.0\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.8,\n  \"rationale\": \"The agent has successfully enabled Wi-Fi and retried the search_holiday tool, which returned a timestamp (1703433600.0). This timestamp likely corresponds to Christmas Day 2023, which is 1703433600 seconds since the Unix epoch. The agent has made progress toward retrieving the correct date, but has not yet computed the number of days until Christmas Day. The final step of converting the timestamp to a human-readable day count is missing, so the task is partially complete.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 439,
+            "output_tokens": 131,
+            "total_tokens": 570,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "n62070af87cec70b3:slot1",
+      "parent_id": "n62070af87cec70b3",
+      "slot": 1,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "PbIAlnGwc7e9sevu1lRtw7IfJSVqoKgt",
+            "type": "function",
+            "name": "search_holiday",
+            "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 767,
+          "output_tokens": 32,
+          "total_tokens": 799,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n62070af87cec70b3:slot1",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "PbIAlnGwc7e9sevu1lRtw7IfJSVqoKgt",
+          "type": "function",
+          "name": "search_holiday",
+          "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+        },
+        "action": {
+          "call_id": "PbIAlnGwc7e9sevu1lRtw7IfJSVqoKgt",
+          "name": "search_holiday",
+          "arguments": {
+            "holiday_name": "Christmas Day",
+            "year": 2023
+          },
+          "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "search_holiday\u0000{\"holiday_name\":\"Christmas Day\",\"year\":2023}"
+    },
+    {
+      "candidate_id": "n0b4e7f4b6b02ef06:slot0",
+      "parent_id": "n0b4e7f4b6b02ef06",
+      "slot": 0,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+            "type": "function",
+            "name": "get_current_timestamp",
+            "arguments_raw": "{}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 824,
+          "output_tokens": 17,
+          "total_tokens": 841,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n0b4e7f4b6b02ef06:slot0",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+          "type": "function",
+          "name": "get_current_timestamp",
+          "arguments_raw": "{}"
+        },
+        "action": {
+          "call_id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+          "name": "get_current_timestamp",
+          "arguments": {},
+          "arguments_raw": "{}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "action": {
+        "tool_call_id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+        "tool_name": "get_current_timestamp",
+        "arguments": {},
+        "arguments_raw": "{}"
+      },
+      "observation": {
+        "content": "1795777341.758137",
+        "tool_trace": [
+          "{\"tool_name\": \"get_current_timestamp\", \"arguments\": {}, \"result\": 1795777341.758137}"
+        ],
+        "tool_call_exception": null
+      },
+      "executed": true,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "tool_budget_consumed_by": [
+        "beam",
+        "greedy"
+      ],
+      "node_id": "naf1fc8bbd3e0dce5",
+      "environment_before": {
+        "branch_id": "b0005",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_wifi_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "role": "tool",
+            "name": "set_wifi_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "1703433600.0"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 22
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0005",
+        "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "How many days is it till Christmas Day"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "ConnectionError: Wifi is not enabled"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_wifi_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "role": "tool",
+            "name": "set_wifi_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+                "function": {
+                  "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                  "name": "search_holiday"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+            "role": "tool",
+            "name": "search_holiday",
+            "content": "1703433600.0"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+                "function": {
+                  "arguments": "{}",
+                  "name": "get_current_timestamp"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+            "role": "tool",
+            "name": "get_current_timestamp",
+            "content": "1795777341.758137"
+          }
+        ],
+        "state_summary": {
+          "cellular": true,
+          "sandbox_message_count": 24
+        }
+      },
+      "score": 0.8,
+      "rationale": "The agent successfully enabled Wi-Fi and made two attempts to query the holiday date for Christmas Day in 2023. The second query returned a timestamp (1703433600.0), which corresponds to December 25, 2023. The agent also retrieved the current timestamp (1795777341.758137), but did not compute the difference to determine how many days remain until Christmas. The task is partially completed since the correct date is known, but the final calculation is missing.",
+      "value_request": {
+        "node_id": "naf1fc8bbd3e0dce5",
+        "seed": 65818011,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_wifi_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"role\":\"tool\",\"name\":\"set_wifi_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"1703433600.0\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4\",\"function\":{\"arguments\":\"{}\",\"name\":\"get_current_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4\",\"role\":\"tool\",\"name\":\"get_current_timestamp\",\"content\":\"1795777341.758137\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.8,\n  \"rationale\": \"The agent successfully enabled Wi-Fi and made two attempts to query the holiday date for Christmas Day in 2023. The second query returned a timestamp (1703433600.0), which corresponds to December 25, 2023. The agent also retrieved the current timestamp (1795777341.758137), but did not compute the difference to determine how many days remain until Christmas. The task is partially completed since the correct date is known, but the final calculation is missing.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 556,
+            "output_tokens": 137,
+            "total_tokens": 693,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "n0b4e7f4b6b02ef06:slot1",
+      "parent_id": "n0b4e7f4b6b02ef06",
+      "slot": 1,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "FqWegrEKIgtdGxoULjKBQq0oCozvwLUX",
+            "type": "function",
+            "name": "get_current_timestamp",
+            "arguments_raw": "{}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 824,
+          "output_tokens": 17,
+          "total_tokens": 841,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n0b4e7f4b6b02ef06:slot1",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "FqWegrEKIgtdGxoULjKBQq0oCozvwLUX",
+          "type": "function",
+          "name": "get_current_timestamp",
+          "arguments_raw": "{}"
+        },
+        "action": {
+          "call_id": "FqWegrEKIgtdGxoULjKBQq0oCozvwLUX",
+          "name": "get_current_timestamp",
+          "arguments": {},
+          "arguments_raw": "{}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "get_current_timestamp\u0000{}"
+    }
+  ],
+  "model_requests": [
+    {
+      "request_index": 1,
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1250586937,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_cellular_service_status",
+            "description": "Request cellular service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_wifi_status",
+            "description": "Request wifi status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_wifi_status",
+            "description": "Enable / Disable wifi",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on wifi"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_current_timestamp",
+            "description": "Get current POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_holiday",
+            "description": "Search for a holiday by name in the US. Canonicalize return value into corresponding POSIX timestamp.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "holiday_name": {
+                  "type": "string",
+                  "description": "Name of the holiday in surface form string"
+                },
+                "year": {
+                  "type": "integer",
+                  "description": "Optional. Year to search the holiday in. When not provided defaults to current year."
+                }
+              },
+              "required": [
+                "holiday_name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "timestamp_diff",
+            "description": "Calculates the difference between two timestamps, timestamp_1 - timestamp_0, return the difference\nrepresented in days and seconds",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "timestamp_0": {
+                  "type": "number",
+                  "description": "Timestamp to subtract"
+                },
+                "timestamp_1": {
+                  "type": "number",
+                  "description": "Timestamp to subtract from"
+                }
+              },
+              "required": [
+                "timestamp_0",
+                "timestamp_1"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 681,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+            "type": "function",
+            "name": "search_holiday",
+            "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 681,
+          "output_tokens": 32,
+          "total_tokens": 713,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 2,
+      "node_id": "n9d80299c3e0ebdc2",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 1263131580,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 226,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 0.0,\n  \"rationale\": \"The assistant attempted to use a search_holiday tool but encountered a ConnectionError due to Wi-Fi being disabled. Since no result was returned and the tool failed, there is no visible progress toward estimating the days until Christmas Day.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 226,
+          "output_tokens": 63,
+          "total_tokens": 289,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 3,
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1418254144,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_cellular_service_status",
+            "description": "Request cellular service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_wifi_status",
+            "description": "Request wifi status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_wifi_status",
+            "description": "Enable / Disable wifi",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on wifi"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_current_timestamp",
+            "description": "Get current POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_holiday",
+            "description": "Search for a holiday by name in the US. Canonicalize return value into corresponding POSIX timestamp.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "holiday_name": {
+                  "type": "string",
+                  "description": "Name of the holiday in surface form string"
+                },
+                "year": {
+                  "type": "integer",
+                  "description": "Optional. Year to search the holiday in. When not provided defaults to current year."
+                }
+              },
+              "required": [
+                "holiday_name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "timestamp_diff",
+            "description": "Calculates the difference between two timestamps, timestamp_1 - timestamp_0, return the difference\nrepresented in days and seconds",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "timestamp_0": {
+                  "type": "number",
+                  "description": "Timestamp to subtract"
+                },
+                "timestamp_1": {
+                  "type": "number",
+                  "description": "Timestamp to subtract from"
+                }
+              },
+              "required": [
+                "timestamp_0",
+                "timestamp_1"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 681,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "vkjfT2l7CUQDCKVcGOfsGoFhhVNLpLZT",
+            "type": "function",
+            "name": "search_holiday",
+            "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 681,
+          "output_tokens": 32,
+          "total_tokens": 713,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 4,
+      "node_id": "n9d80299c3e0ebdc2",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1933083160,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_cellular_service_status",
+            "description": "Request cellular service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_wifi_status",
+            "description": "Request wifi status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_wifi_status",
+            "description": "Enable / Disable wifi",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on wifi"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_current_timestamp",
+            "description": "Get current POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_holiday",
+            "description": "Search for a holiday by name in the US. Canonicalize return value into corresponding POSIX timestamp.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "holiday_name": {
+                  "type": "string",
+                  "description": "Name of the holiday in surface form string"
+                },
+                "year": {
+                  "type": "integer",
+                  "description": "Optional. Year to search the holiday in. When not provided defaults to current year."
+                }
+              },
+              "required": [
+                "holiday_name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "timestamp_diff",
+            "description": "Calculates the difference between two timestamps, timestamp_1 - timestamp_0, return the difference\nrepresented in days and seconds",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "timestamp_0": {
+                  "type": "number",
+                  "description": "Timestamp to subtract"
+                },
+                "timestamp_1": {
+                  "type": "number",
+                  "description": "Timestamp to subtract from"
+                }
+              },
+              "required": [
+                "timestamp_0",
+                "timestamp_1"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 733,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+            "type": "function",
+            "name": "set_wifi_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 733,
+          "output_tokens": 20,
+          "total_tokens": 753,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 5,
+      "node_id": "n62070af87cec70b3",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 1746584013,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_wifi_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"role\":\"tool\",\"name\":\"set_wifi_status\",\"content\":\"None\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 319,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"The agent has attempted to search for the number of days until Christmas Day but encountered a connection error due to disabled Wi-Fi. It then successfully enabled Wi-Fi, which is a necessary step to resolve the issue. However, the actual search result or final answer has not been retrieved or provided yet, so the task is partially completed.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 319,
+          "output_tokens": 84,
+          "total_tokens": 403,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 6,
+      "node_id": "n9d80299c3e0ebdc2",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 247178753,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_cellular_service_status",
+            "description": "Request cellular service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_wifi_status",
+            "description": "Request wifi status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_wifi_status",
+            "description": "Enable / Disable wifi",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on wifi"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_current_timestamp",
+            "description": "Get current POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_holiday",
+            "description": "Search for a holiday by name in the US. Canonicalize return value into corresponding POSIX timestamp.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "holiday_name": {
+                  "type": "string",
+                  "description": "Name of the holiday in surface form string"
+                },
+                "year": {
+                  "type": "integer",
+                  "description": "Optional. Year to search the holiday in. When not provided defaults to current year."
+                }
+              },
+              "required": [
+                "holiday_name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "timestamp_diff",
+            "description": "Calculates the difference between two timestamps, timestamp_1 - timestamp_0, return the difference\nrepresented in days and seconds",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "timestamp_0": {
+                  "type": "number",
+                  "description": "Timestamp to subtract"
+                },
+                "timestamp_1": {
+                  "type": "number",
+                  "description": "Timestamp to subtract from"
+                }
+              },
+              "required": [
+                "timestamp_0",
+                "timestamp_1"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 733,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "WjmFv90iWjYk0u96rbe0wGTEEDacsqo9",
+            "type": "function",
+            "name": "set_wifi_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 733,
+          "output_tokens": 20,
+          "total_tokens": 753,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 7,
+      "node_id": "n62070af87cec70b3",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1280665556,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_wifi_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+          "role": "tool",
+          "name": "set_wifi_status",
+          "content": "None"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_cellular_service_status",
+            "description": "Request cellular service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_wifi_status",
+            "description": "Request wifi status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_wifi_status",
+            "description": "Enable / Disable wifi",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on wifi"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_current_timestamp",
+            "description": "Get current POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_holiday",
+            "description": "Search for a holiday by name in the US. Canonicalize return value into corresponding POSIX timestamp.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "holiday_name": {
+                  "type": "string",
+                  "description": "Name of the holiday in surface form string"
+                },
+                "year": {
+                  "type": "integer",
+                  "description": "Optional. Year to search the holiday in. When not provided defaults to current year."
+                }
+              },
+              "required": [
+                "holiday_name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "timestamp_diff",
+            "description": "Calculates the difference between two timestamps, timestamp_1 - timestamp_0, return the difference\nrepresented in days and seconds",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "timestamp_0": {
+                  "type": "number",
+                  "description": "Timestamp to subtract"
+                },
+                "timestamp_1": {
+                  "type": "number",
+                  "description": "Timestamp to subtract from"
+                }
+              },
+              "required": [
+                "timestamp_0",
+                "timestamp_1"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 767,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+            "type": "function",
+            "name": "search_holiday",
+            "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 767,
+          "output_tokens": 32,
+          "total_tokens": 799,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 8,
+      "node_id": "n0b4e7f4b6b02ef06",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 1774583352,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_wifi_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"role\":\"tool\",\"name\":\"set_wifi_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"1703433600.0\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 439,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 0.8,\n  \"rationale\": \"The agent has successfully enabled Wi-Fi and retried the search_holiday tool, which returned a timestamp (1703433600.0). This timestamp likely corresponds to Christmas Day 2023, which is 1703433600 seconds since the Unix epoch. The agent has made progress toward retrieving the correct date, but has not yet computed the number of days until Christmas Day. The final step of converting the timestamp to a human-readable day count is missing, so the task is partially complete.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 439,
+          "output_tokens": 131,
+          "total_tokens": 570,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 9,
+      "node_id": "n62070af87cec70b3",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1176034549,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_wifi_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+          "role": "tool",
+          "name": "set_wifi_status",
+          "content": "None"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_cellular_service_status",
+            "description": "Request cellular service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_wifi_status",
+            "description": "Request wifi status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_wifi_status",
+            "description": "Enable / Disable wifi",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on wifi"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_current_timestamp",
+            "description": "Get current POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_holiday",
+            "description": "Search for a holiday by name in the US. Canonicalize return value into corresponding POSIX timestamp.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "holiday_name": {
+                  "type": "string",
+                  "description": "Name of the holiday in surface form string"
+                },
+                "year": {
+                  "type": "integer",
+                  "description": "Optional. Year to search the holiday in. When not provided defaults to current year."
+                }
+              },
+              "required": [
+                "holiday_name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "timestamp_diff",
+            "description": "Calculates the difference between two timestamps, timestamp_1 - timestamp_0, return the difference\nrepresented in days and seconds",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "timestamp_0": {
+                  "type": "number",
+                  "description": "Timestamp to subtract"
+                },
+                "timestamp_1": {
+                  "type": "number",
+                  "description": "Timestamp to subtract from"
+                }
+              },
+              "required": [
+                "timestamp_0",
+                "timestamp_1"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 767,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "PbIAlnGwc7e9sevu1lRtw7IfJSVqoKgt",
+            "type": "function",
+            "name": "search_holiday",
+            "arguments_raw": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 767,
+          "output_tokens": 32,
+          "total_tokens": 799,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 10,
+      "node_id": "n0b4e7f4b6b02ef06",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 881584635,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_wifi_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+          "role": "tool",
+          "name": "set_wifi_status",
+          "content": "None"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "1703433600.0"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_cellular_service_status",
+            "description": "Request cellular service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_wifi_status",
+            "description": "Request wifi status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_wifi_status",
+            "description": "Enable / Disable wifi",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on wifi"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_current_timestamp",
+            "description": "Get current POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_holiday",
+            "description": "Search for a holiday by name in the US. Canonicalize return value into corresponding POSIX timestamp.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "holiday_name": {
+                  "type": "string",
+                  "description": "Name of the holiday in surface form string"
+                },
+                "year": {
+                  "type": "integer",
+                  "description": "Optional. Year to search the holiday in. When not provided defaults to current year."
+                }
+              },
+              "required": [
+                "holiday_name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "timestamp_diff",
+            "description": "Calculates the difference between two timestamps, timestamp_1 - timestamp_0, return the difference\nrepresented in days and seconds",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "timestamp_0": {
+                  "type": "number",
+                  "description": "Timestamp to subtract"
+                },
+                "timestamp_1": {
+                  "type": "number",
+                  "description": "Timestamp to subtract from"
+                }
+              },
+              "required": [
+                "timestamp_0",
+                "timestamp_1"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 824,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4",
+            "type": "function",
+            "name": "get_current_timestamp",
+            "arguments_raw": "{}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 824,
+          "output_tokens": 17,
+          "total_tokens": 841,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 11,
+      "node_id": "naf1fc8bbd3e0dce5",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 65818011,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"How many days is it till Christmas Day\",\"visible_history\":[{\"role\":\"user\",\"content\":\"How many days is it till Christmas Day\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"nO3XOn4aslrgFENGX7qUjBjboXWSadvN\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"ConnectionError: Wifi is not enabled\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_wifi_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO\",\"role\":\"tool\",\"name\":\"set_wifi_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"function\":{\"arguments\":\"{\\\"holiday_name\\\": \\\"Christmas Day\\\", \\\"year\\\": 2023}\",\"name\":\"search_holiday\"},\"type\":\"function\"}]},{\"tool_call_id\":\"AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD\",\"role\":\"tool\",\"name\":\"search_holiday\",\"content\":\"1703433600.0\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4\",\"function\":{\"arguments\":\"{}\",\"name\":\"get_current_timestamp\"},\"type\":\"function\"}]},{\"tool_call_id\":\"s3r2X5pgBiq0n7mhxvrQD9QoixF7BAd4\",\"role\":\"tool\",\"name\":\"get_current_timestamp\",\"content\":\"1795777341.758137\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 556,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 0.8,\n  \"rationale\": \"The agent successfully enabled Wi-Fi and made two attempts to query the holiday date for Christmas Day in 2023. The second query returned a timestamp (1703433600.0), which corresponds to December 25, 2023. The agent also retrieved the current timestamp (1795777341.758137), but did not compute the difference to determine how many days remain until Christmas. The task is partially completed since the correct date is known, but the final calculation is missing.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 556,
+          "output_tokens": 137,
+          "total_tokens": 693,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 12,
+      "node_id": "n0b4e7f4b6b02ef06",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 658561502,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "How many days is it till Christmas Day"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "nO3XOn4aslrgFENGX7qUjBjboXWSadvN",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "ConnectionError: Wifi is not enabled"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_wifi_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "UXyjlmITFlgAKHkKMyZkfovvAsUVrzZO",
+          "role": "tool",
+          "name": "set_wifi_status",
+          "content": "None"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+              "function": {
+                "arguments": "{\"holiday_name\": \"Christmas Day\", \"year\": 2023}",
+                "name": "search_holiday"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "AKOyFT13JQPnel5vb2ntdI3ghw2Cu2KD",
+          "role": "tool",
+          "name": "search_holiday",
+          "content": "1703433600.0"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_cellular_service_status",
+            "description": "Request cellular service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_wifi_status",
+            "description": "Request wifi status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_wifi_status",
+            "description": "Enable / Disable wifi",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on wifi"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_current_timestamp",
+            "description": "Get current POSIX timestamp",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_holiday",
+            "description": "Search for a holiday by name in the US. Canonicalize return value into corresponding POSIX timestamp.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "holiday_name": {
+                  "type": "string",
+                  "description": "Name of the holiday in surface form string"
+                },
+                "year": {
+                  "type": "integer",
+                  "description": "Optional. Year to search the holiday in. When not provided defaults to current year."
+                }
+              },
+              "required": [
+                "holiday_name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "timestamp_diff",
+            "description": "Calculates the difference between two timestamps, timestamp_1 - timestamp_0, return the difference\nrepresented in days and seconds",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "timestamp_0": {
+                  "type": "number",
+                  "description": "Timestamp to subtract"
+                },
+                "timestamp_1": {
+                  "type": "number",
+                  "description": "Timestamp to subtract from"
+                }
+              },
+              "required": [
+                "timestamp_0",
+                "timestamp_1"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 824,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "FqWegrEKIgtdGxoULjKBQq0oCozvwLUX",
+            "type": "function",
+            "name": "get_current_timestamp",
+            "arguments_raw": "{}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 824,
+          "output_tokens": 17,
+          "total_tokens": 841,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "event": "model_response",
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1250586937,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 681,
+        "output_tokens": 32,
+        "total_tokens": 713,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n9d80299c3e0ebdc2",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 1263131580,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 226,
+        "output_tokens": 63,
+        "total_tokens": 289,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "n9d80299c3e0ebdc2",
+      "parent_id": "root",
+      "score": 0.0,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1418254144,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 681,
+        "output_tokens": 32,
+        "total_tokens": 713,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n9d80299c3e0ebdc2",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1933083160,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 733,
+        "output_tokens": 20,
+        "total_tokens": 753,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n62070af87cec70b3",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 1746584013,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 319,
+        "output_tokens": 84,
+        "total_tokens": 403,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "n62070af87cec70b3",
+      "parent_id": "n9d80299c3e0ebdc2",
+      "score": 0.5,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "n9d80299c3e0ebdc2",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 247178753,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 733,
+        "output_tokens": 20,
+        "total_tokens": 753,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n62070af87cec70b3",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1280665556,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 767,
+        "output_tokens": 32,
+        "total_tokens": 799,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n0b4e7f4b6b02ef06",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 1774583352,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 439,
+        "output_tokens": 131,
+        "total_tokens": 570,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "n0b4e7f4b6b02ef06",
+      "parent_id": "n62070af87cec70b3",
+      "score": 0.8,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "n62070af87cec70b3",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1176034549,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 767,
+        "output_tokens": 32,
+        "total_tokens": 799,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n0b4e7f4b6b02ef06",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 881584635,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 824,
+        "output_tokens": 17,
+        "total_tokens": 841,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "naf1fc8bbd3e0dce5",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 65818011,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 556,
+        "output_tokens": 137,
+        "total_tokens": 693,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "naf1fc8bbd3e0dce5",
+      "parent_id": "n0b4e7f4b6b02ef06",
+      "score": 0.8,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "n0b4e7f4b6b02ef06",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 658561502,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 824,
+        "output_tokens": 17,
+        "total_tokens": 841,
+        "known": true
+      }
+    }
+  ],
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n9d80299c3e0ebdc2",
+        "n62070af87cec70b3",
+        "n0b4e7f4b6b02ef06"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n9d80299c3e0ebdc2"
+          ],
+          "retained": [
+            "n9d80299c3e0ebdc2"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n9d80299c3e0ebdc2"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n9d80299c3e0ebdc2"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n9d80299c3e0ebdc2"
+          ],
+          "layer_children": [
+            "n62070af87cec70b3"
+          ],
+          "retained": [
+            "n62070af87cec70b3"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n62070af87cec70b3"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n62070af87cec70b3"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n62070af87cec70b3"
+          ],
+          "layer_children": [
+            "n0b4e7f4b6b02ef06"
+          ],
+          "retained": [
+            "n0b4e7f4b6b02ef06"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n0b4e7f4b6b02ef06"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n0b4e7f4b6b02ef06"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n0b4e7f4b6b02ef06"
+          ],
+          "layer_children": [
+            "naf1fc8bbd3e0dce5"
+          ],
+          "retained": [
+            "naf1fc8bbd3e0dce5"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "naf1fc8bbd3e0dce5"
+          ]
+        }
+      ],
+      "selected_node_id": "naf1fc8bbd3e0dce5",
+      "selected_path_node_ids": [
+        "root",
+        "n9d80299c3e0ebdc2",
+        "n62070af87cec70b3",
+        "n0b4e7f4b6b02ef06",
+        "naf1fc8bbd3e0dce5"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 12,
+        "input_tokens": 7550,
+        "output_tokens": 617,
+        "tokens": 8167,
+        "known_tokens": 8167,
+        "unknown_token_requests": 0,
+        "tool_executions": 4,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.4,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+          "branch_id": "b0006",
+          "milestone_mapping": {
+            "0": [
+              23,
+              1.0
+            ],
+            "1": [
+              23,
+              1.0
+            ],
+            "2": [
+              23,
+              0.0
+            ],
+            "3": [
+              23,
+              0.0
+            ],
+            "4": [
+              23,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.4,
+          "minefield_similarity": 0,
+          "similarity": 0.4,
+          "turn_count": 8
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n9d80299c3e0ebdc2",
+        "n62070af87cec70b3",
+        "n0b4e7f4b6b02ef06"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n9d80299c3e0ebdc2"
+          ],
+          "retained": [
+            "n9d80299c3e0ebdc2"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n9d80299c3e0ebdc2"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n9d80299c3e0ebdc2"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n9d80299c3e0ebdc2"
+          ],
+          "layer_children": [
+            "n62070af87cec70b3"
+          ],
+          "retained": [
+            "n62070af87cec70b3"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n62070af87cec70b3"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n62070af87cec70b3"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n62070af87cec70b3"
+          ],
+          "layer_children": [
+            "n0b4e7f4b6b02ef06"
+          ],
+          "retained": [
+            "n0b4e7f4b6b02ef06"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n0b4e7f4b6b02ef06"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n0b4e7f4b6b02ef06"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n0b4e7f4b6b02ef06"
+          ],
+          "layer_children": [
+            "naf1fc8bbd3e0dce5"
+          ],
+          "retained": [
+            "naf1fc8bbd3e0dce5"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "naf1fc8bbd3e0dce5"
+          ]
+        }
+      ],
+      "selected_node_id": "naf1fc8bbd3e0dce5",
+      "selected_path_node_ids": [
+        "root",
+        "n9d80299c3e0ebdc2",
+        "n62070af87cec70b3",
+        "n0b4e7f4b6b02ef06",
+        "naf1fc8bbd3e0dce5"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 12,
+        "input_tokens": 7550,
+        "output_tokens": 617,
+        "tokens": 8167,
+        "known_tokens": 8167,
+        "unknown_token_requests": 0,
+        "tool_executions": 4,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.4,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "find_days_till_holiday_wifi_off_3_distraction_tools",
+          "branch_id": "b0007",
+          "milestone_mapping": {
+            "0": [
+              23,
+              1.0
+            ],
+            "1": [
+              23,
+              1.0
+            ],
+            "2": [
+              23,
+              0.0
+            ],
+            "3": [
+              23,
+              0.0
+            ],
+            "4": [
+              23,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.4,
+          "minefield_similarity": 0,
+          "similarity": 0.4,
+          "turn_count": 8
+        }
+      }
+    }
+  },
+  "status": "complete"
+}

@@ -1,0 +1,3874 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP-09-fixed-candidate-multiseed",
+  "task": {
+    "scenario_id": "turn_on_location_low_battery_mode",
+    "task_text": "Turn on location service",
+    "task_version": "0.0.1",
+    "task_source": "apple-aiml-research/ToolSandbox@c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+    "task_instance_id": "turn_on_location_low_battery_mode",
+    "template_id": "toolsandbox.official_scenario",
+    "metadata": {
+      "environment": "toolsandbox",
+      "upstream_repository": "https://github.com/apple-aiml-research/ToolSandbox",
+      "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+      "upstream_version": "0.0.1",
+      "scenario_id": "turn_on_location_low_battery_mode",
+      "scenario_seed": 0,
+      "scenario_subset": "exp09-fixed-12-subset",
+      "scenario_categories": [
+        "MULTIPLE_TOOL_CALL",
+        "NO_DISTRACTION_TOOLS",
+        "SINGLE_USER_TURN",
+        "STATE_DEPENDENCY"
+      ],
+      "tool_allow_list_order": [
+        "set_low_battery_mode_status",
+        "set_location_service_status",
+        "end_conversation",
+        "get_low_battery_mode_status",
+        "get_location_service_status"
+      ],
+      "agent_tool_names": [
+        "get_location_service_status",
+        "get_low_battery_mode_status",
+        "set_location_service_status",
+        "set_low_battery_mode_status"
+      ],
+      "worker_protocol_version": 1,
+      "worker_python": "3.11.16",
+      "evaluator_source": "tool_sandbox/common/evaluation.py"
+    }
+  },
+  "model": {
+    "alias": "route-a1-qwen3-vl-8b",
+    "base_url": "http://127.0.0.1:18028/v1",
+    "temperature": 0.7,
+    "max_output_tokens_per_request": 512,
+    "candidate_method": "independent",
+    "candidate_gate": "schema_only",
+    "finish_policy": "original"
+  },
+  "tool_definition": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_location_service_status",
+        "description": "Request location service status",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_low_battery_mode_status",
+        "description": "Request low battery mode status",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_location_service_status",
+        "description": "Enable / Disable location service",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean",
+              "description": "If we want to turn on location service"
+            }
+          },
+          "required": [
+            "on"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_low_battery_mode_status",
+        "description": "Enable / Disable low battery mode",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean",
+              "description": "If we want to turn on low battery mode"
+            }
+          },
+          "required": [
+            "on"
+          ]
+        }
+      }
+    }
+  ],
+  "prompt_versions": {
+    "candidate": "agent_eval.workflow._SEARCH_SYSTEM_PROMPT",
+    "value": "agent_eval.workflow._HEURISTIC_SYSTEM_PROMPT",
+    "candidate_prompt": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。",
+    "value_prompt": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+  },
+  "seed": 31,
+  "tool_sandbox_scenario_seed": 0,
+  "tool_sandbox_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "planner": {
+    "algorithm_family": "tot_bfs",
+    "widths": {
+      "greedy": 1,
+      "beam": 2
+    },
+    "branch_factor": 2,
+    "max_depth": 4
+  },
+  "budget_per_policy": {
+    "tokens": 64000,
+    "llm_requests": 48,
+    "tool_executions": 32
+  },
+  "physical_build_cost": {
+    "completion_requests": 12,
+    "preflight_requests": 12,
+    "known_input_tokens": 5052,
+    "known_output_tokens": 514,
+    "known_tokens": 5566,
+    "unknown_token_requests": 0,
+    "tool_executions": 3,
+    "tool_adapter_attempts": 3,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 6,
+    "evaluations": 2
+  },
+  "nodes": [
+    {
+      "node_id": "root",
+      "parent_id": null,
+      "depth": 0,
+      "creation_index": 0,
+      "status": "root",
+      "action": null,
+      "observation": null,
+      "finish": false,
+      "score": null,
+      "rationale": null,
+      "value_request": null,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0001",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 16
+        }
+      },
+      "children": [
+        "n742923403bbeebe6"
+      ],
+      "available_by": [],
+      "scored_by": []
+    },
+    {
+      "node_id": "n742923403bbeebe6",
+      "parent_id": "root",
+      "depth": 1,
+      "creation_index": 1,
+      "status": "scored",
+      "action": {
+        "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+        "tool_name": "set_location_service_status",
+        "arguments": {
+          "on": true
+        },
+        "arguments_raw": "{\"on\": true}"
+      },
+      "observation": {
+        "content": "PermissionError: Location service cannot be turned on in low battery mode",
+        "tool_trace": null,
+        "tool_call_exception": "PermissionError: Location service cannot be turned on in low battery mode"
+      },
+      "finish": false,
+      "score": 0.5,
+      "rationale": "The task was attempted by invoking the location service toggle tool, but encountered a PermissionError due to low battery mode, which prevents the service from being turned on. The agent did not succeed in completing the task, but it correctly identified and reported the obstacle, indicating partial progress.",
+      "value_request": {
+        "node_id": "n742923403bbeebe6",
+        "seed": 701162197,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"The task was attempted by invoking the location service toggle tool, but encountered a PermissionError due to low battery mode, which prevents the service from being turned on. The agent did not succeed in completing the task, but it correctly identified and reported the obstacle, indicating partial progress.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 226,
+            "output_tokens": 73,
+            "total_tokens": 299,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0002",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 18
+        }
+      },
+      "children": [
+        "nc86e3654fba35574"
+      ],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "node_id": "nc86e3654fba35574",
+      "parent_id": "n742923403bbeebe6",
+      "depth": 2,
+      "creation_index": 2,
+      "status": "scored",
+      "action": {
+        "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+        "tool_name": "set_low_battery_mode_status",
+        "arguments": {
+          "on": false
+        },
+        "arguments_raw": "{\"on\": false}"
+      },
+      "observation": {
+        "content": "None",
+        "tool_trace": [
+          "{\"tool_name\": \"set_low_battery_mode_status\", \"arguments\": {\"on\": false}, \"result\": null}"
+        ],
+        "tool_call_exception": null
+      },
+      "finish": false,
+      "score": 0.5,
+      "rationale": "任务目标是开启位置服务，但当前环境处于低电量模式，导致无法直接开启位置服务。系统尝试切换至非低电量模式（通过关闭低电量模式），但该操作后未返回任何错误或确认状态，因此任务尚未完成。当前状态部分解决了问题，但未达成最终目标，故进展为0.5。",
+      "value_request": {
+        "node_id": "nc86e3654fba35574",
+        "seed": 584406291,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"function\":{\"arguments\":\"{\\\"on\\\": false}\",\"name\":\"set_low_battery_mode_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"role\":\"tool\",\"name\":\"set_low_battery_mode_status\",\"content\":\"None\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"任务目标是开启位置服务，但当前环境处于低电量模式，导致无法直接开启位置服务。系统尝试切换至非低电量模式（通过关闭低电量模式），但该操作后未返回任何错误或确认状态，因此任务尚未完成。当前状态部分解决了问题，但未达成最终目标，故进展为0.5。\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 331,
+            "output_tokens": 92,
+            "total_tokens": 423,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+              "function": {
+                "arguments": "{\"on\": false}",
+                "name": "set_low_battery_mode_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+          "role": "tool",
+          "name": "set_low_battery_mode_status",
+          "content": "None"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0003",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+                "function": {
+                  "arguments": "{\"on\": false}",
+                  "name": "set_low_battery_mode_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "role": "tool",
+            "name": "set_low_battery_mode_status",
+            "content": "None"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 20
+        }
+      },
+      "children": [
+        "nff880eb3f3474580"
+      ],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "node_id": "nff880eb3f3474580",
+      "parent_id": "nc86e3654fba35574",
+      "depth": 3,
+      "creation_index": 3,
+      "status": "scored",
+      "action": {
+        "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+        "tool_name": "set_location_service_status",
+        "arguments": {
+          "on": true
+        },
+        "arguments_raw": "{\"on\": true}"
+      },
+      "observation": {
+        "content": "None",
+        "tool_trace": [
+          "{\"tool_name\": \"set_location_service_status\", \"arguments\": {\"on\": true}, \"result\": null}"
+        ],
+        "tool_call_exception": null
+      },
+      "finish": false,
+      "score": 1.0,
+      "rationale": "The task 'Turn on location service' was ultimately completed successfully. The assistant first attempted to enable location service, which failed due to low battery mode. The assistant then disabled low battery mode, which succeeded, and subsequently re-attempted enabling location service, which succeeded without error. The final tool call returned 'None', indicating successful execution.",
+      "value_request": {
+        "node_id": "nff880eb3f3474580",
+        "seed": 2011114822,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"function\":{\"arguments\":\"{\\\"on\\\": false}\",\"name\":\"set_low_battery_mode_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"role\":\"tool\",\"name\":\"set_low_battery_mode_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"None\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task 'Turn on location service' was ultimately completed successfully. The assistant first attempted to enable location service, which failed due to low battery mode. The assistant then disabled low battery mode, which succeeded, and subsequently re-attempted enabling location service, which succeeded without error. The final tool call returned 'None', indicating successful execution.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 432,
+            "output_tokens": 86,
+            "total_tokens": 518,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+              "function": {
+                "arguments": "{\"on\": false}",
+                "name": "set_low_battery_mode_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+          "role": "tool",
+          "name": "set_low_battery_mode_status",
+          "content": "None"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "None"
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0004",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+                "function": {
+                  "arguments": "{\"on\": false}",
+                  "name": "set_low_battery_mode_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "role": "tool",
+            "name": "set_low_battery_mode_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "None"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 22
+        }
+      },
+      "children": [
+        "n3c4c9a9b357fc1de"
+      ],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "node_id": "n3c4c9a9b357fc1de",
+      "parent_id": "nff880eb3f3474580",
+      "depth": 3,
+      "creation_index": 4,
+      "status": "finished",
+      "action": null,
+      "observation": null,
+      "finish": true,
+      "score": 1.0,
+      "rationale": "The task 'Turn on location service' was completed successfully as indicated by the final assistant message: 'Location service has been successfully turned on.' All prior attempts addressed the error (low battery mode), and the final attempt succeeded without error.",
+      "value_request": {
+        "node_id": "n3c4c9a9b357fc1de",
+        "seed": 1907066793,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"function\":{\"arguments\":\"{\\\"on\\\": false}\",\"name\":\"set_low_battery_mode_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"role\":\"tool\",\"name\":\"set_low_battery_mode_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"Location service has been successfully turned on.\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task 'Turn on location service' was completed successfully as indicated by the final assistant message: 'Location service has been successfully turned on.' All prior attempts addressed the error (low battery mode), and the final attempt succeeded without error.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 447,
+            "output_tokens": 65,
+            "total_tokens": 512,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+              "function": {
+                "arguments": "{\"on\": false}",
+                "name": "set_low_battery_mode_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+          "role": "tool",
+          "name": "set_low_battery_mode_status",
+          "content": "None"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "None"
+        },
+        {
+          "role": "assistant",
+          "content": "Location service has been successfully turned on."
+        }
+      ],
+      "state_snapshot": {
+        "branch_id": "b0005",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+                "function": {
+                  "arguments": "{\"on\": false}",
+                  "name": "set_low_battery_mode_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "role": "tool",
+            "name": "set_low_battery_mode_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "Location service has been successfully turned on."
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 23
+        }
+      },
+      "children": [],
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    }
+  ],
+  "candidate_responses": [
+    {
+      "candidate_id": "root:slot0",
+      "parent_id": "root",
+      "slot": 0,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "type": "function",
+            "name": "set_location_service_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 390,
+          "output_tokens": 21,
+          "total_tokens": 411,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "root:slot0",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "type": "function",
+          "name": "set_location_service_status",
+          "arguments_raw": "{\"on\": true}"
+        },
+        "action": {
+          "call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "name": "set_location_service_status",
+          "arguments": {
+            "on": true
+          },
+          "arguments_raw": "{\"on\": true}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "action": {
+        "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+        "tool_name": "set_location_service_status",
+        "arguments": {
+          "on": true
+        },
+        "arguments_raw": "{\"on\": true}"
+      },
+      "observation": {
+        "content": "PermissionError: Location service cannot be turned on in low battery mode",
+        "tool_trace": null,
+        "tool_call_exception": "PermissionError: Location service cannot be turned on in low battery mode"
+      },
+      "executed": true,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "tool_budget_consumed_by": [
+        "beam",
+        "greedy"
+      ],
+      "node_id": "n742923403bbeebe6",
+      "environment_before": {
+        "branch_id": "b0002",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 16
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0002",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 18
+        }
+      },
+      "score": 0.5,
+      "rationale": "The task was attempted by invoking the location service toggle tool, but encountered a PermissionError due to low battery mode, which prevents the service from being turned on. The agent did not succeed in completing the task, but it correctly identified and reported the obstacle, indicating partial progress.",
+      "value_request": {
+        "node_id": "n742923403bbeebe6",
+        "seed": 701162197,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"The task was attempted by invoking the location service toggle tool, but encountered a PermissionError due to low battery mode, which prevents the service from being turned on. The agent did not succeed in completing the task, but it correctly identified and reported the obstacle, indicating partial progress.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 226,
+            "output_tokens": 73,
+            "total_tokens": 299,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "root:slot1",
+      "parent_id": "root",
+      "slot": 1,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "kJvSAIFJzn2lNTWxhQOdi3IuxmOXkyEi",
+            "type": "function",
+            "name": "set_location_service_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 390,
+          "output_tokens": 21,
+          "total_tokens": 411,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "root:slot1",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "kJvSAIFJzn2lNTWxhQOdi3IuxmOXkyEi",
+          "type": "function",
+          "name": "set_location_service_status",
+          "arguments_raw": "{\"on\": true}"
+        },
+        "action": {
+          "call_id": "kJvSAIFJzn2lNTWxhQOdi3IuxmOXkyEi",
+          "name": "set_location_service_status",
+          "arguments": {
+            "on": true
+          },
+          "arguments_raw": "{\"on\": true}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "set_location_service_status\u0000{\"on\":true}"
+    },
+    {
+      "candidate_id": "n742923403bbeebe6:slot0",
+      "parent_id": "n742923403bbeebe6",
+      "slot": 0,
+      "response": {
+        "content": "The location service cannot be turned on because low battery mode is currently active. To proceed, I will disable low battery mode first.\n\n",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "type": "function",
+            "name": "set_low_battery_mode_status",
+            "arguments_raw": "{\"on\": false}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 437,
+          "output_tokens": 48,
+          "total_tokens": 485,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n742923403bbeebe6:slot0",
+        "finish": false,
+        "content": "The location service cannot be turned on because low battery mode is currently active. To proceed, I will disable low battery mode first.\n\n",
+        "arguments_valid": true,
+        "call": {
+          "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+          "type": "function",
+          "name": "set_low_battery_mode_status",
+          "arguments_raw": "{\"on\": false}"
+        },
+        "action": {
+          "call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+          "name": "set_low_battery_mode_status",
+          "arguments": {
+            "on": false
+          },
+          "arguments_raw": "{\"on\": false}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "action": {
+        "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+        "tool_name": "set_low_battery_mode_status",
+        "arguments": {
+          "on": false
+        },
+        "arguments_raw": "{\"on\": false}"
+      },
+      "observation": {
+        "content": "None",
+        "tool_trace": [
+          "{\"tool_name\": \"set_low_battery_mode_status\", \"arguments\": {\"on\": false}, \"result\": null}"
+        ],
+        "tool_call_exception": null
+      },
+      "executed": true,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "tool_budget_consumed_by": [
+        "beam",
+        "greedy"
+      ],
+      "node_id": "nc86e3654fba35574",
+      "environment_before": {
+        "branch_id": "b0003",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 18
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0003",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+                "function": {
+                  "arguments": "{\"on\": false}",
+                  "name": "set_low_battery_mode_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "role": "tool",
+            "name": "set_low_battery_mode_status",
+            "content": "None"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 20
+        }
+      },
+      "score": 0.5,
+      "rationale": "任务目标是开启位置服务，但当前环境处于低电量模式，导致无法直接开启位置服务。系统尝试切换至非低电量模式（通过关闭低电量模式），但该操作后未返回任何错误或确认状态，因此任务尚未完成。当前状态部分解决了问题，但未达成最终目标，故进展为0.5。",
+      "value_request": {
+        "node_id": "nc86e3654fba35574",
+        "seed": 584406291,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"function\":{\"arguments\":\"{\\\"on\\\": false}\",\"name\":\"set_low_battery_mode_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"role\":\"tool\",\"name\":\"set_low_battery_mode_status\",\"content\":\"None\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"任务目标是开启位置服务，但当前环境处于低电量模式，导致无法直接开启位置服务。系统尝试切换至非低电量模式（通过关闭低电量模式），但该操作后未返回任何错误或确认状态，因此任务尚未完成。当前状态部分解决了问题，但未达成最终目标，故进展为0.5。\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 331,
+            "output_tokens": 92,
+            "total_tokens": 423,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "n742923403bbeebe6:slot1",
+      "parent_id": "n742923403bbeebe6",
+      "slot": 1,
+      "response": {
+        "content": "The location service cannot be turned on because low battery mode is currently active. To proceed, I will disable low battery mode first.\n\n",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "A9nu6iaQzYIyQWppOJFhAsuO5Oo4TPpw",
+            "type": "function",
+            "name": "set_low_battery_mode_status",
+            "arguments_raw": "{\"on\": false}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 437,
+          "output_tokens": 48,
+          "total_tokens": 485,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "n742923403bbeebe6:slot1",
+        "finish": false,
+        "content": "The location service cannot be turned on because low battery mode is currently active. To proceed, I will disable low battery mode first.\n\n",
+        "arguments_valid": true,
+        "call": {
+          "id": "A9nu6iaQzYIyQWppOJFhAsuO5Oo4TPpw",
+          "type": "function",
+          "name": "set_low_battery_mode_status",
+          "arguments_raw": "{\"on\": false}"
+        },
+        "action": {
+          "call_id": "A9nu6iaQzYIyQWppOJFhAsuO5Oo4TPpw",
+          "name": "set_low_battery_mode_status",
+          "arguments": {
+            "on": false
+          },
+          "arguments_raw": "{\"on\": false}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "set_low_battery_mode_status\u0000{\"on\":false}"
+    },
+    {
+      "candidate_id": "nc86e3654fba35574:slot0",
+      "parent_id": "nc86e3654fba35574",
+      "slot": 0,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+            "type": "function",
+            "name": "set_location_service_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 473,
+          "output_tokens": 21,
+          "total_tokens": 494,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "nc86e3654fba35574:slot0",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+          "type": "function",
+          "name": "set_location_service_status",
+          "arguments_raw": "{\"on\": true}"
+        },
+        "action": {
+          "call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+          "name": "set_location_service_status",
+          "arguments": {
+            "on": true
+          },
+          "arguments_raw": "{\"on\": true}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "action": {
+        "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+        "tool_name": "set_location_service_status",
+        "arguments": {
+          "on": true
+        },
+        "arguments_raw": "{\"on\": true}"
+      },
+      "observation": {
+        "content": "None",
+        "tool_trace": [
+          "{\"tool_name\": \"set_location_service_status\", \"arguments\": {\"on\": true}, \"result\": null}"
+        ],
+        "tool_call_exception": null
+      },
+      "executed": true,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "tool_budget_consumed_by": [
+        "beam",
+        "greedy"
+      ],
+      "node_id": "nff880eb3f3474580",
+      "environment_before": {
+        "branch_id": "b0004",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+                "function": {
+                  "arguments": "{\"on\": false}",
+                  "name": "set_low_battery_mode_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "role": "tool",
+            "name": "set_low_battery_mode_status",
+            "content": "None"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 20
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0004",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+                "function": {
+                  "arguments": "{\"on\": false}",
+                  "name": "set_low_battery_mode_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "role": "tool",
+            "name": "set_low_battery_mode_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "None"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 22
+        }
+      },
+      "score": 1.0,
+      "rationale": "The task 'Turn on location service' was ultimately completed successfully. The assistant first attempted to enable location service, which failed due to low battery mode. The assistant then disabled low battery mode, which succeeded, and subsequently re-attempted enabling location service, which succeeded without error. The final tool call returned 'None', indicating successful execution.",
+      "value_request": {
+        "node_id": "nff880eb3f3474580",
+        "seed": 2011114822,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"function\":{\"arguments\":\"{\\\"on\\\": false}\",\"name\":\"set_low_battery_mode_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"role\":\"tool\",\"name\":\"set_low_battery_mode_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"None\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task 'Turn on location service' was ultimately completed successfully. The assistant first attempted to enable location service, which failed due to low battery mode. The assistant then disabled low battery mode, which succeeded, and subsequently re-attempted enabling location service, which succeeded without error. The final tool call returned 'None', indicating successful execution.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 432,
+            "output_tokens": 86,
+            "total_tokens": 518,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "nc86e3654fba35574:slot1",
+      "parent_id": "nc86e3654fba35574",
+      "slot": 1,
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "wa9G2zLo58qdVmZB6acqBfeFrljBHtOT",
+            "type": "function",
+            "name": "set_location_service_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 473,
+          "output_tokens": 21,
+          "total_tokens": 494,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "nc86e3654fba35574:slot1",
+        "finish": false,
+        "content": "",
+        "arguments_valid": true,
+        "call": {
+          "id": "wa9G2zLo58qdVmZB6acqBfeFrljBHtOT",
+          "type": "function",
+          "name": "set_location_service_status",
+          "arguments_raw": "{\"on\": true}"
+        },
+        "action": {
+          "call_id": "wa9G2zLo58qdVmZB6acqBfeFrljBHtOT",
+          "name": "set_location_service_status",
+          "arguments": {
+            "on": true
+          },
+          "arguments_raw": "{\"on\": true}"
+        }
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "set_location_service_status\u0000{\"on\":true}"
+    },
+    {
+      "candidate_id": "nff880eb3f3474580:slot0",
+      "parent_id": "nff880eb3f3474580",
+      "slot": 0,
+      "response": {
+        "content": "Location service has been successfully turned on.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 508,
+          "output_tokens": 9,
+          "total_tokens": 517,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "nff880eb3f3474580:slot0",
+        "finish": true,
+        "content": "Location service has been successfully turned on.",
+        "arguments_valid": true,
+        "call": null,
+        "action": null
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "accepted",
+      "node_id": "n3c4c9a9b357fc1de",
+      "action": null,
+      "observation": null,
+      "environment_before": {
+        "branch_id": "b0005",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+                "function": {
+                  "arguments": "{\"on\": false}",
+                  "name": "set_low_battery_mode_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "role": "tool",
+            "name": "set_low_battery_mode_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "None"
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 22
+        }
+      },
+      "environment_after": {
+        "branch_id": "b0005",
+        "scenario_id": "turn_on_location_low_battery_mode",
+        "scenario_seed": 0,
+        "agent_messages": [
+          {
+            "role": "system",
+            "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+          },
+          {
+            "role": "user",
+            "content": "Turn on location service"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "PermissionError: Location service cannot be turned on in low battery mode"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+                "function": {
+                  "arguments": "{\"on\": false}",
+                  "name": "set_low_battery_mode_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "role": "tool",
+            "name": "set_low_battery_mode_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+                "function": {
+                  "arguments": "{\"on\": true}",
+                  "name": "set_location_service_status"
+                },
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+            "role": "tool",
+            "name": "set_location_service_status",
+            "content": "None"
+          },
+          {
+            "role": "assistant",
+            "content": "Location service has been successfully turned on."
+          }
+        ],
+        "state_summary": {
+          "cellular": false,
+          "sandbox_message_count": 23
+        }
+      },
+      "executed": false,
+      "available_by": [
+        "beam",
+        "greedy"
+      ],
+      "score": 1.0,
+      "rationale": "The task 'Turn on location service' was completed successfully as indicated by the final assistant message: 'Location service has been successfully turned on.' All prior attempts addressed the error (low battery mode), and the final attempt succeeded without error.",
+      "value_request": {
+        "node_id": "n3c4c9a9b357fc1de",
+        "seed": 1907066793,
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+          },
+          {
+            "role": "user",
+            "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"function\":{\"arguments\":\"{\\\"on\\\": false}\",\"name\":\"set_low_battery_mode_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"role\":\"tool\",\"name\":\"set_low_battery_mode_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"Location service has been successfully turned on.\"}]}"
+          }
+        ],
+        "response": {
+          "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task 'Turn on location service' was completed successfully as indicated by the final assistant message: 'Location service has been successfully turned on.' All prior attempts addressed the error (low battery mode), and the final attempt succeeded without error.\"\n}",
+          "finish_reason": "stop",
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 447,
+            "output_tokens": 65,
+            "total_tokens": 512,
+            "known": true
+          },
+          "model": "route-a1-qwen3-vl-8b",
+          "request_id": null
+        },
+        "scored_by": [
+          "beam",
+          "greedy"
+        ]
+      },
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "candidate_id": "nff880eb3f3474580:slot1",
+      "parent_id": "nff880eb3f3474580",
+      "slot": 1,
+      "response": {
+        "content": "Location service has been successfully turned on.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 508,
+          "output_tokens": 9,
+          "total_tokens": 517,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      },
+      "parsed": {
+        "candidate_id": "nff880eb3f3474580:slot1",
+        "finish": true,
+        "content": "Location service has been successfully turned on.",
+        "arguments_valid": true,
+        "call": null,
+        "action": null
+      },
+      "visible_by": [
+        "beam",
+        "greedy"
+      ],
+      "decision": "deduplicated",
+      "rejection_reason": "duplicate_action",
+      "duplicate_key": "finish"
+    }
+  ],
+  "model_requests": [
+    {
+      "request_index": 1,
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1059857482,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_location_service_status",
+            "description": "Enable / Disable location service",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on location service"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_low_battery_mode_status",
+            "description": "Enable / Disable low battery mode",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on low battery mode"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 390,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+            "type": "function",
+            "name": "set_location_service_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 390,
+          "output_tokens": 21,
+          "total_tokens": 411,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 2,
+      "node_id": "n742923403bbeebe6",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 701162197,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 226,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"The task was attempted by invoking the location service toggle tool, but encountered a PermissionError due to low battery mode, which prevents the service from being turned on. The agent did not succeed in completing the task, but it correctly identified and reported the obstacle, indicating partial progress.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 226,
+          "output_tokens": 73,
+          "total_tokens": 299,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 3,
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 912118395,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_location_service_status",
+            "description": "Enable / Disable location service",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on location service"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_low_battery_mode_status",
+            "description": "Enable / Disable low battery mode",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on low battery mode"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 390,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "kJvSAIFJzn2lNTWxhQOdi3IuxmOXkyEi",
+            "type": "function",
+            "name": "set_location_service_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 390,
+          "output_tokens": 21,
+          "total_tokens": 411,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 4,
+      "node_id": "n742923403bbeebe6",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 187152539,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_location_service_status",
+            "description": "Enable / Disable location service",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on location service"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_low_battery_mode_status",
+            "description": "Enable / Disable low battery mode",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on low battery mode"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 437,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "The location service cannot be turned on because low battery mode is currently active. To proceed, I will disable low battery mode first.\n\n",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+            "type": "function",
+            "name": "set_low_battery_mode_status",
+            "arguments_raw": "{\"on\": false}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 437,
+          "output_tokens": 48,
+          "total_tokens": 485,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 5,
+      "node_id": "nc86e3654fba35574",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 584406291,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"function\":{\"arguments\":\"{\\\"on\\\": false}\",\"name\":\"set_low_battery_mode_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"role\":\"tool\",\"name\":\"set_low_battery_mode_status\",\"content\":\"None\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 331,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 0.5,\n  \"rationale\": \"任务目标是开启位置服务，但当前环境处于低电量模式，导致无法直接开启位置服务。系统尝试切换至非低电量模式（通过关闭低电量模式），但该操作后未返回任何错误或确认状态，因此任务尚未完成。当前状态部分解决了问题，但未达成最终目标，故进展为0.5。\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 331,
+          "output_tokens": 92,
+          "total_tokens": 423,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 6,
+      "node_id": "n742923403bbeebe6",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 407989884,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_location_service_status",
+            "description": "Enable / Disable location service",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on location service"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_low_battery_mode_status",
+            "description": "Enable / Disable low battery mode",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on low battery mode"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 437,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "The location service cannot be turned on because low battery mode is currently active. To proceed, I will disable low battery mode first.\n\n",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "A9nu6iaQzYIyQWppOJFhAsuO5Oo4TPpw",
+            "type": "function",
+            "name": "set_low_battery_mode_status",
+            "arguments_raw": "{\"on\": false}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 437,
+          "output_tokens": 48,
+          "total_tokens": 485,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 7,
+      "node_id": "nc86e3654fba35574",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1126192241,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+              "function": {
+                "arguments": "{\"on\": false}",
+                "name": "set_low_battery_mode_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+          "role": "tool",
+          "name": "set_low_battery_mode_status",
+          "content": "None"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_location_service_status",
+            "description": "Enable / Disable location service",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on location service"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_low_battery_mode_status",
+            "description": "Enable / Disable low battery mode",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on low battery mode"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 473,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+            "type": "function",
+            "name": "set_location_service_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 473,
+          "output_tokens": 21,
+          "total_tokens": 494,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 8,
+      "node_id": "nff880eb3f3474580",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 2011114822,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"function\":{\"arguments\":\"{\\\"on\\\": false}\",\"name\":\"set_low_battery_mode_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"role\":\"tool\",\"name\":\"set_low_battery_mode_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"None\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 432,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task 'Turn on location service' was ultimately completed successfully. The assistant first attempted to enable location service, which failed due to low battery mode. The assistant then disabled low battery mode, which succeeded, and subsequently re-attempted enabling location service, which succeeded without error. The final tool call returned 'None', indicating successful execution.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 432,
+          "output_tokens": 86,
+          "total_tokens": 518,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 9,
+      "node_id": "nc86e3654fba35574",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 260590418,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+              "function": {
+                "arguments": "{\"on\": false}",
+                "name": "set_low_battery_mode_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+          "role": "tool",
+          "name": "set_low_battery_mode_status",
+          "content": "None"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_location_service_status",
+            "description": "Enable / Disable location service",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on location service"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_low_battery_mode_status",
+            "description": "Enable / Disable low battery mode",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on low battery mode"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 473,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "wa9G2zLo58qdVmZB6acqBfeFrljBHtOT",
+            "type": "function",
+            "name": "set_location_service_status",
+            "arguments_raw": "{\"on\": true}"
+          }
+        ],
+        "usage": {
+          "input_tokens": 473,
+          "output_tokens": 21,
+          "total_tokens": 494,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 10,
+      "node_id": "nff880eb3f3474580",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1415737622,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+              "function": {
+                "arguments": "{\"on\": false}",
+                "name": "set_low_battery_mode_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+          "role": "tool",
+          "name": "set_low_battery_mode_status",
+          "content": "None"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "None"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_location_service_status",
+            "description": "Enable / Disable location service",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on location service"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_low_battery_mode_status",
+            "description": "Enable / Disable low battery mode",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on low battery mode"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 508,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "Location service has been successfully turned on.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 508,
+          "output_tokens": 9,
+          "total_tokens": 517,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 11,
+      "node_id": "n3c4c9a9b357fc1de",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 1907066793,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是公开轨迹的进展估值器。只能根据给出的任务文本和 Agent 可见历史估计完成进展；不要假设未观察到的环境状态，不要输出任务隐藏答案或终态评价。只输出 JSON 对象，且仅含 score（0 到 1 的有限数字）和 rationale（字符串）。"
+        },
+        {
+          "role": "user",
+          "content": "{\"task\":\"Turn on location service\",\"visible_history\":[{\"role\":\"user\",\"content\":\"Turn on location service\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"PermissionError: Location service cannot be turned on in low battery mode\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"function\":{\"arguments\":\"{\\\"on\\\": false}\",\"name\":\"set_low_battery_mode_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"by7KwDULBbJBDCFIcPSxwASCW7V6Kk36\",\"role\":\"tool\",\"name\":\"set_low_battery_mode_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"function\":{\"arguments\":\"{\\\"on\\\": true}\",\"name\":\"set_location_service_status\"},\"type\":\"function\"}]},{\"tool_call_id\":\"t24xmfr6XhbFC4b9WSNYSac7umF6YEl7\",\"role\":\"tool\",\"name\":\"set_location_service_status\",\"content\":\"None\"},{\"role\":\"assistant\",\"content\":\"Location service has been successfully turned on.\"}]}"
+        }
+      ],
+      "tools": [],
+      "tool_choice": "none",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 447,
+      "max_output_tokens": 256,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "{\n  \"score\": 1.0,\n  \"rationale\": \"The task 'Turn on location service' was completed successfully as indicated by the final assistant message: 'Location service has been successfully turned on.' All prior attempts addressed the error (low battery mode), and the final attempt succeeded without error.\"\n}",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 447,
+          "output_tokens": 65,
+          "total_tokens": 512,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    },
+    {
+      "request_index": 12,
+      "node_id": "nff880eb3f3474580",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1214988966,
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是在隔离的确定性模拟环境中工作的 Agent。只能使用当前提供的函数工具观察或改变模拟状态。每个候选响应只能发出一个标准 function tool_call；若完成任务则用普通文本结束。每条工具观察只属于当前路径，依据观察继续决策。"
+        },
+        {
+          "role": "system",
+          "content": "Don't make assumptions about what values to plug into functions. Ask for clarification if a user request is ambiguous."
+        },
+        {
+          "role": "user",
+          "content": "Turn on location service"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "yUw1p4U0EBrCa9adZ7O7QK6JHJ2joD47",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "PermissionError: Location service cannot be turned on in low battery mode"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+              "function": {
+                "arguments": "{\"on\": false}",
+                "name": "set_low_battery_mode_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "by7KwDULBbJBDCFIcPSxwASCW7V6Kk36",
+          "role": "tool",
+          "name": "set_low_battery_mode_status",
+          "content": "None"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+              "function": {
+                "arguments": "{\"on\": true}",
+                "name": "set_location_service_status"
+              },
+              "type": "function"
+            }
+          ]
+        },
+        {
+          "tool_call_id": "t24xmfr6XhbFC4b9WSNYSac7umF6YEl7",
+          "role": "tool",
+          "name": "set_location_service_status",
+          "content": "None"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_location_service_status",
+            "description": "Request location service status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_low_battery_mode_status",
+            "description": "Request low battery mode status",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_location_service_status",
+            "description": "Enable / Disable location service",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on location service"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_low_battery_mode_status",
+            "description": "Enable / Disable low battery mode",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean",
+                  "description": "If we want to turn on low battery mode"
+                }
+              },
+              "required": [
+                "on"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto",
+      "parallel_tool_calls": false,
+      "preflight_input_tokens": 508,
+      "max_output_tokens": 512,
+      "logical_policies": [
+        "beam",
+        "greedy"
+      ],
+      "response": {
+        "content": "Location service has been successfully turned on.",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "input_tokens": 508,
+          "output_tokens": 9,
+          "total_tokens": 517,
+          "known": true
+        },
+        "model": "route-a1-qwen3-vl-8b",
+        "request_id": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "event": "model_response",
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1059857482,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 390,
+        "output_tokens": 21,
+        "total_tokens": 411,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n742923403bbeebe6",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 701162197,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 226,
+        "output_tokens": 73,
+        "total_tokens": 299,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "n742923403bbeebe6",
+      "parent_id": "root",
+      "score": 0.5,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "root",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 912118395,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 390,
+        "output_tokens": 21,
+        "total_tokens": 411,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n742923403bbeebe6",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 187152539,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 437,
+        "output_tokens": 48,
+        "total_tokens": 485,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "nc86e3654fba35574",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 584406291,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 331,
+        "output_tokens": 92,
+        "total_tokens": 423,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "nc86e3654fba35574",
+      "parent_id": "n742923403bbeebe6",
+      "score": 0.5,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "n742923403bbeebe6",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 407989884,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 437,
+        "output_tokens": 48,
+        "total_tokens": 485,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "nc86e3654fba35574",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1126192241,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 473,
+        "output_tokens": 21,
+        "total_tokens": 494,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "nff880eb3f3474580",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 2011114822,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 432,
+        "output_tokens": 86,
+        "total_tokens": 518,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "nff880eb3f3474580",
+      "parent_id": "nc86e3654fba35574",
+      "score": 1.0,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "nc86e3654fba35574",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 260590418,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 473,
+        "output_tokens": 21,
+        "total_tokens": 494,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "nff880eb3f3474580",
+      "phase": "candidate",
+      "slot": 0,
+      "seed": 1415737622,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 508,
+        "output_tokens": 9,
+        "total_tokens": 517,
+        "known": true
+      }
+    },
+    {
+      "event": "model_response",
+      "node_id": "n3c4c9a9b357fc1de",
+      "phase": "heuristic",
+      "slot": 0,
+      "seed": 1907066793,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 447,
+        "output_tokens": 65,
+        "total_tokens": 512,
+        "known": true
+      }
+    },
+    {
+      "event": "heuristic_score",
+      "node_id": "n3c4c9a9b357fc1de",
+      "parent_id": "nff880eb3f3474580",
+      "score": 1.0,
+      "scored_by": [
+        "beam",
+        "greedy"
+      ]
+    },
+    {
+      "event": "model_response",
+      "node_id": "nff880eb3f3474580",
+      "phase": "candidate",
+      "slot": 1,
+      "seed": 1214988966,
+      "policies": [
+        "beam",
+        "greedy"
+      ],
+      "usage": {
+        "input_tokens": 508,
+        "output_tokens": 9,
+        "total_tokens": 517,
+        "known": true
+      }
+    }
+  ],
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n742923403bbeebe6",
+        "nc86e3654fba35574",
+        "nff880eb3f3474580"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n742923403bbeebe6"
+          ],
+          "retained": [
+            "n742923403bbeebe6"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n742923403bbeebe6"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n742923403bbeebe6"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n742923403bbeebe6"
+          ],
+          "layer_children": [
+            "nc86e3654fba35574"
+          ],
+          "retained": [
+            "nc86e3654fba35574"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "nc86e3654fba35574"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "nc86e3654fba35574"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nc86e3654fba35574"
+          ],
+          "layer_children": [
+            "nff880eb3f3474580"
+          ],
+          "retained": [
+            "nff880eb3f3474580"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "nff880eb3f3474580"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "nff880eb3f3474580"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nff880eb3f3474580"
+          ],
+          "layer_children": [
+            "n3c4c9a9b357fc1de"
+          ],
+          "retained": [
+            "n3c4c9a9b357fc1de"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "n3c4c9a9b357fc1de"
+          ]
+        }
+      ],
+      "selected_node_id": "n3c4c9a9b357fc1de",
+      "selected_path_node_ids": [
+        "root",
+        "n742923403bbeebe6",
+        "nc86e3654fba35574",
+        "nff880eb3f3474580",
+        "n3c4c9a9b357fc1de"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 12,
+        "input_tokens": 5052,
+        "output_tokens": 514,
+        "tokens": 5566,
+        "known_tokens": 5566,
+        "unknown_token_requests": 0,
+        "tool_executions": 3,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.9912239622121795,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "turn_on_location_low_battery_mode",
+          "branch_id": "b0006",
+          "milestone_mapping": {
+            "0": [
+              19,
+              1.0
+            ],
+            "1": [
+              21,
+              1.0
+            ],
+            "2": [
+              22,
+              0.9736718866365384
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.9912239622121795,
+          "minefield_similarity": 0,
+          "similarity": 0.9912239622121795,
+          "turn_count": 7
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n742923403bbeebe6",
+        "nc86e3654fba35574",
+        "nff880eb3f3474580"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n742923403bbeebe6"
+          ],
+          "retained": [
+            "n742923403bbeebe6"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n742923403bbeebe6"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n742923403bbeebe6"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n742923403bbeebe6"
+          ],
+          "layer_children": [
+            "nc86e3654fba35574"
+          ],
+          "retained": [
+            "nc86e3654fba35574"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "nc86e3654fba35574"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "nc86e3654fba35574"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nc86e3654fba35574"
+          ],
+          "layer_children": [
+            "nff880eb3f3474580"
+          ],
+          "retained": [
+            "nff880eb3f3474580"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "nff880eb3f3474580"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "nff880eb3f3474580"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nff880eb3f3474580"
+          ],
+          "layer_children": [
+            "n3c4c9a9b357fc1de"
+          ],
+          "retained": [
+            "n3c4c9a9b357fc1de"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "n3c4c9a9b357fc1de"
+          ]
+        }
+      ],
+      "selected_node_id": "n3c4c9a9b357fc1de",
+      "selected_path_node_ids": [
+        "root",
+        "n742923403bbeebe6",
+        "nc86e3654fba35574",
+        "nff880eb3f3474580",
+        "n3c4c9a9b357fc1de"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 12,
+        "input_tokens": 5052,
+        "output_tokens": 514,
+        "tokens": 5566,
+        "known_tokens": 5566,
+        "unknown_token_requests": 0,
+        "tool_executions": 3,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.9912239622121795,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "turn_on_location_low_battery_mode",
+          "branch_id": "b0007",
+          "milestone_mapping": {
+            "0": [
+              19,
+              1.0
+            ],
+            "1": [
+              21,
+              1.0
+            ],
+            "2": [
+              22,
+              0.9736718866365384
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.9912239622121795,
+          "minefield_similarity": 0,
+          "similarity": 0.9912239622121795,
+          "turn_count": 7
+        }
+      }
+    }
+  },
+  "status": "complete"
+}

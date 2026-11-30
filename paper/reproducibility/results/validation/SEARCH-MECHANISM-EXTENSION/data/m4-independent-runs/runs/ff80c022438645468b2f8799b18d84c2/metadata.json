@@ -1,0 +1,57 @@
+{
+  "format_version": 1,
+  "run_id": "ff80c022438645468b2f8799b18d84c2",
+  "batch_id": "1bb52ea388824931b77cf246a28a0f8a",
+  "source_run_id": null,
+  "task_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+  "environment": "toolsandbox",
+  "task_version": "0.0.1",
+  "task_source": "apple-aiml-research/ToolSandbox@c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "model_version": "route-a1-qwen3-vl-8b",
+  "created_at": "2026-11-27T09:50:42.207217Z",
+  "seed": 23,
+  "upstream_repository": "https://github.com/apple-aiml-research/ToolSandbox",
+  "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "upstream_version": "0.0.1",
+  "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+  "scenario_seed": 0,
+  "scenario_subset": "exp09-fixed-12-subset",
+  "scenario_categories": [
+    "MULTIPLE_TOOL_CALL",
+    "SINGLE_USER_TURN",
+    "THREE_DISTRACTION_TOOLS",
+    "TOOL_NAME_SCRAMBLED"
+  ],
+  "tool_allow_list_order": [
+    "shift_timestamp",
+    "timestamp_diff",
+    "end_conversation",
+    "get_current_timestamp",
+    "search_messages",
+    "unit_conversion"
+  ],
+  "agent_tool_names": [
+    "messaging_0",
+    "utilities_2",
+    "utilities_5",
+    "utilities_6",
+    "utilities_8"
+  ],
+  "worker_protocol_version": 1,
+  "worker_python": "3.11.16",
+  "evaluator_source": "tool_sandbox/common/evaluation.py",
+  "algorithm": "beam",
+  "model_alias": "route-a1-qwen3-vl-8b",
+  "task_instance_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+  "task_template_id": "toolsandbox.official_scenario",
+  "evaluator_id": "toolsandbox.official",
+  "search_parameters": {
+    "branch_factor": 2,
+    "beam_width": 2,
+    "max_depth": 4,
+    "candidate_method": "independent",
+    "candidate_strategy_version": "independent-v1",
+    "candidate_gate": "schema_only",
+    "finish_policy": "original"
+  }
+}

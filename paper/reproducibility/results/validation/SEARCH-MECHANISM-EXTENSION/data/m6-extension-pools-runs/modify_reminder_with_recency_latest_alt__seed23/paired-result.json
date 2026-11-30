@@ -1,0 +1,390 @@
+{
+  "schema_version": 1,
+  "scenario_id": "modify_reminder_with_recency_latest_alt",
+  "seed": 23,
+  "pool_status": "complete",
+  "shared_candidate_pool": true,
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n040efac4991e77ed",
+        "nbd427ede1469960b",
+        "nc2bfe5acb463cd24"
+      ],
+      "pruned_node_ids": [
+        "n8c98f18b9a930f38",
+        "nec2949f75bffffae"
+      ],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n040efac4991e77ed"
+          ],
+          "retained": [
+            "n040efac4991e77ed"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n040efac4991e77ed"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n040efac4991e77ed"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n040efac4991e77ed"
+          ],
+          "layer_children": [
+            "nbd427ede1469960b",
+            "n8c98f18b9a930f38"
+          ],
+          "retained": [
+            "nbd427ede1469960b"
+          ],
+          "pruned": [
+            "n8c98f18b9a930f38"
+          ],
+          "next_frontier": [
+            "nbd427ede1469960b"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "nbd427ede1469960b"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nbd427ede1469960b"
+          ],
+          "layer_children": [
+            "nec2949f75bffffae",
+            "nc2bfe5acb463cd24"
+          ],
+          "retained": [
+            "nc2bfe5acb463cd24"
+          ],
+          "pruned": [
+            "nec2949f75bffffae"
+          ],
+          "next_frontier": [
+            "nc2bfe5acb463cd24"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "nc2bfe5acb463cd24"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nc2bfe5acb463cd24"
+          ],
+          "layer_children": [
+            "na60263469e1412e0"
+          ],
+          "retained": [
+            "na60263469e1412e0"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "na60263469e1412e0"
+          ]
+        }
+      ],
+      "selected_node_id": "na60263469e1412e0",
+      "selected_path_node_ids": [
+        "root",
+        "n040efac4991e77ed",
+        "nbd427ede1469960b",
+        "nc2bfe5acb463cd24",
+        "na60263469e1412e0"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 14,
+        "input_tokens": 12816,
+        "output_tokens": 963,
+        "tokens": 13779,
+        "known_tokens": 13779,
+        "unknown_token_requests": 0,
+        "tool_executions": 6,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.6666666666666666,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "modify_reminder_with_recency_latest_alt",
+          "branch_id": "b0012",
+          "milestone_mapping": {
+            "0": [
+              21,
+              1.0
+            ],
+            "1": [
+              17,
+              1.0
+            ],
+            "2": [
+              21,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.6666666666666666,
+          "minefield_similarity": 0,
+          "similarity": 0.6666666666666666,
+          "turn_count": 8
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n040efac4991e77ed",
+        "nbd427ede1469960b",
+        "n8c98f18b9a930f38",
+        "nc2bfe5acb463cd24",
+        "n27e1ccd661c87061"
+      ],
+      "pruned_node_ids": [
+        "nec2949f75bffffae",
+        "n54c2950309395a68",
+        "na60263469e1412e0"
+      ],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n040efac4991e77ed"
+          ],
+          "retained": [
+            "n040efac4991e77ed"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n040efac4991e77ed"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n040efac4991e77ed"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n040efac4991e77ed"
+          ],
+          "layer_children": [
+            "nbd427ede1469960b",
+            "n8c98f18b9a930f38"
+          ],
+          "retained": [
+            "nbd427ede1469960b",
+            "n8c98f18b9a930f38"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "nbd427ede1469960b",
+            "n8c98f18b9a930f38"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "nbd427ede1469960b"
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n8c98f18b9a930f38"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "nbd427ede1469960b",
+            "n8c98f18b9a930f38"
+          ],
+          "layer_children": [
+            "nec2949f75bffffae",
+            "nc2bfe5acb463cd24",
+            "n54c2950309395a68",
+            "n27e1ccd661c87061"
+          ],
+          "retained": [
+            "n27e1ccd661c87061",
+            "nc2bfe5acb463cd24"
+          ],
+          "pruned": [
+            "nec2949f75bffffae",
+            "n54c2950309395a68"
+          ],
+          "next_frontier": [
+            "n27e1ccd661c87061",
+            "nc2bfe5acb463cd24"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "nc2bfe5acb463cd24"
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n27e1ccd661c87061"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n27e1ccd661c87061",
+            "nc2bfe5acb463cd24"
+          ],
+          "layer_children": [
+            "na60263469e1412e0",
+            "n28bc6d04a0810e0d",
+            "na5d574a899de1c5d"
+          ],
+          "retained": [
+            "n28bc6d04a0810e0d",
+            "na5d574a899de1c5d"
+          ],
+          "pruned": [
+            "na60263469e1412e0"
+          ],
+          "next_frontier": [],
+          "terminal": [
+            "n28bc6d04a0810e0d",
+            "na5d574a899de1c5d"
+          ]
+        }
+      ],
+      "selected_node_id": "n28bc6d04a0810e0d",
+      "selected_path_node_ids": [
+        "root",
+        "n040efac4991e77ed",
+        "n8c98f18b9a930f38",
+        "n27e1ccd661c87061",
+        "n28bc6d04a0810e0d"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 22,
+        "input_tokens": 21505,
+        "output_tokens": 1617,
+        "tokens": 23122,
+        "known_tokens": 23122,
+        "unknown_token_requests": 0,
+        "tool_executions": 10,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.6666666666666666,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "modify_reminder_with_recency_latest_alt",
+          "branch_id": "b0013",
+          "milestone_mapping": {
+            "0": [
+              21,
+              1.0
+            ],
+            "1": [
+              17,
+              1.0
+            ],
+            "2": [
+              21,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.6666666666666666,
+          "minefield_similarity": 0,
+          "similarity": 0.6666666666666666,
+          "turn_count": 8
+        }
+      }
+    }
+  },
+  "physical_build_cost": {
+    "completion_requests": 22,
+    "preflight_requests": 22,
+    "known_input_tokens": 21505,
+    "known_output_tokens": 1617,
+    "known_tokens": 23122,
+    "unknown_token_requests": 0,
+    "tool_executions": 10,
+    "tool_adapter_attempts": 10,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 12,
+    "evaluations": 2
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "trees": 24,
+  "policy_evaluations": 48,
+  "scenarios": [
+    "cellular_off",
+    "find_thanksgiving_timestamp",
+    "search_phone_number_with_name",
+    "add_reminder_content_and_week_delta_and_time",
+    "find_days_till_holiday_wifi_off",
+    "send_message_with_contact_content_cellular_off_alt",
+    "turn_on_location_low_battery_mode_implicit",
+    "modify_contact_with_message_recency_alt",
+    "modify_reminder_with_recency_latest_alt",
+    "add_contact_with_name_and_phone_number_3_distraction_tools",
+    "add_reminder_content_and_date_and_time_3_distraction_tools",
+    "find_days_till_holiday_wifi_off_3_distraction_tools"
+  ],
+  "seeds": [
+    17,
+    23
+  ],
+  "official_score_mean": {
+    "greedy": 0.6332086676219509,
+    "beam": 0.6332086676219509
+  },
+  "beam_minus_greedy_mean_tree": 0.0,
+  "beam_minus_greedy_mean_task_equal_weight": 0.0,
+  "beam_minus_greedy_task_cluster_bootstrap_95pct": [
+    0.0,
+    0.0
+  ],
+  "task_means_beam_minus_greedy": {
+    "cellular_off": 0.0,
+    "find_thanksgiving_timestamp": 0.0,
+    "search_phone_number_with_name": 0.0,
+    "add_reminder_content_and_week_delta_and_time": 0.0,
+    "find_days_till_holiday_wifi_off": 0.0,
+    "send_message_with_contact_content_cellular_off_alt": 0.0,
+    "turn_on_location_low_battery_mode_implicit": 0.0,
+    "modify_contact_with_message_recency_alt": 0.0,
+    "modify_reminder_with_recency_latest_alt": 0.0,
+    "add_contact_with_name_and_phone_number_3_distraction_tools": 0.0,
+    "add_reminder_content_and_date_and_time_3_distraction_tools": 0.0,
+    "find_days_till_holiday_wifi_off_3_distraction_tools": 0.0
+  },
+  "win_tie_loss": {
+    "tie": 24
+  },
+  "candidate_slots": 184,
+  "duplicate_candidate_slots": 79,
+  "duplicate_candidate_rate": 0.42934782608695654,
+  "accepted_tool_action_nodes": 88,
+  "finish_nodes": 17,
+  "tool_error_observation_nodes": 11,
+  "trees_with_beam_multi_parent_expansion": 7,
+  "beam_multi_parent_layers": 14,
+  "beam_pruned_nodes": 6,
+  "trees_with_different_selected_paths": 1,
+  "logical_policy_cost_totals": {
+    "greedy": {
+      "requests": 243,
+      "tokens": 176766,
+      "tools": 73
+    },
+    "beam": {
+      "requests": 289,
+      "tokens": 228871,
+      "tools": 88
+    }
+  },
+  "logical_policy_cost_means": {
+    "greedy": {
+      "requests": 10.125,
+      "tokens": 7365.25,
+      "tools": 3.0416666666666665
+    },
+    "beam": {
+      "requests": 12.041666666666666,
+      "tokens": 9536.291666666666,
+      "tools": 3.6666666666666665
+    }
+  },
+  "physical_shared_build_cost_totals": {
+    "completion_requests": 289,
+    "known_tokens": 228871,
+    "tool_executions": 88,
+    "evaluations": 48,
+    "environment_forks": 153
+  },
+  "task_level_means": {
+    "cellular_off": {
+      "greedy": 0.9496443133172543,
+      "beam": 0.9496443133172543,
+      "delta": 0.0
+    },
+    "find_thanksgiving_timestamp": {
+      "greedy": 0.0,
+      "beam": 0.0,
+      "delta": 0.0
+    },
+    "search_phone_number_with_name": {
+      "greedy": 0.9817462422837965,
+      "beam": 0.9817462422837965,
+      "delta": 0.0
+    },
+    "add_reminder_content_and_week_delta_and_time": {
+      "greedy": 0.5,
+      "beam": 0.5,
+      "delta": 0.0
+    },
+    "find_days_till_holiday_wifi_off": {
+      "greedy": 0.4,
+      "beam": 0.4,
+      "delta": 0.0
+    },
+    "send_message_with_contact_content_cellular_off_alt": {
+      "greedy": 0.7027398203600099,
+      "beam": 0.7027398203600099,
+      "delta": 0.0
+    },
+    "turn_on_location_low_battery_mode_implicit": {
+      "greedy": 0.6666666666666666,
+      "beam": 0.6666666666666666,
+      "delta": 0.0
+    },
+    "modify_contact_with_message_recency_alt": {
+      "greedy": 0.4,
+      "beam": 0.4,
+      "delta": 0.0
+    },
+    "modify_reminder_with_recency_latest_alt": {
+      "greedy": 0.6666666666666666,
+      "beam": 0.6666666666666666,
+      "delta": 0.0
+    },
+    "add_contact_with_name_and_phone_number_3_distraction_tools": {
+      "greedy": 0.9310403021690167,
+      "beam": 0.9310403021690167,
+      "delta": 0.0
+    },
+    "add_reminder_content_and_date_and_time_3_distraction_tools": {
+      "greedy": 1.0,
+      "beam": 1.0,
+      "delta": 0.0
+    },
+    "find_days_till_holiday_wifi_off_3_distraction_tools": {
+      "greedy": 0.4,
+      "beam": 0.4,
+      "delta": 0.0
+    }
+  },
+  "bootstrap": {
+    "unit": "scenario; two seeds averaged within each scenario",
+    "replicates": 100000,
+    "seed": 20261127,
+    "percentile_interval": [
+      0.0,
+      0.0
+    ]
+  },
+  "source_run_paths": [
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\cellular_off__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\cellular_off__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\find_thanksgiving_timestamp__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\find_thanksgiving_timestamp__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\search_phone_number_with_name__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\search_phone_number_with_name__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\add_reminder_content_and_week_delta_and_time__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\add_reminder_content_and_week_delta_and_time__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\find_days_till_holiday_wifi_off__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\find_days_till_holiday_wifi_off__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\send_message_with_contact_content_cellular_off_alt__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\send_message_with_contact_content_cellular_off_alt__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\turn_on_location_low_battery_mode_implicit__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\turn_on_location_low_battery_mode_implicit__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\modify_contact_with_message_recency_alt__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\modify_contact_with_message_recency_alt__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\modify_reminder_with_recency_latest_alt__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\modify_reminder_with_recency_latest_alt__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\add_contact_with_name_and_phone_number_3_distraction_tools__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\add_contact_with_name_and_phone_number_3_distraction_tools__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\add_reminder_content_and_date_and_time_3_distraction_tools__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\add_reminder_content_and_date_and_time_3_distraction_tools__seed23",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\find_days_till_holiday_wifi_off_3_distraction_tools__seed17",
+    "F:\\CLASS\\高级算法\\results\\validation\\SEARCH-MECHANISM-EXTENSION\\data\\m6-extension-pools-runs\\find_days_till_holiday_wifi_off_3_distraction_tools__seed23"
+  ]
+}

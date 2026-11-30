@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "scenario_id": "turn_on_wifi_low_battery_mode",
+  "seed": 23,
+  "pool_status": "complete",
+  "shared_candidate_pool": true,
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "ne2108bc3a9ce6c4c",
+        "n01732b40a204d6c0"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "ne2108bc3a9ce6c4c"
+          ],
+          "retained": [
+            "ne2108bc3a9ce6c4c"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "ne2108bc3a9ce6c4c"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "ne2108bc3a9ce6c4c"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "ne2108bc3a9ce6c4c"
+          ],
+          "layer_children": [
+            "n01732b40a204d6c0"
+          ],
+          "retained": [
+            "n01732b40a204d6c0"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n01732b40a204d6c0"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n01732b40a204d6c0"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n01732b40a204d6c0"
+          ],
+          "layer_children": [
+            "nacc2c34d4ac2211c"
+          ],
+          "retained": [
+            "nacc2c34d4ac2211c"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "nacc2c34d4ac2211c"
+          ]
+        }
+      ],
+      "selected_node_id": "nacc2c34d4ac2211c",
+      "selected_path_node_ids": [
+        "root",
+        "ne2108bc3a9ce6c4c",
+        "n01732b40a204d6c0",
+        "nacc2c34d4ac2211c"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 9,
+        "input_tokens": 3423,
+        "output_tokens": 411,
+        "tokens": 3834,
+        "known_tokens": 3834,
+        "unknown_token_requests": 0,
+        "tool_executions": 2,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.6562431042868265,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "turn_on_wifi_low_battery_mode",
+          "branch_id": "b0005",
+          "milestone_mapping": {
+            "0": [
+              19,
+              1.0
+            ],
+            "1": [
+              19,
+              0.0
+            ],
+            "2": [
+              20,
+              0.9687293128604794
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.6562431042868265,
+          "minefield_similarity": 0,
+          "similarity": 0.6562431042868265,
+          "turn_count": 5
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "ne2108bc3a9ce6c4c",
+        "n01732b40a204d6c0"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "ne2108bc3a9ce6c4c"
+          ],
+          "retained": [
+            "ne2108bc3a9ce6c4c"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "ne2108bc3a9ce6c4c"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "ne2108bc3a9ce6c4c"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "ne2108bc3a9ce6c4c"
+          ],
+          "layer_children": [
+            "n01732b40a204d6c0"
+          ],
+          "retained": [
+            "n01732b40a204d6c0"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n01732b40a204d6c0"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n01732b40a204d6c0"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n01732b40a204d6c0"
+          ],
+          "layer_children": [
+            "nacc2c34d4ac2211c"
+          ],
+          "retained": [
+            "nacc2c34d4ac2211c"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "nacc2c34d4ac2211c"
+          ]
+        }
+      ],
+      "selected_node_id": "nacc2c34d4ac2211c",
+      "selected_path_node_ids": [
+        "root",
+        "ne2108bc3a9ce6c4c",
+        "n01732b40a204d6c0",
+        "nacc2c34d4ac2211c"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 9,
+        "input_tokens": 3423,
+        "output_tokens": 411,
+        "tokens": 3834,
+        "known_tokens": 3834,
+        "unknown_token_requests": 0,
+        "tool_executions": 2,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.6562431042868265,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "turn_on_wifi_low_battery_mode",
+          "branch_id": "b0006",
+          "milestone_mapping": {
+            "0": [
+              19,
+              1.0
+            ],
+            "1": [
+              19,
+              0.0
+            ],
+            "2": [
+              20,
+              0.9687293128604794
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.6562431042868265,
+          "minefield_similarity": 0,
+          "similarity": 0.6562431042868265,
+          "turn_count": 5
+        }
+      }
+    }
+  },
+  "physical_build_cost": {
+    "completion_requests": 9,
+    "preflight_requests": 9,
+    "known_input_tokens": 3423,
+    "known_output_tokens": 411,
+    "known_tokens": 3834,
+    "unknown_token_requests": 0,
+    "tool_executions": 2,
+    "tool_adapter_attempts": 2,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 5,
+    "evaluations": 2
+  }
+}

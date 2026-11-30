@@ -1,0 +1,26 @@
+base_config: F:/CLASS/高级算法/src/configs/exp09-shared-pool.yaml
+batch:
+  schema_version: 1
+  tasks:
+    - add_contact_with_name_and_phone_number
+    - send_message_with_contact_content_cellular_off
+    - turn_on_cellular_low_battery_mode
+    - turn_on_wifi_low_battery_mode
+    - turn_on_location_low_battery_mode
+    - add_reminder_content_and_date_and_time
+    - remove_contact_by_phone
+    - update_contact_relationship_with_relationship
+    - modify_contact_with_message_recency
+    - search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled
+    - remove_reminder_with_recency_latest_alt_3_distraction_tools
+  algorithms: [greedy, beam]
+  planner_parameter_sets:
+    - branch_factor: 2
+      beam_width: 2
+      max_depth: 4
+  budgets:
+    - max_total_tokens: 64000
+      max_llm_requests: 48
+      max_tool_executions: 32
+  seeds: [17, 23, 31, 47]
+  results_root: F:/CLASS/高级算法/results/validation/SEARCH-MECHANISM-EXTENSION/data/m4-independent-runs

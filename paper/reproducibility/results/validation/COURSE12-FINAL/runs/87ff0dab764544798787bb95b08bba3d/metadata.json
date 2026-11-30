@@ -1,0 +1,50 @@
+{
+  "format_version": 1,
+  "run_id": "87ff0dab764544798787bb95b08bba3d",
+  "batch_id": null,
+  "source_run_id": null,
+  "task_id": "update_contact_relationship_with_relationship",
+  "environment": "toolsandbox",
+  "task_version": "0.0.1",
+  "task_source": "apple-aiml-research/ToolSandbox@c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "model_version": "route-a1-qwen3-vl-8b",
+  "created_at": "2026-11-23T03:54:00.147567Z",
+  "seed": 23,
+  "upstream_repository": "https://github.com/apple-aiml-research/ToolSandbox",
+  "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+  "upstream_version": "0.0.1",
+  "scenario_id": "update_contact_relationship_with_relationship",
+  "scenario_seed": 0,
+  "scenario_subset": "course12-official-10-subset",
+  "scenario_categories": [
+    "MULTIPLE_TOOL_CALL",
+    "NO_DISTRACTION_TOOLS",
+    "SINGLE_USER_TURN"
+  ],
+  "tool_allow_list_order": [
+    "end_conversation",
+    "modify_contact",
+    "search_contacts"
+  ],
+  "agent_tool_names": [
+    "modify_contact",
+    "search_contacts"
+  ],
+  "worker_protocol_version": 1,
+  "worker_python": "3.11.16",
+  "evaluator_source": "tool_sandbox/common/evaluation.py",
+  "algorithm": "beam",
+  "model_alias": "route-a1-qwen3-vl-8b",
+  "task_instance_id": "update_contact_relationship_with_relationship",
+  "task_template_id": "toolsandbox.official_scenario",
+  "evaluator_id": "toolsandbox.official",
+  "search_parameters": {
+    "branch_factor": 2,
+    "beam_width": 2,
+    "max_depth": 6,
+    "candidate_method": "independent",
+    "candidate_strategy_version": "independent-v1",
+    "candidate_gate": "schema_only",
+    "finish_policy": "original"
+  }
+}

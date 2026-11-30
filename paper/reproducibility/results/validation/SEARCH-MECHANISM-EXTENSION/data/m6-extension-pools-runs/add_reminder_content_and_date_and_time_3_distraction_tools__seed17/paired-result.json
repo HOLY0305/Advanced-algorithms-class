@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "scenario_id": "add_reminder_content_and_date_and_time_3_distraction_tools",
+  "seed": 17,
+  "pool_status": "complete",
+  "shared_candidate_pool": true,
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n72d4971f0f7c665a",
+        "n3d770bed14e3993f"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n72d4971f0f7c665a"
+          ],
+          "retained": [
+            "n72d4971f0f7c665a"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n72d4971f0f7c665a"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n72d4971f0f7c665a"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n72d4971f0f7c665a"
+          ],
+          "layer_children": [
+            "n3d770bed14e3993f"
+          ],
+          "retained": [
+            "n3d770bed14e3993f"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n3d770bed14e3993f"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n3d770bed14e3993f"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n3d770bed14e3993f"
+          ],
+          "layer_children": [
+            "n21aefb16c828fbb4"
+          ],
+          "retained": [
+            "n21aefb16c828fbb4"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "n21aefb16c828fbb4"
+          ]
+        }
+      ],
+      "selected_node_id": "n21aefb16c828fbb4",
+      "selected_path_node_ids": [
+        "root",
+        "n72d4971f0f7c665a",
+        "n3d770bed14e3993f",
+        "n21aefb16c828fbb4"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 9,
+        "input_tokens": 7085,
+        "output_tokens": 466,
+        "tokens": 7551,
+        "known_tokens": 7551,
+        "unknown_token_requests": 0,
+        "tool_executions": 2,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 1.0,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "add_reminder_content_and_date_and_time_3_distraction_tools",
+          "branch_id": "b0005",
+          "milestone_mapping": {
+            "0": [
+              17,
+              1.0
+            ],
+            "1": [
+              19,
+              1.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 1.0,
+          "minefield_similarity": 0,
+          "similarity": 1.0,
+          "turn_count": 5
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n72d4971f0f7c665a",
+        "n3d770bed14e3993f"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n72d4971f0f7c665a"
+          ],
+          "retained": [
+            "n72d4971f0f7c665a"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n72d4971f0f7c665a"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n72d4971f0f7c665a"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n72d4971f0f7c665a"
+          ],
+          "layer_children": [
+            "n3d770bed14e3993f"
+          ],
+          "retained": [
+            "n3d770bed14e3993f"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n3d770bed14e3993f"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n3d770bed14e3993f"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n3d770bed14e3993f"
+          ],
+          "layer_children": [
+            "n21aefb16c828fbb4"
+          ],
+          "retained": [
+            "n21aefb16c828fbb4"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "n21aefb16c828fbb4"
+          ]
+        }
+      ],
+      "selected_node_id": "n21aefb16c828fbb4",
+      "selected_path_node_ids": [
+        "root",
+        "n72d4971f0f7c665a",
+        "n3d770bed14e3993f",
+        "n21aefb16c828fbb4"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 9,
+        "input_tokens": 7085,
+        "output_tokens": 466,
+        "tokens": 7551,
+        "known_tokens": 7551,
+        "unknown_token_requests": 0,
+        "tool_executions": 2,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 1.0,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "add_reminder_content_and_date_and_time_3_distraction_tools",
+          "branch_id": "b0006",
+          "milestone_mapping": {
+            "0": [
+              17,
+              1.0
+            ],
+            "1": [
+              19,
+              1.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 1.0,
+          "minefield_similarity": 0,
+          "similarity": 1.0,
+          "turn_count": 5
+        }
+      }
+    }
+  },
+  "physical_build_cost": {
+    "completion_requests": 9,
+    "preflight_requests": 9,
+    "known_input_tokens": 7085,
+    "known_output_tokens": 466,
+    "known_tokens": 7551,
+    "unknown_token_requests": 0,
+    "tool_executions": 2,
+    "tool_adapter_attempts": 2,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 5,
+    "evaluations": 2
+  }
+}

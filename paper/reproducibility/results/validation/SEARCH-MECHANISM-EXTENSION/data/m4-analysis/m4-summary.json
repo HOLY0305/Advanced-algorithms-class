@@ -1,0 +1,269 @@
+{
+  "design": {
+    "scenarios": [
+      "get_wifi",
+      "add_contact_with_name_and_phone_number",
+      "send_message_with_contact_content_cellular_off",
+      "turn_on_cellular_low_battery_mode",
+      "turn_on_wifi_low_battery_mode",
+      "turn_on_location_low_battery_mode",
+      "add_reminder_content_and_date_and_time",
+      "remove_contact_by_phone",
+      "update_contact_relationship_with_relationship",
+      "modify_contact_with_message_recency",
+      "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "remove_reminder_with_recency_latest_alt_3_distraction_tools"
+    ],
+    "seeds": [
+      17,
+      23,
+      31,
+      47
+    ],
+    "expected_cells_per_protocol": 96,
+    "independent_protocol": "independent candidate generation and independent workflow per strategy",
+    "shared_protocol": "same EXP-09 stored candidate/state/value pool, separate width-1/width-2 policy records",
+    "model_alias": "route-a1-qwen3-vl-8b",
+    "temperature": 0.7,
+    "branch_factor": 2,
+    "widths": [
+      1,
+      2
+    ],
+    "max_depth": 4,
+    "budget": {
+      "tokens": 64000,
+      "llm_requests": 48,
+      "tool_executions": 32
+    },
+    "scenario_seed": 0
+  },
+  "independent_matrix": {
+    "batches": [
+      {
+        "batch_id": "1bb52ea388824931b77cf246a28a0f8a",
+        "planned_item_count": 88,
+        "status": "completed",
+        "item_status_counts": {
+          "completed": 87,
+          "error": 1
+        },
+        "manifest": "data\\m4-independent-runs\\batches\\1bb52ea388824931b77cf246a28a0f8a\\manifest.json"
+      },
+      {
+        "batch_id": "74486cbc0f384d89a86785778b541e1b",
+        "planned_item_count": 6,
+        "status": "completed",
+        "item_status_counts": {
+          "completed": 6
+        },
+        "manifest": "data\\m4-independent-runs\\batches\\74486cbc0f384d89a86785778b541e1b\\manifest.json"
+      },
+      {
+        "batch_id": "98e72532ea0e468bbc7b5bb396962166",
+        "planned_item_count": 2,
+        "status": "completed",
+        "item_status_counts": {
+          "completed": 2
+        },
+        "manifest": "data\\m4-independent-runs\\batches\\98e72532ea0e468bbc7b5bb396962166\\manifest.json"
+      }
+    ],
+    "matrix_cells": 96
+  },
+  "independent_item_status_counts": {
+    "completed": 95,
+    "error": 1
+  },
+  "independent_execution_status_counts": {
+    "completed": 95,
+    "error": 1
+  },
+  "independent_unscored_or_failed_cells": [
+    {
+      "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "seed": 47,
+      "algorithm": "beam",
+      "batch_status": "error",
+      "run_id": "6ae2712cb1364b3cb832a8e203916345",
+      "execution_status": "error",
+      "termination_reason": "invalid_heuristic_response",
+      "error": {
+        "category": "invalid_heuristic_response",
+        "phase": "heuristic_parse",
+        "message": "heuristic response must be valid JSON"
+      },
+      "error_phase": "heuristic_parse"
+    }
+  ],
+  "scored_run_means_and_costs": {
+    "independent": {
+      "greedy": {
+        "mean_score": 0.6538450675675053,
+        "n_runs_with_cost_record": 48,
+        "n_scored_runs": 48,
+        "mean_llm_requests": 9.083333333333334,
+        "mean_total_tokens": 5781.541666666667,
+        "mean_tool_executions": 2.4375,
+        "sum_llm_requests": 436.0,
+        "sum_total_tokens": 277514.0,
+        "sum_tool_executions": 117.0
+      },
+      "beam": {
+        "mean_score": 0.6726932117305747,
+        "n_runs_with_cost_record": 48,
+        "n_scored_runs": 47,
+        "mean_llm_requests": 10.5,
+        "mean_total_tokens": 7096.229166666667,
+        "mean_tool_executions": 2.8125,
+        "sum_llm_requests": 504.0,
+        "sum_total_tokens": 340619.0,
+        "sum_tool_executions": 135.0
+      }
+    },
+    "shared": {
+      "greedy": {
+        "mean_score": 0.6449585708267666,
+        "n_runs_with_cost_record": 48,
+        "n_scored_runs": 48,
+        "mean_llm_requests": 9.145833333333334,
+        "mean_total_tokens": 5778.166666666667,
+        "mean_tool_executions": 2.4791666666666665,
+        "sum_llm_requests": 439.0,
+        "sum_total_tokens": 277352.0,
+        "sum_tool_executions": 119.0
+      },
+      "beam": {
+        "mean_score": 0.6412325142077527,
+        "n_runs_with_cost_record": 48,
+        "n_scored_runs": 48,
+        "mean_llm_requests": 11.208333333333334,
+        "mean_total_tokens": 7746.770833333333,
+        "mean_tool_executions": 3.0625,
+        "sum_llm_requests": 538.0,
+        "sum_total_tokens": 371845.0,
+        "sum_tool_executions": 147.0
+      }
+    }
+  },
+  "width_effects_beam_minus_greedy": {
+    "independent": {
+      "n_pairs": 47,
+      "tasks": 12,
+      "mean_pair_difference": 0.019120944143902703,
+      "mean_of_task_seed_means": 0.018722591140904733,
+      "task_means": {
+        "get_wifi": 0.0,
+        "add_contact_with_name_and_phone_number": -0.0010555304953810407,
+        "send_message_with_contact_content_cellular_off": 0.0,
+        "turn_on_cellular_low_battery_mode": 0.0,
+        "turn_on_wifi_low_battery_mode": 0.0,
+        "turn_on_location_low_battery_mode": 0.0,
+        "add_reminder_content_and_date_and_time": 0.0,
+        "remove_contact_by_phone": -0.19094004248042887,
+        "update_contact_relationship_with_relationship": 0.0,
+        "modify_contact_with_message_recency": 0.0,
+        "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled": 0.0,
+        "remove_reminder_with_recency_latest_alt_3_distraction_tools": 0.4166666666666667
+      },
+      "task_cluster_bootstrap_95_ci": [
+        -0.04773501062010722,
+        0.10407870579205158
+      ],
+      "win_tie_loss": {
+        "tie": 42,
+        "greedy_better": 2,
+        "beam_better": 3
+      }
+    },
+    "shared": {
+      "n_pairs": 48,
+      "tasks": 12,
+      "mean_pair_difference": -0.0037260566190137115,
+      "mean_of_task_seed_means": -0.0037260566190137206,
+      "task_means": {
+        "get_wifi": 0.0,
+        "add_contact_with_name_and_phone_number": 0.0,
+        "send_message_with_contact_content_cellular_off": 0.0,
+        "turn_on_cellular_low_battery_mode": 0.0,
+        "turn_on_wifi_low_battery_mode": 0.0,
+        "turn_on_location_low_battery_mode": -0.08333333333333334,
+        "add_reminder_content_and_date_and_time": 0.0,
+        "remove_contact_by_phone": -0.37804601276149796,
+        "update_contact_relationship_with_relationship": 0.0,
+        "modify_contact_with_message_recency": 0.0,
+        "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled": 0.0,
+        "remove_reminder_with_recency_latest_alt_3_distraction_tools": 0.4166666666666667
+      },
+      "task_cluster_bootstrap_95_ci": [
+        -0.0982375598093882,
+        0.09722222222222222
+      ],
+      "win_tie_loss": {
+        "tie": 42,
+        "greedy_better": 4,
+        "beam_better": 2
+      }
+    },
+    "protocol_interaction": {
+      "n_pairs": 47,
+      "tasks": 12,
+      "mean_pair_difference": 0.02292627856332097,
+      "mean_of_task_seed_means": 0.02244864775991845,
+      "task_means": {
+        "get_wifi": 0.0,
+        "add_contact_with_name_and_phone_number": -0.0010555304953810407,
+        "send_message_with_contact_content_cellular_off": 0.0,
+        "turn_on_cellular_low_battery_mode": 0.0,
+        "turn_on_wifi_low_battery_mode": 0.0,
+        "turn_on_location_low_battery_mode": 0.08333333333333334,
+        "add_reminder_content_and_date_and_time": 0.0,
+        "remove_contact_by_phone": 0.1871059702810691,
+        "update_contact_relationship_with_relationship": 0.0,
+        "modify_contact_with_message_recency": 0.0,
+        "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled": 0.0,
+        "remove_reminder_with_recency_latest_alt_3_distraction_tools": 1.3877787807814457e-17
+      },
+      "task_cluster_bootstrap_95_ci": [
+        -0.0001759217492301723,
+        0.06040369785717609
+      ],
+      "win_tie_loss": {
+        "tie": 39,
+        "greedy_better": 3,
+        "beam_better": 5
+      }
+    }
+  },
+  "within_protocol_selected_action_path_difference": {
+    "independent": {
+      "different_paths": 11,
+      "matched_pairs": 47
+    },
+    "shared": {
+      "different_paths": 7,
+      "matched_pairs": 48
+    }
+  },
+  "candidate_generation_independent": {
+    "greedy": {
+      "runs_with_metrics": 48,
+      "candidate_slots_total": 278,
+      "unique_candidate_nodes_total": 158,
+      "duplicate_candidates_total": 120
+    },
+    "beam": {
+      "runs_with_metrics": 48,
+      "candidate_slots_total": 321,
+      "unique_candidate_nodes_total": 183,
+      "duplicate_candidates_total": 138
+    }
+  },
+  "bootstrap": {
+    "unit": "scenario/task family; average available seed-level paired differences within task first",
+    "resamples": 20000,
+    "prng_seed": 20261127,
+    "interval": "percentile 95%; linear interpolation"
+  },
+  "interpretation_boundary": "Independent versus stored shared-pool results compare complete protocols. Base seeds match, but independent workflow and shared-pool generation use different request-seed derivations and differ in candidate sampling; this is not a one-factor causal estimate of sharing alone."
+}

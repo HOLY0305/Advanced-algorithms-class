@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "scenario_id": "send_message_with_contact_content_cellular_off_alt",
+  "seed": 23,
+  "pool_status": "complete",
+  "shared_candidate_pool": true,
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n7ab7927985921a98",
+        "n93db3db26366562d",
+        "n97b8b41d144848cc"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n7ab7927985921a98"
+          ],
+          "retained": [
+            "n7ab7927985921a98"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n7ab7927985921a98"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n7ab7927985921a98"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n7ab7927985921a98"
+          ],
+          "layer_children": [
+            "n93db3db26366562d"
+          ],
+          "retained": [
+            "n93db3db26366562d"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n93db3db26366562d"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n93db3db26366562d"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n93db3db26366562d"
+          ],
+          "layer_children": [
+            "n97b8b41d144848cc"
+          ],
+          "retained": [
+            "n97b8b41d144848cc"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n97b8b41d144848cc"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n97b8b41d144848cc"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n97b8b41d144848cc"
+          ],
+          "layer_children": [
+            "n8aab3b63045aac35"
+          ],
+          "retained": [
+            "n8aab3b63045aac35"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "n8aab3b63045aac35"
+          ]
+        }
+      ],
+      "selected_node_id": "n8aab3b63045aac35",
+      "selected_path_node_ids": [
+        "root",
+        "n7ab7927985921a98",
+        "n93db3db26366562d",
+        "n97b8b41d144848cc",
+        "n8aab3b63045aac35"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 12,
+        "input_tokens": 7700,
+        "output_tokens": 586,
+        "tokens": 8286,
+        "known_tokens": 8286,
+        "unknown_token_requests": 0,
+        "tool_executions": 3,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.7115657458906607,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "send_message_with_contact_content_cellular_off_alt",
+          "branch_id": "b0006",
+          "milestone_mapping": {
+            "0": [
+              21,
+              1.0
+            ],
+            "1": [
+              17,
+              1.0
+            ],
+            "2": [
+              21,
+              0.0
+            ],
+            "3": [
+              22,
+              0.8462629835626428
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.7115657458906607,
+          "minefield_similarity": 0,
+          "similarity": 0.7115657458906607,
+          "turn_count": 7
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "agent_finished",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n7ab7927985921a98",
+        "n93db3db26366562d",
+        "n97b8b41d144848cc"
+      ],
+      "pruned_node_ids": [],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n7ab7927985921a98"
+          ],
+          "retained": [
+            "n7ab7927985921a98"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n7ab7927985921a98"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n7ab7927985921a98"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n7ab7927985921a98"
+          ],
+          "layer_children": [
+            "n93db3db26366562d"
+          ],
+          "retained": [
+            "n93db3db26366562d"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n93db3db26366562d"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n93db3db26366562d"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n93db3db26366562d"
+          ],
+          "layer_children": [
+            "n97b8b41d144848cc"
+          ],
+          "retained": [
+            "n97b8b41d144848cc"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n97b8b41d144848cc"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n97b8b41d144848cc"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n97b8b41d144848cc"
+          ],
+          "layer_children": [
+            "n8aab3b63045aac35"
+          ],
+          "retained": [
+            "n8aab3b63045aac35"
+          ],
+          "pruned": [],
+          "next_frontier": [],
+          "terminal": [
+            "n8aab3b63045aac35"
+          ]
+        }
+      ],
+      "selected_node_id": "n8aab3b63045aac35",
+      "selected_path_node_ids": [
+        "root",
+        "n7ab7927985921a98",
+        "n93db3db26366562d",
+        "n97b8b41d144848cc",
+        "n8aab3b63045aac35"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 12,
+        "input_tokens": 7700,
+        "output_tokens": 586,
+        "tokens": 8286,
+        "known_tokens": 8286,
+        "unknown_token_requests": 0,
+        "tool_executions": 3,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.7115657458906607,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "send_message_with_contact_content_cellular_off_alt",
+          "branch_id": "b0007",
+          "milestone_mapping": {
+            "0": [
+              21,
+              1.0
+            ],
+            "1": [
+              17,
+              1.0
+            ],
+            "2": [
+              21,
+              0.0
+            ],
+            "3": [
+              22,
+              0.8462629835626428
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.7115657458906607,
+          "minefield_similarity": 0,
+          "similarity": 0.7115657458906607,
+          "turn_count": 7
+        }
+      }
+    }
+  },
+  "physical_build_cost": {
+    "completion_requests": 12,
+    "preflight_requests": 12,
+    "known_input_tokens": 7700,
+    "known_output_tokens": 586,
+    "known_tokens": 8286,
+    "unknown_token_requests": 0,
+    "tool_executions": 3,
+    "tool_adapter_attempts": 3,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 6,
+    "evaluations": 2
+  }
+}

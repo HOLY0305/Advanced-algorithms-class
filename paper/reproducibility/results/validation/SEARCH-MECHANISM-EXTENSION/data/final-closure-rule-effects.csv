@@ -1,0 +1,11 @@
+﻿policy,rule,n_trees,n_tasks,mean_rule_score,mean_paired_delta_vs_original,ci95_low_task_bootstrap,ci95_high_task_bootstrap,improved_trees,equal_trees,worsened_trees,random_expected_improved_outcomes,random_expected_equal_outcomes,random_expected_worsened_outcomes,nodes_changed,score_changed_trees,additional_online_model_requests,additional_online_tool_executions,offline_only,bootstrap_seed,bootstrap_replicates
+greedy,Reverse,45,12,0.6494372903633658,0.0,0.0,0.0,0,45,0,,,,0,0,0,0,False,20261127,10000
+greedy,Random_exact_expectation,45,12,0.6494372903633658,0.0,0.0,0.0,0,45,0,,,,,0,0,0,False,20261127,10000
+greedy,Evidence_aware,45,12,0.6494372903633658,0.0,0.0,0.0,0,45,0,,,,0,0,0,0,False,20261127,10000
+greedy,Tie_Oracle,45,12,0.6494372903633658,0.0,0.0,0.0,0,45,0,,,,0,0,0,0,True,20261127,10000
+greedy,Full_Oracle,45,12,0.6494372903633658,0.0,0.0,0.0,0,45,0,,,,0,0,0,0,True,20261127,10000
+beam,Reverse,45,12,0.7013487573995077,0.05588592742975651,0.00011177847054379593,0.12245694867396796,6,39,0,,,,9,6,0,0,False,20261127,10000
+beam,Random_exact_expectation,45,12,0.6734057936846295,0.02794296371487825,5.5889235271897965e-05,0.06122847433698397,6,39,0,3.0,42.0,0.0,,6,0,0,False,20261127,10000
+beam,Evidence_aware,45,12,0.6790669199929955,0.033604090023244264,0.0,0.09451150319037449,2,43,0,,,,3,2,0,0,False,20261127,10000
+beam,Tie_Oracle,45,12,0.7013487573995077,0.05588592742975651,0.00011177847054379593,0.12245694867396796,6,39,0,,,,6,6,0,0,True,20261127,10000
+beam,Full_Oracle,45,12,0.7013487573995077,0.05588592742975651,0.00011177847054379593,0.12245694867396796,6,39,0,,,,7,6,0,0,True,20261127,10000

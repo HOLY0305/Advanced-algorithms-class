@@ -1,0 +1,81 @@
+{
+  "candidate_endpoint_rows": 65,
+  "scored_unique_endpoint_nodes": 62,
+  "unscored_endpoint_nodes": 3,
+  "scored_by_source": {
+    "original_pool_selected_node_only": {
+      "scored_nodes": 15,
+      "high_h_nodes": 14,
+      "high_h_score_eq_1_count": 6,
+      "high_h_score_eq_1_rate": 0.42857142857142855,
+      "high_h_score_lt_0_5_count": 0,
+      "high_h_score_lt_0_5_rate": 0.0,
+      "high_h_score_mean": 0.8839239354117449,
+      "high_h_spearman_average_ranks": null
+    },
+    "exact_replay_official_evaluator": {
+      "scored_nodes": 43,
+      "high_h_nodes": 27,
+      "high_h_score_eq_1_count": 0,
+      "high_h_score_eq_1_rate": 0.0,
+      "high_h_score_lt_0_5_count": 1,
+      "high_h_score_lt_0_5_rate": 0.037037037037037035,
+      "high_h_score_mean": 0.7785875027057888,
+      "high_h_spearman_average_ranks": null
+    },
+    "semantic_replay_runtime_address_normalized_official_evaluator": {
+      "scored_nodes": 4,
+      "high_h_nodes": 4,
+      "high_h_score_eq_1_count": 0,
+      "high_h_score_eq_1_rate": 0.0,
+      "high_h_score_lt_0_5_count": 4,
+      "high_h_score_lt_0_5_rate": 1.0,
+      "high_h_score_mean": 0.20612749122057367,
+      "high_h_spearman_average_ranks": 0.9486832980505138
+    }
+  },
+  "scored_by_candidate_kind": {
+    "finish_response": {
+      "scored_nodes": 49,
+      "high_h_nodes": 41,
+      "high_h_score_eq_1_count": 6,
+      "high_h_score_eq_1_rate": 0.14634146341463414,
+      "high_h_score_lt_0_5_count": 5,
+      "high_h_score_lt_0_5_rate": 0.12195121951219512,
+      "high_h_score_mean": 0.7696253894399109,
+      "high_h_spearman_average_ranks": 0.3749469106900903
+    },
+    "depth_cutoff_state": {
+      "scored_nodes": 13,
+      "high_h_nodes": 4,
+      "high_h_score_eq_1_count": 0,
+      "high_h_score_eq_1_rate": 0.0,
+      "high_h_score_lt_0_5_count": 0,
+      "high_h_score_lt_0_5_rate": 0.0,
+      "high_h_score_mean": 0.6666666666666666,
+      "high_h_spearman_average_ranks": null
+    }
+  },
+  "all_scored": {
+    "scored_nodes": 62,
+    "high_h_nodes": 45,
+    "high_h_score_eq_1_count": 6,
+    "high_h_score_eq_1_rate": 0.13333333333333333,
+    "high_h_score_lt_0_5_count": 5,
+    "high_h_score_lt_0_5_rate": 0.1111111111111111,
+    "high_h_score_mean": 0.7604735029711784,
+    "high_h_spearman_average_ranks": 0.35841125701536136
+  },
+  "high_h_subset": {
+    "definition": "h >= 0.8",
+    "n": 45,
+    "official_similarity_eq_1_count": 6,
+    "official_similarity_eq_1_rate": 0.13333333333333333,
+    "official_similarity_lt_0_5_count": 5,
+    "official_similarity_lt_0_5_rate": 0.1111111111111111,
+    "official_similarity_mean": 0.7604735029711784,
+    "spearman_average_ranks": 0.35841125701536136,
+    "rank_tie_note": "Spearman is Pearson correlation of average ranks; tied h and official scores receive average ranks."
+  },
+  "provenance_note": "A node score comes from exact/normalized replay official evaluation or its original recorded score when that node was selected. The 62 scored rows are unique terminal endpoints across 45 complete trees, not independent task samples; 3 endpoints remain unscored because exact replay did not match."
+}

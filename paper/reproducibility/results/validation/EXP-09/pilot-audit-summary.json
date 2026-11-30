@@ -1,0 +1,44 @@
+[
+  {
+    "pool_id": "get_wifi__seed17",
+    "scenario_id": "get_wifi",
+    "seed": 17,
+    "model_ids": [
+      "route-a1-qwen3-vl-8b"
+    ],
+    "candidate_slots": 4,
+    "accepted_unique_actions": 2,
+    "deduplicated_candidates": 2,
+    "duplicate_rate": 0.5,
+    "shared_candidate_responses": 4,
+    "shared_scored_nodes": 2,
+    "beam_multi_parent_layers": 0,
+    "greedy_similarity": 0.8815714096235379,
+    "beam_similarity": 0.8815714096235379,
+    "selected_paths_equal": true,
+    "replay_twice_equal": true,
+    "replay_model_calls": 0,
+    "replay_tool_calls": 0
+  },
+  {
+    "pool_id": "turn_on_cellular_low_battery_mode__seed23",
+    "scenario_id": "turn_on_cellular_low_battery_mode",
+    "seed": 23,
+    "model_ids": [
+      "route-a1-qwen3-vl-8b"
+    ],
+    "candidate_slots": 6,
+    "accepted_unique_actions": 3,
+    "deduplicated_candidates": 3,
+    "duplicate_rate": 0.5,
+    "shared_candidate_responses": 6,
+    "shared_scored_nodes": 3,
+    "beam_multi_parent_layers": 0,
+    "greedy_similarity": 0.6578906288788461,
+    "beam_similarity": 0.6578906288788461,
+    "selected_paths_equal": true,
+    "replay_twice_equal": true,
+    "replay_model_calls": 0,
+    "replay_tool_calls": 0
+  }
+]

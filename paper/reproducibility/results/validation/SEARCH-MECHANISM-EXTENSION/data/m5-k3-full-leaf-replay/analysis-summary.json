@@ -1,0 +1,245 @@
+{
+  "source": "frozen k=2/k=3 shared trees; official endpoint scores from M2 and offline k=3 endpoint replay; no model inference",
+  "k3_scorer_summary": {
+    "source": "frozen M5 k=3 pools; replay of recorded tool actions only; official ToolSandbox evaluator; no model calls or new actions",
+    "pools": 48,
+    "targets": 75,
+    "all_target_scores_complete": 44,
+    "fully_scored_greedy_final_sets": 48,
+    "fully_scored_beam_final_sets": 44,
+    "exact_replay_count": 50,
+    "semantic_replay_count": 54,
+    "mismatch_kinds": {
+      "observation": 21
+    },
+    "output_files": [
+      "candidate-evaluations.jsonl",
+      "pool-summary.json",
+      "summary.json"
+    ]
+  },
+  "k3_offline_diagnostic_cost": {
+    "endpoint_target_records": 75,
+    "recorded_original_tool_actions_replayed_across_targets": 134,
+    "new_agent_model_calls": 0,
+    "official_evaluator_calls": 54
+  },
+  "k3_complete_endpoint_trees": {
+    "n_trees": 44,
+    "n_tasks": 12,
+    "mean_greedy_actual": 0.6597736792795602,
+    "mean_beam_actual": 0.688192821514306,
+    "mean_actual_beam_minus_greedy": 0.02841914223474592,
+    "mean_greedy_policy_oracle": 0.6597736792795602,
+    "mean_beam_policy_oracle": 0.7204407099604628,
+    "mean_pool_oracle": 0.7204407099604628,
+    "mean_greedy_access_gap": 0.06066703068090268,
+    "mean_beam_access_gap": 0.0,
+    "mean_greedy_selection_regret": 0.0,
+    "mean_beam_selection_regret": 0.03224788844615676,
+    "mean_greedy_ranking_regret": 0.0,
+    "mean_beam_ranking_regret": 0.0,
+    "mean_greedy_tie_regret": 0.0,
+    "mean_beam_tie_regret": 0.03224788844615676,
+    "mean_greedy_total_regret": 0.06066703068090268,
+    "mean_beam_total_regret": 0.03224788844615676,
+    "mean_oracle_beam_minus_greedy": 0.06066703068090268,
+    "actual_beam_minus_greedy_task_bootstrap_95ci": [
+      -0.03817601701407693,
+      0.1562684274303675
+    ],
+    "actual_beam_minus_greedy_bootstrap_tasks": 12,
+    "oracle_beam_minus_greedy_task_bootstrap_95ci": [
+      0.00011177847054379593,
+      0.173667000346383
+    ],
+    "oracle_beam_minus_greedy_bootstrap_tasks": 12,
+    "beam_selection_regret_task_bootstrap_95ci": [
+      0.0,
+      0.0746251366322265
+    ],
+    "beam_selection_regret_bootstrap_tasks": 12,
+    "beam_tie_regret_task_bootstrap_95ci": [
+      0.0,
+      0.0746251366322265
+    ],
+    "beam_tie_regret_bootstrap_tasks": 12,
+    "beam_positive_selection_regret_trees": 4,
+    "beam_positive_ranking_regret_trees": 0,
+    "beam_positive_tie_regret_trees": 4,
+    "beam_policy_oracle_better_than_greedy_trees": 5,
+    "beam_policy_oracle_equal_greedy_trees": 39
+  },
+  "k3_incomplete_endpoint_trees": [
+    {
+      "pool_id": "modify_contact_with_message_recency__seed47",
+      "scenario_id": "modify_contact_with_message_recency",
+      "seed": 47,
+      "target_count": 3,
+      "scored_target_count": 2,
+      "mismatch_kinds": {
+        "observation": 3
+      },
+      "greedy_missing_final_node_scores": [],
+      "beam_missing_final_node_scores": [
+        "nfbfdcdc1a2a391eb"
+      ]
+    },
+    {
+      "pool_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled__seed23",
+      "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "seed": 23,
+      "target_count": 2,
+      "scored_target_count": 1,
+      "mismatch_kinds": {
+        "observation": 2
+      },
+      "greedy_missing_final_node_scores": [],
+      "beam_missing_final_node_scores": [
+        "n2425f06f4421fcee"
+      ]
+    },
+    {
+      "pool_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled__seed31",
+      "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "seed": 31,
+      "target_count": 2,
+      "scored_target_count": 1,
+      "mismatch_kinds": {
+        "observation": 2
+      },
+      "greedy_missing_final_node_scores": [],
+      "beam_missing_final_node_scores": [
+        "n07761788a29c8ea0"
+      ]
+    },
+    {
+      "pool_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled__seed47",
+      "scenario_id": "search_message_with_recency_oldest_3_distraction_tools_tool_name_scrambled",
+      "seed": 47,
+      "target_count": 2,
+      "scored_target_count": 1,
+      "mismatch_kinds": {
+        "observation": 2
+      },
+      "greedy_missing_final_node_scores": [],
+      "beam_missing_final_node_scores": [
+        "nfff2bd5b8fb1ab6b"
+      ]
+    }
+  ],
+  "k2_k3_common_complete_comparison": {
+    "n_trees": 43,
+    "n_tasks": 11,
+    "greedy_actual": {
+      "mean_k3_minus_k2": 0.018729391208120567,
+      "ci95_task_bootstrap": [
+        -0.0017499587767512198,
+        0.055940303874295064
+      ],
+      "bootstrap_tasks": 11
+    },
+    "beam_actual": {
+      "mean_k3_minus_k2": 0.04421682475947279,
+      "ci95_task_bootstrap": [
+        -0.0009263643242309327,
+        0.11989745945390419
+      ],
+      "bootstrap_tasks": 11
+    },
+    "pool_oracle": {
+      "mean_k3_minus_k2": 0.018729391208120567,
+      "ci95_task_bootstrap": [
+        -0.0017499587767512198,
+        0.055940303874295064
+      ],
+      "bootstrap_tasks": 11
+    },
+    "beam_policy_oracle": {
+      "mean_k3_minus_k2": 0.018729391208120567,
+      "ci95_task_bootstrap": [
+        -0.0017499587767512198,
+        0.055940303874295064
+      ],
+      "bootstrap_tasks": 11
+    },
+    "greedy_policy_oracle": {
+      "mean_k3_minus_k2": 0.018729391208120567,
+      "ci95_task_bootstrap": [
+        -0.0017499587767512198,
+        0.055940303874295064
+      ],
+      "bootstrap_tasks": 11
+    },
+    "beam_selection_regret": {
+      "mean_k3_minus_k2": -0.02548743355135222,
+      "ci95_task_bootstrap": [
+        -0.06714876351797962,
+        0.0
+      ],
+      "bootstrap_tasks": 11
+    },
+    "actual_width_effect": {
+      "mean_k3_minus_k2": 0.02548743355135222,
+      "ci95_task_bootstrap": [
+        0.0,
+        0.06714876351797962
+      ],
+      "bootstrap_tasks": 11
+    },
+    "oracle_width_effect": {
+      "mean_k3_minus_k2": 0.0,
+      "ci95_task_bootstrap": [
+        0.0,
+        0.0
+      ],
+      "bootstrap_tasks": 11
+    }
+  },
+  "k2_k3_common_complete_pairs": {
+    "n_trees": 43,
+    "n_tasks": 11,
+    "mean_greedy_actual": 0.667365315231798,
+    "mean_beam_actual": 0.6886934297665768,
+    "mean_actual_beam_minus_greedy": 0.021328114534778772,
+    "mean_greedy_policy_oracle": 0.667365315231798,
+    "mean_beam_policy_oracle": 0.7216912691068302,
+    "mean_pool_oracle": 0.7216912691068302,
+    "mean_greedy_access_gap": 0.054325953875032196,
+    "mean_beam_access_gap": 0.0,
+    "mean_greedy_selection_regret": 0.0,
+    "mean_beam_selection_regret": 0.032997839340253424,
+    "mean_greedy_ranking_regret": 0.0,
+    "mean_beam_ranking_regret": 0.0,
+    "mean_greedy_tie_regret": 0.0,
+    "mean_beam_tie_regret": 0.032997839340253424,
+    "mean_greedy_total_regret": 0.054325953875032196,
+    "mean_beam_total_regret": 0.032997839340253424,
+    "mean_oracle_beam_minus_greedy": 0.054325953875032196,
+    "actual_beam_minus_greedy_task_bootstrap_95ci": [
+      -0.056798079166871795,
+      0.12878787878787878
+    ],
+    "actual_beam_minus_greedy_bootstrap_tasks": 11,
+    "oracle_beam_minus_greedy_task_bootstrap_95ci": [
+      0.0,
+      0.1440613340890781
+    ],
+    "oracle_beam_minus_greedy_bootstrap_tasks": 11,
+    "beam_selection_regret_task_bootstrap_95ci": [
+      0.0,
+      0.0795863219689866
+    ],
+    "beam_selection_regret_bootstrap_tasks": 11,
+    "beam_tie_regret_task_bootstrap_95ci": [
+      0.0,
+      0.0795863219689866
+    ],
+    "beam_tie_regret_bootstrap_tasks": 11,
+    "beam_positive_selection_regret_trees": 4,
+    "beam_positive_ranking_regret_trees": 0,
+    "beam_positive_tie_regret_trees": 4,
+    "beam_policy_oracle_better_than_greedy_trees": 4,
+    "beam_policy_oracle_equal_greedy_trees": 39
+  }
+}

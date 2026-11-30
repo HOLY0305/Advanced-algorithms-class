@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "scenario_id": "modify_reminder_with_recency_latest_alt",
+  "seed": 17,
+  "pool_status": "complete",
+  "shared_candidate_pool": true,
+  "policies": {
+    "greedy": {
+      "policy": "greedy",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 1,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n040efac4991e77ed",
+        "n6e517e7a203a5cdd",
+        "n0ad61412151c0181"
+      ],
+      "pruned_node_ids": [
+        "n7dc38190b4f00d6c",
+        "n1e910765105e328f"
+      ],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n040efac4991e77ed"
+          ],
+          "retained": [
+            "n040efac4991e77ed"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n040efac4991e77ed"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n040efac4991e77ed"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n040efac4991e77ed"
+          ],
+          "layer_children": [
+            "n6e517e7a203a5cdd",
+            "n7dc38190b4f00d6c"
+          ],
+          "retained": [
+            "n6e517e7a203a5cdd"
+          ],
+          "pruned": [
+            "n7dc38190b4f00d6c"
+          ],
+          "next_frontier": [
+            "n6e517e7a203a5cdd"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n6e517e7a203a5cdd"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n6e517e7a203a5cdd"
+          ],
+          "layer_children": [
+            "n0ad61412151c0181"
+          ],
+          "retained": [
+            "n0ad61412151c0181"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n0ad61412151c0181"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n0ad61412151c0181"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n0ad61412151c0181"
+          ],
+          "layer_children": [
+            "naf8b24e40aa2f2b5",
+            "n1e910765105e328f"
+          ],
+          "retained": [
+            "naf8b24e40aa2f2b5"
+          ],
+          "pruned": [
+            "n1e910765105e328f"
+          ],
+          "next_frontier": [],
+          "terminal": [
+            "naf8b24e40aa2f2b5"
+          ]
+        }
+      ],
+      "selected_node_id": "naf8b24e40aa2f2b5",
+      "selected_path_node_ids": [
+        "root",
+        "n040efac4991e77ed",
+        "n6e517e7a203a5cdd",
+        "n0ad61412151c0181",
+        "naf8b24e40aa2f2b5"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 14,
+        "input_tokens": 13135,
+        "output_tokens": 1100,
+        "tokens": 14235,
+        "known_tokens": 14235,
+        "unknown_token_requests": 0,
+        "tool_executions": 6,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.6666666666666666,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "modify_reminder_with_recency_latest_alt",
+          "branch_id": "b0011",
+          "milestone_mapping": {
+            "0": [
+              21,
+              1.0
+            ],
+            "1": [
+              17,
+              1.0
+            ],
+            "2": [
+              21,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.6666666666666666,
+          "minefield_similarity": 0,
+          "similarity": 0.6666666666666666,
+          "turn_count": 8
+        }
+      }
+    },
+    "beam": {
+      "policy": "beam",
+      "algorithm": "tot_bfs_width_limited",
+      "width": 2,
+      "execution_status": "completed",
+      "termination_reason": "max_depth",
+      "stop_depth": null,
+      "error": null,
+      "expanded_node_ids": [
+        "root",
+        "n040efac4991e77ed",
+        "n6e517e7a203a5cdd",
+        "n7dc38190b4f00d6c",
+        "n0ad61412151c0181",
+        "nb7fb284f9a5963d4"
+      ],
+      "pruned_node_ids": [
+        "n5c8c7f0c1d7d9996",
+        "ne874d4a8564bc820"
+      ],
+      "frontier_history": [
+        {
+          "depth": 0,
+          "event": "expand_parent",
+          "node_id": "root"
+        },
+        {
+          "depth": 0,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "root"
+          ],
+          "layer_children": [
+            "n040efac4991e77ed"
+          ],
+          "retained": [
+            "n040efac4991e77ed"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n040efac4991e77ed"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 1,
+          "event": "expand_parent",
+          "node_id": "n040efac4991e77ed"
+        },
+        {
+          "depth": 1,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n040efac4991e77ed"
+          ],
+          "layer_children": [
+            "n6e517e7a203a5cdd",
+            "n7dc38190b4f00d6c"
+          ],
+          "retained": [
+            "n6e517e7a203a5cdd",
+            "n7dc38190b4f00d6c"
+          ],
+          "pruned": [],
+          "next_frontier": [
+            "n6e517e7a203a5cdd",
+            "n7dc38190b4f00d6c"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n6e517e7a203a5cdd"
+        },
+        {
+          "depth": 2,
+          "event": "expand_parent",
+          "node_id": "n7dc38190b4f00d6c"
+        },
+        {
+          "depth": 2,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n6e517e7a203a5cdd",
+            "n7dc38190b4f00d6c"
+          ],
+          "layer_children": [
+            "n0ad61412151c0181",
+            "n5c8c7f0c1d7d9996",
+            "nb7fb284f9a5963d4"
+          ],
+          "retained": [
+            "n0ad61412151c0181",
+            "nb7fb284f9a5963d4"
+          ],
+          "pruned": [
+            "n5c8c7f0c1d7d9996"
+          ],
+          "next_frontier": [
+            "n0ad61412151c0181",
+            "nb7fb284f9a5963d4"
+          ],
+          "terminal": []
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "n0ad61412151c0181"
+        },
+        {
+          "depth": 3,
+          "event": "expand_parent",
+          "node_id": "nb7fb284f9a5963d4"
+        },
+        {
+          "depth": 3,
+          "event": "select_top_b",
+          "expanded_parents": [
+            "n0ad61412151c0181",
+            "nb7fb284f9a5963d4"
+          ],
+          "layer_children": [
+            "naf8b24e40aa2f2b5",
+            "n1e910765105e328f",
+            "ne874d4a8564bc820"
+          ],
+          "retained": [
+            "naf8b24e40aa2f2b5",
+            "n1e910765105e328f"
+          ],
+          "pruned": [
+            "ne874d4a8564bc820"
+          ],
+          "next_frontier": [],
+          "terminal": [
+            "naf8b24e40aa2f2b5",
+            "n1e910765105e328f"
+          ]
+        }
+      ],
+      "selected_node_id": "naf8b24e40aa2f2b5",
+      "selected_path_node_ids": [
+        "root",
+        "n040efac4991e77ed",
+        "n6e517e7a203a5cdd",
+        "n0ad61412151c0181",
+        "naf8b24e40aa2f2b5"
+      ],
+      "logical_policy_cost": {
+        "llm_requests": 21,
+        "input_tokens": 19405,
+        "output_tokens": 1502,
+        "tokens": 20907,
+        "known_tokens": 20907,
+        "unknown_token_requests": 0,
+        "tool_executions": 8,
+        "budget": {
+          "max_total_tokens": 64000,
+          "max_llm_requests": 48,
+          "max_tool_executions": 32
+        }
+      },
+      "official_evaluation": {
+        "evaluator": "toolsandbox.official",
+        "official_score": 0.6666666666666666,
+        "success": null,
+        "raw_result": {
+          "evaluator": "scenario.evaluation.evaluate",
+          "upstream_commit": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "scenario_id": "modify_reminder_with_recency_latest_alt",
+          "branch_id": "b0012",
+          "milestone_mapping": {
+            "0": [
+              21,
+              1.0
+            ],
+            "1": [
+              17,
+              1.0
+            ],
+            "2": [
+              21,
+              0.0
+            ]
+          },
+          "minefield_mapping": {},
+          "milestone_similarity": 0.6666666666666666,
+          "minefield_similarity": 0,
+          "similarity": 0.6666666666666666,
+          "turn_count": 8
+        }
+      }
+    }
+  },
+  "physical_build_cost": {
+    "completion_requests": 21,
+    "preflight_requests": 21,
+    "known_input_tokens": 19405,
+    "known_output_tokens": 1502,
+    "known_tokens": 20907,
+    "unknown_token_requests": 0,
+    "tool_executions": 8,
+    "tool_adapter_attempts": 8,
+    "unknown_tool_execution_attempts": 0,
+    "environment_forks": 11,
+    "evaluations": 2
+  }
+}
