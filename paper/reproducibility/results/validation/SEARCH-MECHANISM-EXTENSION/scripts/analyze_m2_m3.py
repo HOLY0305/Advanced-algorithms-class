@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-PROJECT = Path(r"F:\CLASS\高级算法")
+PROJECT = Path(__file__).resolve().parents[4]
 OUT = PROJECT / "results" / "validation" / "SEARCH-MECHANISM-EXTENSION"
 M2_DIR = OUT / "data" / "m2-full-leaf-evaluation-semantic"
 POOL_ROOT = PROJECT / "results" / "validation" / "EXP-09" / "pools"
@@ -20,7 +20,8 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream))
 
 
-def bootstrap_task_ci(rows: list[dict[str, Any]], value_fn, seed: int = 20261127, reps: int = 10000) -> tuple[float, float, int]:
+def bootstrap_task_ci(rows: list[dict[str, Any]], value_fn, seed: int = 20261127, reps: int = 10000, *, tree_weighted: bool = False) -> tuple[float, float, int]:
+    """Percentile interval for paired values with tasks resampled as clusters."""
     grouped: dict[str, list[float]] = defaultdict(list)
     for row in rows:
         value = value_fn(row)
@@ -31,12 +32,21 @@ def bootstrap_task_ci(rows: list[dict[str, Any]], value_fn, seed: int = 20261127
     if not task_ids:
         return (float("nan"), float("nan"), 0)
     rng = random.Random(seed)
-    samples = sorted(statistics.mean(task_means[rng.choice(task_ids)] for _ in task_ids) for _ in range(reps))
+    if tree_weighted:
+        clusters = {task: (sum(values), len(values)) for task, values in grouped.items()}
+        samples = []
+        for _ in range(reps):
+            drawn = [clusters[rng.choice(task_ids)] for _ in task_ids]
+            samples.append(sum(total for total, _ in drawn) / sum(count for _, count in drawn))
+        samples.sort()
+    else:
+        samples = sorted(statistics.mean(task_means[rng.choice(task_ids)] for _ in task_ids) for _ in range(reps))
+    # Keep the existing zero-based percentile order statistics.
     return samples[int(reps * .025)], samples[int(reps * .975)], len(task_ids)
 
 
 def percentile_text(ci: tuple[float, float, int]) -> str:
-    return f"[{ci[0]:+.4f}, {ci[1]:+.4f}]（{ci[2]}个任务，10,000次任务级bootstrap）"
+    return f"[{ci[0]:+.4f}, {ci[1]:+.4f}]（{ci[2]}个任务，10,000次任务簇bootstrap，树等权）"
 
 
 def tool_error_count(nodes: dict[str, dict[str, Any]], node_id: str) -> int:
@@ -180,9 +190,9 @@ def main() -> int:
         }
     actual_wtl = {"beam_better": sum(d > 1e-12 for d in actual_diffs), "tie": sum(abs(d) <= 1e-12 for d in actual_diffs), "greedy_better": sum(d < -1e-12 for d in actual_diffs)}
     oracle_wtl = {"beam_better": sum(d > 1e-12 for d in oracle_diffs), "tie": sum(abs(d) <= 1e-12 for d in oracle_diffs), "greedy_better": sum(d < -1e-12 for d in oracle_diffs)}
-    actual_ci = bootstrap_task_ci(paired, lambda row: row["beam"]["actual"] - row["greedy"]["actual"])
-    oracle_ci = bootstrap_task_ci(paired, lambda row: float(row["beam"]["oracle"]) - float(row["greedy"]["oracle"]))
-    selection_ci = bootstrap_task_ci(paired, lambda row: float(row["beam"]["selection_regret"] or 0.0))
+    actual_ci = bootstrap_task_ci(paired, lambda row: row["beam"]["actual"] - row["greedy"]["actual"], tree_weighted=True)
+    oracle_ci = bootstrap_task_ci(paired, lambda row: float(row["beam"]["oracle"]) - float(row["greedy"]["oracle"]), tree_weighted=True)
+    selection_ci = bootstrap_task_ci(paired, lambda row: float(row["beam"]["selection_regret"] or 0.0), tree_weighted=True)
     m2 = {
         "verified_protocol": "ToolSandbox c8571d7854316d2e1c5f288e59fe1e34e53f6dd1; exact replay or replay differing only in nondeterministic Polars object memory addresses; no model calls",
         "pools": len(pool_rows), "complete_pools": len(paired), "incomplete_pools": [row["pool_id"] for row in pool_results if not row["target_complete"]],
@@ -217,7 +227,7 @@ def main() -> int:
         paired_rules = [members for members in by_pool.values() if set(members) == {"greedy", "beam"}]
         diffs = [members["beam"]["score"] - members["greedy"]["score"] for members in paired_rules]
         ci_rows = [{"scenario_id": members["greedy"]["scenario_id"], "delta": members["beam"]["score"] - members["greedy"]["score"]} for members in paired_rules]
-        ci = bootstrap_task_ci(ci_rows, lambda row: row["delta"])
+        ci = bootstrap_task_ci(ci_rows, lambda row: row["delta"], tree_weighted=True)
         if rule == "Random_exact_expectation":
             expected_wtl = {"beam_better": 0.0, "tie": 0.0, "greedy_better": 0.0}
             for members in paired_rules:
@@ -279,7 +289,7 @@ def main() -> int:
 | 正估值排序损失树数 | {policy_means['greedy']['positive_ranking_regret']} / 45 | {policy_means['beam']['positive_ranking_regret']} / 45 |
 | 正并列损失树数 | {policy_means['greedy']['positive_tie_regret']} / 45 | {policy_means['beam']['positive_tie_regret']} / 45 |
 
-45棵配对树中，实际Beam−Greedy为{statistics.mean(actual_diffs):+.4f}，95%任务级bootstrap区间{percentile_text(actual_ci)}，胜/同/负为{actual_wtl['beam_better']}/{actual_wtl['tie']}/{actual_wtl['greedy_better']}。45棵已评分共享树中的有限树Oracle差为{statistics.mean(oracle_diffs):+.4f}，区间{percentile_text(oracle_ci)}，Beam策略集合更优/同分/Greedy更优为{oracle_wtl['beam_better']}/{oracle_wtl['tie']}/{oracle_wtl['greedy_better']}。共享池Oracle均值为{statistics.mean(float(row['pool_oracle']) for row in paired):.4f}。
+45棵配对树中，实际Beam−Greedy为{statistics.mean(actual_diffs):+.4f}，95%树等权任务簇bootstrap区间{percentile_text(actual_ci)}，胜/同/负为{actual_wtl['beam_better']}/{actual_wtl['tie']}/{actual_wtl['greedy_better']}。45棵已评分共享树中的有限树Oracle差为{statistics.mean(oracle_diffs):+.4f}，区间{percentile_text(oracle_ci)}，Beam策略集合更优/同分/Greedy更优为{oracle_wtl['beam_better']}/{oracle_wtl['tie']}/{oracle_wtl['greedy_better']}。共享池Oracle均值为{statistics.mean(float(row['pool_oracle']) for row in paired):.4f}。
 
 在45棵完整树中，Beam的终选集合在4棵含有比Greedy更高的官方分数，41棵集合Oracle同分，没有Greedy集合Oracle更优的树。Beam实际评分低于其自身集合Oracle的有6棵，平均损失{policy_means['beam']['selection_regret']:.4f}；6棵均由最高h候选间的并列选择造成，当前样本没有观察到正的最高h集合内部排序损失。Greedy的策略内Oracle与实际选择在45棵中一致。45棵有限树的结果提示：本批Beam已经包含Greedy没有保留的更高评分终止候选，但原有稳定创建顺序在少数高h并列中没有选中它们。它不证明采用其他并列规则后部署效果会普遍提高。
 
@@ -299,7 +309,7 @@ def main() -> int:
         "",
         "Evidence-aware规则预先采用统一可见信号：仅在最高h并列时，优先选择祖先轨迹中 `tool_call_exception` 非空次数较少的节点；仍并列时用原稳定创建顺序。它不使用官方评分、隐藏状态或任务ID。Random按最高h集合中官方分数的算术均值给出精确期望，无需抽样。Tie-Oracle和Full-Oracle是离线诊断，不是可部署策略。所有规则均不增加模型请求或工具执行；47次新增官方候选评分单列为离线评价开销。",
         "",
-        "| 终选规则 | n | Greedy均值 | Beam均值 | Beam−Greedy | Beam胜/同/负 | Greedy分数改变 | Beam分数改变 | Greedy节点改变 | Beam节点改变 | 任务级bootstrap区间 |",
+        "| 终选规则 | n | Greedy均值 | Beam均值 | Beam−Greedy | Beam胜/同/负 | Greedy分数改变 | Beam分数改变 | Greedy节点改变 | Beam节点改变 | 树等权任务簇bootstrap区间 |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for rule, row in rule_summary.items():

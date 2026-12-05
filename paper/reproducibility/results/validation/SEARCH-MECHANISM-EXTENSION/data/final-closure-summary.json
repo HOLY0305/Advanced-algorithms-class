@@ -122,8 +122,8 @@
       "n_tasks": 12,
       "mean_rule_score": 0.7013487573995077,
       "mean_paired_delta_vs_original": 0.05588592742975651,
-      "ci95_low_task_bootstrap": 0.00011177847054379593,
-      "ci95_high_task_bootstrap": 0.12245694867396796,
+      "ci95_low_task_bootstrap": 0.00012477596711865592,
+      "ci95_high_task_bootstrap": 0.13050151488365244,
       "improved_trees": 6,
       "equal_trees": 39,
       "worsened_trees": 0,
@@ -145,8 +145,8 @@
       "n_tasks": 12,
       "mean_rule_score": 0.6734057936846295,
       "mean_paired_delta_vs_original": 0.02794296371487825,
-      "ci95_low_task_bootstrap": 5.5889235271897965e-05,
-      "ci95_high_task_bootstrap": 0.06122847433698397,
+      "ci95_low_task_bootstrap": 6.238798355932796e-05,
+      "ci95_high_task_bootstrap": 0.06525075744182621,
       "improved_trees": 6,
       "equal_trees": 39,
       "worsened_trees": 0,
@@ -169,7 +169,7 @@
       "mean_rule_score": 0.6790669199929955,
       "mean_paired_delta_vs_original": 0.033604090023244264,
       "ci95_low_task_bootstrap": 0.0,
-      "ci95_high_task_bootstrap": 0.09451150319037449,
+      "ci95_high_task_bootstrap": 0.10310345802586308,
       "improved_trees": 2,
       "equal_trees": 43,
       "worsened_trees": 0,
@@ -191,8 +191,8 @@
       "n_tasks": 12,
       "mean_rule_score": 0.7013487573995077,
       "mean_paired_delta_vs_original": 0.05588592742975651,
-      "ci95_low_task_bootstrap": 0.00011177847054379593,
-      "ci95_high_task_bootstrap": 0.12245694867396796,
+      "ci95_low_task_bootstrap": 0.00012477596711865592,
+      "ci95_high_task_bootstrap": 0.13050151488365244,
       "improved_trees": 6,
       "equal_trees": 39,
       "worsened_trees": 0,
@@ -214,8 +214,8 @@
       "n_tasks": 12,
       "mean_rule_score": 0.7013487573995077,
       "mean_paired_delta_vs_original": 0.05588592742975651,
-      "ci95_low_task_bootstrap": 0.00011177847054379593,
-      "ci95_high_task_bootstrap": 0.12245694867396796,
+      "ci95_low_task_bootstrap": 0.00012477596711865592,
+      "ci95_high_task_bootstrap": 0.13050151488365244,
       "improved_trees": 6,
       "equal_trees": 39,
       "worsened_trees": 0,
@@ -313,8 +313,8 @@
         "greedy_better": 4
       },
       "paired_complete_actual_task_bootstrap_ci": {
-        "low": -0.09823755980938821,
-        "high": 0.09722222222222222,
+        "low": -0.10361458481853848,
+        "high": 0.10044061004765296,
         "tasks": 12,
         "resamples": 10000
       },
@@ -328,7 +328,7 @@
       },
       "paired_complete_oracle_task_bootstrap_ci": {
         "low": 0.0,
-        "high": 0.13205622291498825,
+        "high": 0.14292101626888215,
         "tasks": 12,
         "resamples": 10000
       },
@@ -360,8 +360,8 @@
         }
       },
       "beam_selection_regret_task_bootstrap_ci": {
-        "low": 0.00011177847054379593,
-        "high": 0.12245694867396796,
+        "low": 0.00012477596711865592,
+        "high": 0.13050151488365244,
         "tasks": 12,
         "resamples": 10000
       },
@@ -386,8 +386,8 @@
           "greedy_better": 4
         },
         "task_bootstrap_ci": {
-          "low": -0.09823755980938821,
-          "high": 0.09722222222222222,
+          "low": -0.10361458481853848,
+          "high": 0.10044061004765296,
           "tasks": 12,
           "resamples": 10000
         },
@@ -408,7 +408,7 @@
         },
         "task_bootstrap_ci": {
           "low": 0.0,
-          "high": 0.13205622291498825,
+          "high": 0.14292101626888215,
           "tasks": 12,
           "resamples": 10000
         },
@@ -428,8 +428,8 @@
           "greedy_better": 2.0
         },
         "task_bootstrap_ci": {
-          "low": -0.047227806977551294,
-          "high": 0.11461127795096927,
+          "low": -0.0482611931184891,
+          "high": 0.11959437699231577,
           "tasks": 12,
           "resamples": 10000
         },
@@ -449,8 +449,8 @@
           "greedy_better": 2
         },
         "task_bootstrap_ci": {
-          "low": -0.020833333333333336,
-          "high": 0.10416666666666667,
+          "low": -0.021739130434782608,
+          "high": 0.1111111111111111,
           "tasks": 12,
           "resamples": 10000
         },
@@ -471,7 +471,7 @@
         },
         "task_bootstrap_ci": {
           "low": 0.0,
-          "high": 0.13205622291498825,
+          "high": 0.14292101626888215,
           "tasks": 12,
           "resamples": 10000
         },
@@ -492,7 +492,7 @@
         },
         "task_bootstrap_ci": {
           "low": 0.0,
-          "high": 0.13205622291498825,
+          "high": 0.14292101626888215,
           "tasks": 12,
           "resamples": 10000
         },

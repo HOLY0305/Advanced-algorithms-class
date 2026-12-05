@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(r"F:\CLASS\高级算法\results\validation\SEARCH-MECHANISM-EXTENSION")
+ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 
 
@@ -78,7 +78,7 @@ def main() -> None:
             if not paired:
                 raise ValueError(f"no paired rows for {policy}/{rule}")
             mean_delta = statistics.mean(row["delta"] for row in paired)
-            ci_low, ci_high, task_count = bootstrap_task_ci(paired, lambda row: row["delta"])
+            ci_low, ci_high, task_count = bootstrap_task_ci(paired, lambda row: row["delta"], tree_weighted=True)
             random_outcome_expectation = {
                 "random_expected_improved_outcomes": None,
                 "random_expected_equal_outcomes": None,

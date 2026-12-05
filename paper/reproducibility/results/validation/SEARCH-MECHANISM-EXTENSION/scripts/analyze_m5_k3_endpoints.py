@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(r"F:\CLASS\高级算法\results\validation\SEARCH-MECHANISM-EXTENSION")
+ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-K2 = Path(r"F:\CLASS\高级算法\results\validation\EXP-09\pools")
+K2 = ROOT.parent / "EXP-09" / "pools"
 
 
 def load_json(path: Path) -> Any:
@@ -106,7 +106,7 @@ def aggregate(rows: list[dict[str, Any]], bootstrap_task_ci) -> dict[str, Any]:
     for field in fields:
         result[f"mean_{field}"] = statistics.mean(float(row[field]) for row in rows)
     for field in ("actual_beam_minus_greedy", "oracle_beam_minus_greedy", "beam_selection_regret", "beam_tie_regret"):
-        low, high, tasks = bootstrap_task_ci(rows, lambda row, key=field: row[key])
+        low, high, tasks = bootstrap_task_ci(rows, lambda row, key=field: row[key], tree_weighted=True)
         result[f"{field}_task_bootstrap_95ci"] = [low, high]
         result[f"{field}_bootstrap_tasks"] = tasks
     result["beam_positive_selection_regret_trees"] = sum(row["beam_selection_regret"] > 1e-12 for row in rows)
@@ -167,7 +167,7 @@ def main() -> None:
     paired_comparison = {"n_trees": len(common_rows), "n_tasks": len({row["scenario_id"] for row in common_rows})}
     for metric, delta_key in comparison_fields.items():
         vals = [float(row[delta_key]) for row in common_rows]
-        low, high, tasks = bootstrap_task_ci(common_rows, lambda row, key=delta_key: row[key])
+        low, high, tasks = bootstrap_task_ci(common_rows, lambda row, key=delta_key: row[key], tree_weighted=True)
         paired_comparison[metric] = {
             "mean_k3_minus_k2": statistics.mean(vals),
             "ci95_task_bootstrap": [low, high],

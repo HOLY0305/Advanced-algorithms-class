@@ -45,23 +45,23 @@
     "mean_beam_total_regret": 0.03224788844615676,
     "mean_oracle_beam_minus_greedy": 0.06066703068090268,
     "actual_beam_minus_greedy_task_bootstrap_95ci": [
-      -0.03817601701407693,
-      0.1562684274303675
+      -0.04997051611141197,
+      0.13953488372093023
     ],
     "actual_beam_minus_greedy_bootstrap_tasks": 12,
     "oracle_beam_minus_greedy_task_bootstrap_95ci": [
-      0.00011177847054379593,
-      0.173667000346383
+      0.00011415673587451499,
+      0.15879403214189805
     ],
     "oracle_beam_minus_greedy_bootstrap_tasks": 12,
     "beam_selection_regret_task_bootstrap_95ci": [
       0.0,
-      0.0746251366322265
+      0.077976545390455
     ],
     "beam_selection_regret_bootstrap_tasks": 12,
     "beam_tie_regret_task_bootstrap_95ci": [
       0.0,
-      0.0746251366322265
+      0.077976545390455
     ],
     "beam_tie_regret_bootstrap_tasks": 12,
     "beam_positive_selection_regret_trees": 4,
@@ -134,40 +134,40 @@
     "greedy_actual": {
       "mean_k3_minus_k2": 0.018729391208120567,
       "ci95_task_bootstrap": [
-        -0.0017499587767512198,
-        0.055940303874295064
+        -0.0017677149224825674,
+        0.05784897830746092
       ],
       "bootstrap_tasks": 11
     },
     "beam_actual": {
       "mean_k3_minus_k2": 0.04421682475947279,
       "ci95_task_bootstrap": [
-        -0.0009263643242309327,
-        0.11989745945390419
+        -0.0009479076806083963,
+        0.12144187848723412
       ],
       "bootstrap_tasks": 11
     },
     "pool_oracle": {
       "mean_k3_minus_k2": 0.018729391208120567,
       "ci95_task_bootstrap": [
-        -0.0017499587767512198,
-        0.055940303874295064
+        -0.0017677149224825674,
+        0.05784897830746092
       ],
       "bootstrap_tasks": 11
     },
     "beam_policy_oracle": {
       "mean_k3_minus_k2": 0.018729391208120567,
       "ci95_task_bootstrap": [
-        -0.0017499587767512198,
-        0.055940303874295064
+        -0.0017677149224825674,
+        0.05784897830746092
       ],
       "bootstrap_tasks": 11
     },
     "greedy_policy_oracle": {
       "mean_k3_minus_k2": 0.018729391208120567,
       "ci95_task_bootstrap": [
-        -0.0017499587767512198,
-        0.055940303874295064
+        -0.0017677149224825674,
+        0.05784897830746092
       ],
       "bootstrap_tasks": 11
     },
@@ -217,23 +217,23 @@
     "mean_beam_total_regret": 0.032997839340253424,
     "mean_oracle_beam_minus_greedy": 0.054325953875032196,
     "actual_beam_minus_greedy_task_bootstrap_95ci": [
-      -0.056798079166871795,
-      0.12878787878787878
+      -0.058681967235156174,
+      0.13178294573643412
     ],
     "actual_beam_minus_greedy_bootstrap_tasks": 11,
     "oracle_beam_minus_greedy_task_bootstrap_95ci": [
       0.0,
-      0.1440613340890781
+      0.15079365079365079
     ],
     "oracle_beam_minus_greedy_bootstrap_tasks": 11,
     "beam_selection_regret_task_bootstrap_95ci": [
       0.0,
-      0.0795863219689866
+      0.08137477868238045
     ],
     "beam_selection_regret_bootstrap_tasks": 11,
     "beam_tie_regret_task_bootstrap_95ci": [
       0.0,
-      0.0795863219689866
+      0.08137477868238045
     ],
     "beam_tie_regret_bootstrap_tasks": 11,
     "beam_positive_selection_regret_trees": 4,

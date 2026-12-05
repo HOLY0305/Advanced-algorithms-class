@@ -20,3 +20,18 @@
 - 历史实验运行轨迹与共享树保留在相应 `runs/`、`pools/` 目录；可通过对应实验报告、登记表和配置文件定位。
 
 原始实验数据以已冻结记录为准。本包不包含模型权重或访问凭据；论文中的作者个人信息和课程提交文件不在公开复现材料中。
+
+## CjC 最终修订的离线统计
+
+第7章使用树等权点估计。区间对任务簇有放回抽样 10,000 次（随机种子 20261127），每次抽中的簇带入其所有配对完整树，以树等权求均值。95% 区间为排序后索引 250 和 9750 的值。协议对照保留任务等权口径。
+
+从本目录运行以下脚本，顺序为 M2/M3、M5、规则汇总。脚本读取归档记录，无需模型服务或环境执行。
+
+```text
+python results/validation/SEARCH-MECHANISM-EXTENSION/scripts/analyze_m2_m3.py
+python results/validation/SEARCH-MECHANISM-EXTENSION/scripts/analyze_m5_k3_endpoints.py
+python results/validation/SEARCH-MECHANISM-EXTENSION/scripts/final_closure_stats.py
+python src/paper/mechanism_reconstruction_v1/figures/final_cjc/generate_data_figures.py
+```
+
+表5、7、9分别使用 data/ 下的 final-closure-rule-effects.csv、m2-m3-analysis-summary.json 及 m5-k3-full-leaf-replay/analysis-summary.json。图12使用 final-closure-rule-effects.csv；最终 CjC 绘图入口和图12三种格式位于上列 final_cjc 目录。生成器还可输出其余正式数据图，运行需要 Matplotlib、NumPy、SimSun 和 Times New Roman。
